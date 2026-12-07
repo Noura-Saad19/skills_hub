@@ -26,6 +26,42 @@ https://drive.google.com/file/d/1Cj_cCgU1vFqDF60GmRIs34TD4uds0Pjr/view?usp=shari
 
 There is also a small JSON API (`routes/api.php`) with Sanctum token auth: categories, skills, exams, register, and exam start/submit.
 
+## How it works
+
+Skills Hub is a catalogue: categories hold skills, skills hold exams, and a student takes an exam once and keeps the result. Three roles: a **student** who registers on the site and takes exams, an **admin** who manages the catalogue, the students and the messages from `/dashboard`, and a **super admin**, an admin who can also create and manage other admins. Category, skill and exam names and descriptions are stored in English and Arabic, and the menu's `EN` / `ع` link switches the language (`/lang/set/en` or `/lang/set/ar`).
+
+### Student walkthrough
+
+1. **Sign up** at `/register` (name, email, password). Every registration gets the `student` role (`App\Actions\Fortify\CreateNewUser`).
+2. **Verify the email.** Registration sends Laravel's verification mail; the link points at `/email/verify/{id}/{hash}`. Until it is clicked the app sends the student to `/email/verify`, and the exam pages refuse to open. With Mailtrap configured, the mail shows up in the Mailtrap inbox. The demo student account is already verified.
+3. **Log in** at `/login`; "remember me" works, and `/forgot-password` mails a reset link.
+4. **Home** at `/` is a static landing page. Everything else is reached from the top menu.
+5. **Pick a category** from the menu's Categories dropdown, which lists only active categories, at `/categories/show/{id}`. That page lists the category's skills.
+6. **Pick a skill** at `/skills/show/{id}`. That page lists the skill's exams.
+7. **Open an exam** at `/exams/show/{id}`: description, skill, number of questions, duration in minutes, difficulty as stars, and a **Start exam** button.
+8. **Start** posts to `/exams/start/{id}`. This creates the attempt row in `exam_user` and forwards to `/exams/questions/{id}`. That page only opens when the student arrived through the start step in the same session.
+9. **Answer** the questions, one radio group per question, then submit the form to `/exams/submit/{id}`.
+10. **Score.** The percentage is calculated, saved on the attempt row with the minutes taken, and shown back on `/exams/show/{id}` as "You finished exam successfully with score X %". The Start button is gone from then on.
+11. **Profile** at `/profile` lists every exam the student took with its score and time.
+
+### Admin walkthrough
+
+1. **Log in** at `/login` with an admin or super admin account. The menu then shows Dashboard, which goes to `/dashboard`.
+2. `/dashboard` itself is a placeholder page; the work happens in the menu items below.
+3. **Categories** at `/dashboard/categories`: add a category in a modal (English and Arabic name), edit it, toggle it active or inactive (inactive categories disappear from the menu), delete it.
+4. **Skills** at `/dashboard/skills`: the same, plus an image. A skill belongs to a category.
+5. **Exams** at `/dashboard/exams`: list, create, edit, delete, toggle active. Creating an exam at `/dashboard/exams/create` asks for English and Arabic name and description, an image, the skill, the number of questions, difficulty (1-5) and duration; it then sends you straight to `/dashboard/exams/create-questions/{id}` to add the questions one by one. A new exam is saved **inactive**, so students only see it after you toggle it.
+6. **Students** at `/dashboard/students`: every user with the student role. "Show scores" at `/dashboard/students/show-scores/{id}` lists that student's exams with score, minutes and status, and has a button to close or re-open each one.
+7. **Messages** at `/dashboard/messages`: contact-form submissions. Open one and reply, which emails the address the visitor typed.
+8. **Admins** at `/dashboard/admins` (super admin only): create an admin or super admin, promote, demote, delete.
+
+### Where a student gets blocked
+
+- **Unverified email.** `/exams/questions/{id}`, `/profile`, `/exams/start/{id}` and `/exams/submit/{id}` all sit behind the `verified` middleware, so the student is sent to `/email/verify`. Unblock: click the link in the verification mail, or set `email_verified_at` on that user row (the demo accounts already have it).
+- **Retaking a submitted exam.** The attempt row in `exam_user` is created with status `closed`, and `/exams/show/{id}` hides the Start button once the row exists; posting to `/exams/start/{id}` anyway redirects home (`CanEnterExam`). Unblock: the admin opens `/dashboard/students/show-scores/{id}` and clicks the open button for that exam, which sets the row to `opened` and brings the Start button back. The old score stays until the student submits again.
+- **Wrong role.** A student who opens `/dashboard` is redirected to `/`, and an admin who opens `/profile` or an exam page is redirected to `/`.
+- **Finishing too fast.** `ExamController@submit` sets the score to 0 when the student submits in less time than the exam's duration (`if ($timeMins < $exam->duration_mins) { $score = 0; }`), so a quick correct run shows 0%. That is a bug in the code, not something the admin can undo; re-open the exam and let the clock run past the duration to see a real score.
+
 ## Tech stack
 
 - PHP `^7.3 | ^8.0`, Laravel `^8.75`, Laravel Fortify, Laravel Sanctum
@@ -38,7 +74,7 @@ There is also a small JSON API (`routes/api.php`) with Sanctum token auth: categ
 - PHP 7.4, 8.0 or 8.1 with the usual Laravel extensions (Laravel 8 supports 7.3 up to 8.1; see the note under Setup if your PHP is 8.2)
 - Composer
 - MySQL (or MariaDB)
-- Node.js and npm, only if you change the CSS or JS (the compiled files are already in `public/`)
+- Node.js and npm, only if you want to change the CSS or JS
 
 ## Setup
 
@@ -52,7 +88,7 @@ cp .env.example .env
 php artisan key:generate
 ```
 
-The compiled CSS and JS are already committed in `public/`, so you do not need Node or `npm install` to run the site. You only need them if you change the styles or scripts; see Run below.
+The compiled CSS and JS are already committed in `public/`, so `npm` is not needed to run the site. Install Node only if you change the styles or scripts: `npm install` then `npm run dev`.
 
 If `composer install` fails on PHP 8.2 or newer with messages about `nette/schema`, `nette/utils` or `phpspec/prophecy` requiring PHP below 8.2, delete `composer.lock` and run `composer install` again. Without the lock file Composer picks versions that fit your PHP. If the install succeeds, commit the new `composer.lock`. Laravel 8 itself is not supported on 8.2, so PHP 8.1 is the safer choice.
 
@@ -108,8 +144,6 @@ Change these before putting the app anywhere public.
 ```bash
 php artisan serve
 ```
-
-If you changed the CSS or JS, run `npm install` and then `npm run dev` in a second terminal before `php artisan serve`; that rebuilds the files in `public/`.
 
 Open http://127.0.0.1:8000. The admin dashboard is at http://127.0.0.1:8000/dashboard.
 
