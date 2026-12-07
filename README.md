@@ -35,7 +35,7 @@ There is also a small JSON API (`routes/api.php`) with Sanctum token auth: categ
 
 ## Requirements
 
-- PHP 7.3+ or 8.x with the usual Laravel extensions
+- PHP 7.4, 8.0 or 8.1 with the usual Laravel extensions (Laravel 8 supports 7.3 up to 8.1; see the note under Setup if your PHP is 8.2)
 - Composer
 - MySQL (or MariaDB)
 - Node.js and npm (to compile assets)
@@ -52,6 +52,8 @@ npm install
 cp .env.example .env
 php artisan key:generate
 ```
+
+If `composer install` fails on PHP 8.2 or newer with messages about `nette/schema`, `nette/utils` or `phpspec/prophecy` requiring PHP below 8.2, delete `composer.lock` and run `composer install` again. Without the lock file Composer picks versions that fit your PHP. If the install succeeds, commit the new `composer.lock`. Laravel 8 itself is not supported on 8.2, so PHP 8.1 is the safer choice.
 
 Create an empty MySQL database (for example `skillshub`), then edit `.env`:
 
@@ -79,22 +81,22 @@ Verification and reset emails are sent through the mail settings, so a free Mail
 php artisan migrate --seed
 ```
 
-To reset everything: `php artisan migrate:fresh --seed`.
+Use a **new, empty database** for this. Do not run `php artisan migrate:fresh --seed` on a database that holds anything else: it does not only rebuild this app's tables, it drops **every table in the database configured in `.env`**. `migrate --seed` on an empty database is all you need.
 
 The seeders create:
 - The roles `superadmin`, `admin`, `student`
 - Site contact settings
 - 5 categories, each with 8 skills, each with 2 exams of 15 questions. This is random Faker text, so it is only useful for trying the pages.
 - One super admin (below)
-- If `DemoSeeder` is registered: a verified admin, a verified student, and a small real exam, "PHP Basics" (5 questions)
+- If `DemoSeeder` is registered: the super admin above marked as verified, a verified admin, a verified student, and a small real exam, "PHP Basics" (5 questions)
 
-An alternative is importing the included dump `skillshub.sql` (phpMyAdmin export, September 2022) into an empty database instead of migrating.
+The repo also contains `skillshub.sql`, a phpMyAdmin export of the author's database from September 2022. Do not import it as demo data: it carries real accounts with password hashes and 2022 user data. The seeders above are the way to get a working site; the dump is only an archive.
 
 ### Demo logins
 
 | Role | Email | Password |
 |---|---|---|
-| Super admin | mourad@admin.com | 123456789 |
+| Super admin | demo@admin.com | 123456789 |
 | Admin | admin@demo.com | password |
 | Student | student@demo.com | password |
 
