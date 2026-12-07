@@ -1,32 +1,135 @@
-# skills_hub
+# Skills Hub
 
-Skillshub is an online skill assessment, Students can test their skills by signing up first in the system and verifying their email, and then they can show categories of exams and in each category, they can show skills of this category, and once they clicked on the skill they can show the exams of this skill then they can enter the exam of any of those skills. 
-Once he clicked on the skill he redirected to the exam page and he show the description, difficulty, No. of Questions and Duration " 60 minutes " of the exam, then they can click on the start exam button to start the exam, Once the student submits the exam his score is appeared and returned back to the exam page "he can't start the exam again once he submits it" 
+An online skill-assessment website built with Laravel. Students sign up, verify their email, browse categories and skills, and take timed multiple-choice exams. Admins manage the content from a dashboard.
 
-Every Student has a profile, through it he can show the exams he submitted, the scores of those exams, and the duration he took for every exam.
+## Demo video
 
-Students can also go back to the system, he can log in and can click on remember me to can login easy every time, and if they forgot the password they can click on forget password and an email is sent to him/her to reset the password, once he clicked of reset password he redirects to the reset password page to enter a new password, then it saved in DB, Students can also sign out.
+https://drive.google.com/file/d/1Cj_cCgU1vFqDF60GmRIs34TD4uds0Pjr/view?usp=sharing
 
-****Students whose emails are not verified, can't enter the exams
-In the point of verification and sending emails I use the Mailtrap testing tool.
+## Features
 
-Students can also contact admins by going to the contact page and sending messages to them "writing their name, email, subject, and the message".  
+**Students**
+- Register, log in, "remember me", forgot/reset password (Laravel Fortify)
+- Email verification is required before taking exams
+- Browse categories, then skills, then exams (name, description, difficulty, number of questions, duration)
+- Take an exam once; the score is shown after submitting
+- Profile page with submitted exams, scores and time taken
+- Contact form to message the admins
+- English and Arabic content (language switch)
 
+**Admins and super admins** (under `/dashboard`)
+- Manage categories, skills and exams: add, edit, delete, and toggle active/inactive
+- Add and edit exam questions
+- See students, their scores, and re-open or close an exam for a student
+- Read contact messages and reply by email
+- Super admin only: create admins, promote admin to super admin, demote, delete
 
-On the other hand, Admins and Super Admins login into systems and go to their dashboards, On the Dashboard page, he clicks on anything he showed in the side navbar (Categories, Skills, Students, Exams, Admins, Messages).
+There is also a small JSON API (`routes/api.php`) with Sanctum token auth: categories, skills, exams, register, and exam start/submit.
 
+## Tech stack
 
-On the Categories/Skills page, he can show each of the categories/skills of the system, he can add, edit, delete, and toggle " Change the status of category/skill to yes to appear to students " in each category/skill.
-****I use Modal to add new categories or skills either than redirecting to another page to add them. 
+- PHP `^7.3 | ^8.0`, Laravel `^8.75`, Laravel Fortify, Laravel Sanctum
+- MySQL
+- Blade views, Laravel Mix (webpack)
+- Mailtrap (or any SMTP) for verification and reset emails
 
-On the exam page, admins can see name, skill, and No. of questions of the exam. they can show details of the exam and edit it and show Questions of the exam, edit questions, delete the exam and also toggle the status of the exam "make it active to able to appear to students " 
+## Requirements
 
-On The Student Page, he can show all students registered in the system, the exams they submitted, the score of these exams, the duration of time they took, and submitted time.
- Admin can also open again exam to students or closed it.
+- PHP 7.3+ or 8.x with the usual Laravel extensions
+- Composer
+- MySQL (or MariaDB)
+- Node.js and npm (to compile assets)
 
-On the Admin page, "It appears only for super admins" they show all admins and super admins of the system, can promote admins to super admins, or demote super admins to admins. and can delete admins.
+## Setup
 
-On the Message page, admins can show messages that are sent from students and can reply to them 
+The Laravel app is in the `skill_hub` folder.
 
+```bash
+git clone https://github.com/Noura-Saad19/skills_hub.git
+cd skills_hub/skill_hub
+composer install
+npm install
+cp .env.example .env
+php artisan key:generate
+```
 
-**** Website's Video : https://drive.google.com/file/d/1Cj_cCgU1vFqDF60GmRIs34TD4uds0Pjr/view?usp=sharing
+Create an empty MySQL database (for example `skillshub`), then edit `.env`:
+
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=skillshub
+DB_USERNAME=root
+DB_PASSWORD=
+
+MAIL_MAILER=smtp
+MAIL_HOST=sandbox.smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=your_mailtrap_username
+MAIL_PASSWORD=your_mailtrap_password
+MAIL_FROM_ADDRESS=hello@skillshub.test
+```
+
+Verification and reset emails are sent through the mail settings, so a free Mailtrap inbox is the easiest way to read them locally. The demo accounts below are already verified, so you can log in without email.
+
+## Database and demo data
+
+```bash
+php artisan migrate --seed
+```
+
+To reset everything: `php artisan migrate:fresh --seed`.
+
+The seeders create:
+- The roles `superadmin`, `admin`, `student`
+- Site contact settings
+- 5 categories, each with 8 skills, each with 2 exams of 15 questions. This is random Faker text, so it is only useful for trying the pages.
+- One super admin (below)
+- If `DemoSeeder` is registered: a verified admin, a verified student, and a small real exam, "PHP Basics" (5 questions)
+
+An alternative is importing the included dump `skillshub.sql` (phpMyAdmin export, September 2022) into an empty database instead of migrating.
+
+### Demo logins
+
+| Role | Email | Password |
+|---|---|---|
+| Super admin | mourad@admin.com | 123456789 |
+| Admin | admin@demo.com | password |
+| Student | student@demo.com | password |
+
+Change these before putting the app anywhere public.
+
+## Run
+
+```bash
+npm run dev
+php artisan serve
+```
+
+Open http://127.0.0.1:8000. The admin dashboard is at http://127.0.0.1:8000/dashboard.
+
+## Main pages
+
+| URL | Who | Page |
+|---|---|---|
+| `/` | everyone | Home |
+| `/categories/show/{id}` | everyone | Skills in a category |
+| `/skills/show/{id}` | everyone | Exams of a skill |
+| `/exams/show/{id}` | everyone | Exam details and start button |
+| `/exams/questions/{id}` | verified student | Exam questions |
+| `/profile` | verified student | Submitted exams and scores |
+| `/contact` | everyone | Contact form |
+| `/dashboard` | admin, super admin | Dashboard home |
+| `/dashboard/categories`, `/skills`, `/exams`, `/students`, `/messages` | admin, super admin | Management pages |
+| `/dashboard/admins` | super admin | Manage admins |
+
+## Database tables
+
+`roles`, `users` (with `role_id`), `cats` (categories), `skills`, `exams`, `questions`, `exam_user` (score, time, status per student and exam), `messages`, `settings`, plus Laravel's `password_resets`, `failed_jobs`, `personal_access_tokens`.
+
+Category, skill and exam names and descriptions are stored as JSON with `en` and `ar` keys.
+
+## Tests
+
+Only the default Laravel example tests exist (`php artisan test`).
