@@ -38,7 +38,7 @@ There is also a small JSON API (`routes/api.php`) with Sanctum token auth: categ
 - PHP 7.4, 8.0 or 8.1 with the usual Laravel extensions (Laravel 8 supports 7.3 up to 8.1; see the note under Setup if your PHP is 8.2)
 - Composer
 - MySQL (or MariaDB)
-- Node.js and npm (to compile assets)
+- Node.js and npm, only if you change the CSS or JS (the compiled files are already in `public/`)
 
 ## Setup
 
@@ -48,10 +48,11 @@ The Laravel app is in the `skill_hub` folder.
 git clone https://github.com/Noura-Saad19/skills_hub.git
 cd skills_hub/skill_hub
 composer install
-npm install
 cp .env.example .env
 php artisan key:generate
 ```
+
+The compiled CSS and JS are already committed in `public/`, so you do not need Node or `npm install` to run the site. You only need them if you change the styles or scripts; see Run below.
 
 If `composer install` fails on PHP 8.2 or newer with messages about `nette/schema`, `nette/utils` or `phpspec/prophecy` requiring PHP below 8.2, delete `composer.lock` and run `composer install` again. Without the lock file Composer picks versions that fit your PHP. If the install succeeds, commit the new `composer.lock`. Laravel 8 itself is not supported on 8.2, so PHP 8.1 is the safer choice.
 
@@ -94,20 +95,21 @@ The repo also contains `skillshub.sql`, a phpMyAdmin export of the author's data
 
 ### Demo logins
 
-| Role | Email | Password |
-|---|---|---|
-| Super admin | demo@admin.com | 123456789 |
-| Admin | admin@demo.com | password |
-| Student | student@demo.com | password |
+| Role | Name | Email | Password |
+|---|---|---|---|
+| Super admin | Demo super admin | demo@admin.com | 123456789 |
+| Admin | Demo Admin | admin@demo.com | password |
+| Student | Demo Student | student@demo.com | password |
 
 Change these before putting the app anywhere public.
 
 ## Run
 
 ```bash
-npm run dev
 php artisan serve
 ```
+
+If you changed the CSS or JS, run `npm install` and then `npm run dev` in a second terminal before `php artisan serve`; that rebuilds the files in `public/`.
 
 Open http://127.0.0.1:8000. The admin dashboard is at http://127.0.0.1:8000/dashboard.
 
