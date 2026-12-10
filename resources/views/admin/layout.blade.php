@@ -242,7 +242,53 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="{{asset(url('admin/js/skills-hub.js'))}}"></script>
 <!-- one waiting state for every form: the buttons disable themselves and show a
      spinner while the request is on its way -->
+<style>
+    /* the answer to a row action, without a page reload */
+    .row-action-toast {
+        position: fixed;
+        inset-inline-end: 24px;
+        bottom: 24px;
+        z-index: 1080;
+        max-width: min(420px, calc(100vw - 32px));
+        padding: 12px 18px;
+        border-radius: 4px;
+        font-size: 14px;
+        line-height: 1.6;
+        color: #FFF;
+        background: #374050;
+        box-shadow: 0 6px 20px rgba(0, 0, 0, .18);
+        opacity: 0;
+        transform: translateY(8px);
+        transition: opacity .18s ease, transform .18s ease;
+        pointer-events: none;
+    }
+
+    .row-action-toast.ra-shown {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    .row-action-toast.ra-ok {
+        background: #1F7A4D;
+    }
+
+    .row-action-toast.ra-error {
+        background: #B3261E;
+    }
+
+    [data-row-action].ra-busy {
+        opacity: .6;
+    }
+
+    @media (max-width: 767px) {
+        .row-action-toast {
+            inset-inline-end: 16px;
+            bottom: 16px;
+        }
+    }
+</style>
 <script src="{{asset('js/form-busy.js')}}"></script>
+<script src="{{asset('js/row-actions.js')}}"></script>
 <script src="{{asset('js/image-input.js')}}"></script>
 
 <script>
