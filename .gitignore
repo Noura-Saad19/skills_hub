@@ -16,3 +16,11 @@ yarn-error.log
 
 # Keep database exports out of the repository
 /skillshub.sql
+
+# generated uploads: tests and local runs write here with a uuid name.
+# The images the demo data ships with are tracked and are not matched.
+/public/uploads/????????-*.png
+/public/uploads/????????-*.gif
+/public/uploads/????????-*.jpg
+/public/uploads/????????-*.jpeg
+/public/uploads/????????-*.webp
