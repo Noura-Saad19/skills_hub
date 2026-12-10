@@ -1,7 +1,162 @@
 @extends('web.layout')
 
 @section('title')
-    Profile
+    {{__('web.profile')}}
+@endsection
+
+@section('styles')
+    <style>
+        /*
+         * The results table, built from the theme's own tokens so it sits in the
+         * page instead of looking like a bare Bootstrap table:
+         *   border grey  #EBEBEB   (style.css: -- grey, .course-details, .blog-share)
+         *   headings     #374050   (style.css: h1-h6)
+         *   body text    #798696   (style.css: body)
+         *   primary      #FF6700   (style.css: .main-button, .category-widget dot)
+         *   4px radius             (style.css: .course-img, #contact-map)
+         */
+        .profile-section {
+            padding-top: 60px;
+            padding-bottom: 60px;
+        }
+
+        .profile-card {
+            background: #FFF;
+            border: 1px solid #EBEBEB;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .profile-table-wrap {
+            overflow-x: auto;
+        }
+
+        .profile-table {
+            width: 100%;
+            margin: 0;
+            border-collapse: collapse;
+        }
+
+        .profile-table th {
+            padding: 14px 24px;
+            background: #F7F8FA;
+            border-bottom: 1px solid #EBEBEB;
+            color: #374050;
+            font-size: 13px;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-align: start;
+            white-space: nowrap;
+        }
+
+        .profile-table td {
+            padding: 18px 24px;
+            border-bottom: 1px solid #EBEBEB;
+            color: #374050;
+            font-size: 15px;
+            text-align: start;
+            vertical-align: middle;
+        }
+
+        .profile-table tbody tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .profile-table tbody tr:hover {
+            background: #FBFCFD;
+        }
+
+        /* widths live on the header row, so the stacked mobile rows are not
+           squeezed to 18% of the screen */
+        .profile-table th.cell-exam {
+            width: 46%;
+        }
+
+        .profile-table th.cell-score,
+        .profile-table th.cell-time {
+            width: 18%;
+        }
+
+        .profile-table th.cell-date {
+            width: 18%;
+        }
+
+        /* the value colours belong to the data cells only, so the header row
+           stays one colour across all four columns */
+        .profile-table td.cell-score {
+            color: #FF6700;
+            font-weight: 700;
+        }
+
+        .profile-table td.cell-date {
+            color: #798696;
+        }
+
+        .profile-table .cell-empty {
+            color: #A7B0BC;
+            font-weight: 400;
+        }
+
+        /* empty state: one centred block in the card, never a stray line in a cell */
+        .table-empty {
+            padding: 48px 15px !important;
+            text-align: center !important;
+            color: #798696;
+            border-bottom: 0 !important;
+        }
+
+        /* on a phone four columns do not fit: each row becomes a small block,
+           the exam name on its own line and the values under it */
+        @media (max-width: 767px) {
+            .profile-section {
+                padding-top: 40px;
+                padding-bottom: 40px;
+            }
+
+            .profile-table thead {
+                display: none;
+            }
+
+            .profile-table,
+            .profile-table tbody,
+            .profile-table tr,
+            .profile-table td {
+                display: block;
+                width: auto;
+            }
+
+            .profile-table tr {
+                padding: 14px 16px;
+                border-bottom: 1px solid #EBEBEB;
+            }
+
+            .profile-table tbody tr:last-child {
+                border-bottom: 0;
+            }
+
+            .profile-table td {
+                padding: 3px 0;
+                border: 0;
+                font-size: 14px;
+            }
+
+            .profile-table td.cell-exam {
+                margin-bottom: 6px;
+                font-size: 15px;
+                font-weight: 600;
+            }
+
+            .profile-table td[data-label]:before {
+                content: attr(data-label) ": ";
+                color: #798696;
+                font-weight: 400;
+            }
+
+            .profile-table .table-empty {
+                padding: 28px 0 !important;
+            }
+        }
+    </style>
 @endsection
 
 @section('main')
@@ -30,45 +185,69 @@
     </div>
     <!-- /Hero-area -->
 
-    <!-- Contact -->
-    <div id="contact" class="section">
+    <!-- Profile -->
+    <div id="profile" class="section profile-section">
 
         <!-- container -->
         <div class="container">
             <!-- row -->
             <div class="row">
-                <!-- login form -->
-                <div class="col-md-6 col-md-offset-3">
+                <div class="col-md-10 col-md-offset-1">
 
-                    <table class="table">
-                        <thead>
-                        <tr>
-                            <th>Exam name</th>
-                            <th>Score</th>
-                            <th>Time (mins.)</th>
-                        </tr>
-                        </thead>
+                    <div class="profile-card">
+                        <div class="profile-table-wrap">
+                            <table class="profile-table">
+                                <thead>
+                                <tr>
+                                    <th class="cell-exam">{{__('web.exam')}}</th>
+                                    <th class="cell-score">{{__('web.score')}}</th>
+                                    <th class="cell-time">{{__('web.timeMins')}}</th>
+                                    <th class="cell-date">{{__('web.date')}}</th>
+                                </tr>
+                                </thead>
 
-                        <tbody>
-                        @foreach(\Illuminate\Support\Facades\Auth::user()->exams as $exam)
-                            <tr>
-                                <td>{{$exam->name()}}</td>
-                                <td>{{$exam->pivot->score}}</td>
-                                <td>{{$exam->pivot->time_mins}}</td>
-                            </tr>
-
-                        @endforeach
-                        </tbody>
-                    </table>
+                                <tbody>
+                                @forelse(Auth::user()->exams as $exam)
+                                    <tr>
+                                        <td class="cell-exam" dir="auto">{{$exam->name()}}</td>
+                                        <td class="cell-score" data-label="{{__('web.score')}}">
+                                            @if($exam->pivot->score === null)
+                                                <span class="cell-empty">-</span>
+                                            @else
+                                                {{rtrim(rtrim(number_format((float) $exam->pivot->score, 2, '.', ''), '0'), '.')}}%
+                                            @endif
+                                        </td>
+                                        <td class="cell-time" data-label="{{__('web.timeMins')}}">
+                                            @if($exam->pivot->time_mins === null)
+                                                <span class="cell-empty">-</span>
+                                            @else
+                                                {{$exam->pivot->time_mins}}
+                                            @endif
+                                        </td>
+                                        <td class="cell-date" dir="auto" data-label="{{__('web.date')}}">
+                                            @if($exam->pivot->created_at)
+                                                {{ \Carbon\Carbon::parse($exam->pivot->created_at)->locale(app()->getLocale())->translatedFormat('d M, Y') }}
+                                            @else
+                                                <span class="cell-empty">-</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="4" class="table-empty">{{__('web.noExams')}}</td>
+                                    </tr>
+                                @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
 
                 </div>
-                <!-- /login form -->
             </div>
             <!-- /row -->
-
         </div>
         <!-- /container -->
 
     </div>
-    <!-- /Contact -->
+    <!-- /Profile -->
 @endsection

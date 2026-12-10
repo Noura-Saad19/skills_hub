@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -21,6 +21,12 @@
 
     <!-- Custom stlylesheet -->
     <link type="text/css" rel="stylesheet" href="{{asset('web/css/style.css')}}"/>
+    <!-- button states: fixes the danger button's unreadable pressed colour -->
+    <link type="text/css" rel="stylesheet" href="{{asset('web/css/buttons.css')}}"/>
+    @if(app()->getLocale() == 'ar')
+        <!-- RTL shim, Arabic only -->
+        <link type="text/css" rel="stylesheet" href="{{asset('web/css/rtl.css')}}"/>
+    @endif
 
 
 @yield('styles')
@@ -46,7 +52,7 @@
         <div class="navbar-header">
             <!-- Logo -->
             <div class="navbar-brand">
-                <a class="logo" href="index.html">
+                <a class="logo" href="{{url('/')}}">
                     <img src="{{asset('web/img/logo.png')}}" alt="logo">
                 </a>
             </div>
@@ -83,9 +89,7 @@
             <!-- copyright -->
             <div class="col-md-8 col-md-pull-4">
                 <div class="footer-copyright">
-                    <span>&copy; Copyright 2021. All Rights Reserved. | Made with <i class="fa fa-heart-o"
-                                                                                     aria-hidden="true"></i> by <a
-                            href="#">SkillsHub</a></span>
+                    <span>@lang('web.footerCopyright', ['heart' => '<i class="fa fa-heart-o" aria-hidden="true"></i>', 'brand' => '<a href="' . url('/') . '">SkillsHub</a>'])</span>
                 </div>
             </div>
             <!-- /copyright -->
@@ -131,8 +135,7 @@
 
     var channel = pusher.subscribe('notifications-channel');
     channel.bind('exam-added', function(data) {
-        toastr.success('New Exam added !');
-
+        toastr.success(@lang('web.examAdded'));
     });
 </script>
 @yield('scripts')

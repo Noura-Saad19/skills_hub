@@ -8,12 +8,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">Students</h1>
+                        <h1 class="m-0 text-dark">@lang('admin.students')</h1>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="#">Home</a></li>
-                            <li class="breadcrumb-item active"><a href="{{url("dashboard/students")}}">Students</a></li>
+                            <li class="breadcrumb-item"><a href="#">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item active"><a href="{{url("dashboard/students")}}">@lang('admin.students')</a></li>
                         </ol>
                     </div><!-- /.col -->
                 </div><!-- /.row -->
@@ -28,30 +28,30 @@
                     <div class="col-md-10 offset-md-1 pb-3">
                         <div class="card ">
                             <div class="card-header">
-                                <h3 class="card-title">All Students</h3>
+                                <h3 class="card-title">@lang('admin.allStudents')</h3>
                             </div>
 
                             <div class="card-body p-0">
                                 <table class="table table-md">
                                     <thead>
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Verified</th>
-                                    <th>Actions</th>
+                                    <th>@lang('admin.id')</th>
+                                    <th>@lang('admin.name')</th>
+                                    <th>@lang('admin.email')</th>
+                                    <th>@lang('admin.verified')</th>
+                                    <th>@lang('admin.actions')</th>
                                     </thead>
 
 
                                     <tbody>
-                                    @foreach($students as $student)
+                                    @forelse($students as $student)
                                         <tr>
                                             <td>{{$loop->iteration}}</td>
                                             <td>{{$student->name}}</td>
                                             <td>{{$student->email}}</td>
                                             <td>   @if($student->email_verified_at !==null)
-                                                    <span class="badge bg-success">yes</span>
+                                                    <span class="badge bg-success">@lang('admin.yes')</span>
                                                 @else
-                                                    <span class="badge bg-danger">no</span>
+                                                    <span class="badge bg-danger">@lang('admin.no')</span>
 
                                                 @endif
                                             </td>
@@ -61,7 +61,11 @@
                                                 </a>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="5" class="text-center">@lang('admin.noStudents')</td>
+                                        </tr>
+                                    @endforelse
                                     </tbody>
 
                                 </table>

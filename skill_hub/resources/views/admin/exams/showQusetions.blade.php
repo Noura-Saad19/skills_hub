@@ -8,14 +8,14 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">{{$exams->name('en')}}   Questions</h1>
+                        <h1 class="m-0 text-dark">{{$exams->name('en')}} @lang('admin.questions')</h1>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="#">Home</a></li>
-                            <li class="breadcrumb-item active"><a href="{{url("dashboard/exams")}}">Exams</a> </li>
+                            <li class="breadcrumb-item"><a href="#">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item active"><a href="{{url("dashboard/exams")}}">@lang('admin.exams')</a> </li>
                             <li class="breadcrumb-item active"><a href="{{url("dashboard/exams/show/$exams->id")}}">{{$exams->name('en')}}</a></li>
-                            <li class="breadcrumb-item active">Questions</li>
+                            <li class="breadcrumb-item active">@lang('admin.questions')</li>
 
                         </ol>
                     </div><!-- /.col -->
@@ -31,18 +31,18 @@
                     <div class="col-md-12  pb-3">
                         <div class="card ">
                             <div class="card-header">
-                                <h3 class="card-title">Exam Questions</h3>
+                                <h3 class="card-title">@lang('admin.examQuestions')</h3>
                             </div>
 
                             <div class="card-body table-responsive p-0">
                                 <table class="table table-hover text-nowrap">
                                     <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Title</th>
-                                        <th>Options</th>
-                                        <th>Right Ans.</th>
-                                        <th>Actions</th>
+                                        <th>@lang('admin.id')</th>
+                                        <th>@lang('admin.title')</th>
+                                        <th>@lang('admin.options')</th>
+                                        <th>@lang('admin.rightAns')</th>
+                                        <th>@lang('admin.actions')</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -71,8 +71,8 @@
                                 </table>
                             </div>
                         </div>
-                        <a href="{{url()->previous()}}" class="btn btn-sm btn-primary">Back</a>
-                        <a href="{{url("dashboard/exams")}}" class="btn btn-sm btn-primary">Back to all exams</a>
+                        <a href="{{url()->previous()}}" class="btn btn-sm btn-primary">@lang('admin.back')</a>
+                        <a href="{{url("dashboard/exams")}}" class="btn btn-sm btn-primary">@lang('admin.backToAllExams')</a>
                     </div>
                 </div>
                 <!-- /.row -->

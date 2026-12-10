@@ -9,12 +9,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">Exams</h1>
+                        <h1 class="m-0 text-dark">@lang('admin.exams')</h1>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">Home</a></li>
-                            <li class="breadcrumb-item active">Exams</li>
+                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item active">@lang('admin.exams')</li>
                         </ol>
                     </div><!-- /.col -->
                 </div><!-- /.row -->
@@ -30,11 +30,11 @@
                         @include('admin.inc.messages')
                         <div class="card">
                             <div class="card-header">
-                                <h3 class="card-title">All Exams</h3>
+                                <h3 class="card-title">@lang('admin.allExams')</h3>
                                 <div class="card-tools">
 
                                     <a href="{{url('dashboard/exams/create')}}" class="btn btn-primary" >
-                                        Add New
+                                        @lang('admin.addNew')
                                     </a>
                                 </div>
                             </div>
@@ -44,18 +44,18 @@
                                 <table class="table table-hover text-nowrap">
                                     <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Name (en)</th>
-                                        <th>Name (ar)</th>
-                                        <th>Image</th>
-                                        <th>Skill</th>
-                                        <th>Questions No.</th>
-                                        <th>Active</th>
-                                        <th>Actions</th>
+                                        <th>@lang('admin.id')</th>
+                                        <th>@lang('admin.nameEn')</th>
+                                        <th>@lang('admin.nameAr')</th>
+                                        <th>@lang('admin.image')</th>
+                                        <th>@lang('admin.skill')</th>
+                                        <th>@lang('admin.questionsNo')</th>
+                                        <th>@lang('admin.active')</th>
+                                        <th>@lang('admin.actions')</th>
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    @foreach($exams as $exam)
+                                    @forelse($exams as $exam)
                                         <tr>
                                             <td>{{$loop->iteration}}</td>
                                             <td>{{$exam->name('en')}}</td>
@@ -69,9 +69,9 @@
 
                                             <td>
                                                 @if($exam->active)
-                                                    <span class="badge bg-success">yes</span>
+                                                    <span class="badge bg-success">@lang('admin.yes')</span>
                                                 @else
-                                                    <span class="badge bg-danger">no</span>
+                                                    <span class="badge bg-danger">@lang('admin.no')</span>
                                                 @endif
                                             </td>
 
@@ -98,7 +98,11 @@
                                                 </a>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="8" class="text-center">@lang('admin.noExams')</td>
+                                        </tr>
+                                    @endforelse
                                     </tbody>
                                 </table>
 

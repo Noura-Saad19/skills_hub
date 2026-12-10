@@ -1,0 +1,401 @@
+/*
+ * RTL overrides for AdminLTE 3 - loaded only when the app locale is Arabic.
+ * Nothing here applies to the English (LTR) side: the file is not loaded then.
+ */
+
+[dir="rtl"] body {
+    direction: rtl;
+    text-align: right;
+}
+
+/* ---------- content offset from the sidebar ---------- */
+@media (min-width: 768px) {
+    [dir="rtl"] body:not(.sidebar-mini-md) .content-wrapper,
+    [dir="rtl"] body:not(.sidebar-mini-md) .main-footer,
+    [dir="rtl"] body:not(.sidebar-mini-md) .main-header {
+        margin-left: 0;
+        margin-right: 250px;
+    }
+
+    [dir="rtl"] body.sidebar-collapse:not(.sidebar-mini-md) .content-wrapper,
+    [dir="rtl"] body.sidebar-collapse:not(.sidebar-mini-md) .main-footer,
+    [dir="rtl"] body.sidebar-collapse:not(.sidebar-mini-md) .main-header {
+        margin-right: 0;
+    }
+}
+
+@media (max-width: 991.98px) {
+    [dir="rtl"] body:not(.sidebar-mini-md) .content-wrapper,
+    [dir="rtl"] body:not(.sidebar-mini-md) .main-footer,
+    [dir="rtl"] body:not(.sidebar-mini-md) .main-header {
+        margin-right: 0;
+        margin-left: 0;
+    }
+}
+
+/* fixed layout: pin the sidebar to the right edge */
+[dir="rtl"] .layout-fixed .main-sidebar {
+    left: auto;
+    right: 0;
+}
+
+/* ---------- collapsed sidebar as an icon rail (AdminLTE's sidebar-mini) ---------- */
+@media (min-width: 992px) {
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar::before {
+        margin-left: 0;
+        margin-right: 0;
+        width: 4.6rem;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .content-wrapper,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-footer,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-header {
+        margin-left: 0 !important;
+        margin-right: 4.6rem !important;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:hover,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused {
+        width: 250px;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .brand-link {
+        width: 4.6rem;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:hover .brand-link,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused .brand-link {
+        width: 250px;
+    }
+
+    /* The collapsed rail: hide the labels outright.
+       AdminLTE hides them with visibility:hidden plus margin-left:-10px, which is an
+       LTR-only trick: in Arabic the text keeps its full width and lands on top of the
+       icons. Hiding them from the same rule that narrows the rail means the rail can
+       never end up narrower than its own labels. */
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .nav-sidebar > .nav-item > .nav-link > p,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .nav-sidebar .nav-header,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .brand-text,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .user-panel > .info {
+        display: none !important;
+    }
+
+    /* the icon sits alone in the middle of the 4.6rem rail */
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .nav-sidebar > .nav-item > .nav-link {
+        padding-left: 0;
+        padding-right: 0;
+        text-align: center;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .nav-sidebar > .nav-item > .nav-link > .nav-icon {
+        display: block;
+        margin-left: auto;
+        margin-right: auto;
+        width: 1.6rem;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .user-panel {
+        justify-content: center;
+    }
+
+    /* the logo and the avatar also sit centred in the rail, not pushed off to one side */
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .brand-link {
+        padding-left: 0;
+        padding-right: 0;
+        text-align: center;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .brand-link .brand-image {
+        float: none;
+        display: inline-block;
+        margin-left: 0;
+        margin-right: 0;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:not(:hover):not(.sidebar-focused) .user-panel .image {
+        padding-left: 0;
+        padding-right: 0;
+    }
+
+    /* hovering or focusing the rail still opens the full sidebar, labels and all */
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:hover .nav-sidebar > .nav-item > .nav-link > p,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused .nav-sidebar > .nav-item > .nav-link > p,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:hover .brand-text,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused .brand-text {
+        display: inline-block !important;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:hover .user-panel > .info,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused .user-panel > .info {
+        display: block !important;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:hover .nav-sidebar > .nav-item > .nav-link,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused .nav-sidebar > .nav-item > .nav-link {
+        padding-right: 1rem;
+        text-align: right;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:hover .nav-sidebar > .nav-item > .nav-link > .nav-icon,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused .nav-sidebar > .nav-item > .nav-link > .nav-icon {
+        display: inline;
+        margin-left: .05rem;
+        margin-right: .2rem;
+    }
+
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar:hover .user-panel,
+    [dir="rtl"] .sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused .user-panel {
+        justify-content: flex-start;
+    }
+}
+
+/* ---------- off-canvas: the sidebar slides out to the right ---------- */
+[dir="rtl"] .sidebar-collapse .main-sidebar,
+[dir="rtl"] .sidebar-collapse .main-sidebar::before {
+    margin-left: 0;
+    margin-right: -250px;
+}
+
+@media (max-width: 767.98px) {
+    [dir="rtl"] .main-sidebar,
+    [dir="rtl"] .main-sidebar::before {
+        margin-left: 0;
+        margin-right: -250px;
+    }
+
+    [dir="rtl"] .sidebar-open .main-sidebar,
+    [dir="rtl"] .sidebar-open .main-sidebar::before {
+        margin-right: 0;
+    }
+}
+
+/* ---------- sidebar internals ---------- */
+/* the browser's own ul indent is padding-inline-start, which lands on the right in RTL */
+[dir="rtl"] .nav-sidebar,
+[dir="rtl"] .nav-sidebar .nav-treeview {
+    padding-right: 0;
+    padding-left: 0;
+}
+
+[dir="rtl"] .nav-sidebar.nav-child-indent .nav-treeview {
+    padding-right: 1rem;
+    padding-left: 0;
+}
+
+[dir="rtl"] .nav-sidebar > .nav-item .nav-icon {
+    margin-left: .2rem;
+    margin-right: .05rem;
+}
+
+[dir="rtl"] .nav-sidebar .nav-link > .right,
+[dir="rtl"] .nav-sidebar .nav-link > p > .right {
+    left: 1rem;
+    right: auto;
+}
+
+[dir="rtl"] .nav-sidebar .nav-link > .right:nth-child(2),
+[dir="rtl"] .nav-sidebar .nav-link > p > .right:nth-child(2) {
+    left: 2.2rem;
+    right: auto;
+}
+
+[dir="rtl"] .nav-sidebar .nav-link > .right i,
+[dir="rtl"] .nav-sidebar .nav-link > .right span,
+[dir="rtl"] .nav-sidebar .nav-link > p > .right i,
+[dir="rtl"] .nav-sidebar .nav-link > p > .right span {
+    margin-left: 0;
+    margin-right: .5rem;
+}
+
+[dir="rtl"] .brand-link .brand-image {
+    float: right;
+    margin-left: .5rem;
+    margin-right: .8rem;
+}
+
+[dir="rtl"] .user-panel .image {
+    padding-left: 0;
+    padding-right: .8rem;
+}
+
+[dir="rtl"] .user-panel .info {
+    padding: 5px 10px 5px 5px;
+}
+
+/* ---------- navbar ---------- */
+[dir="rtl"] .navbar-nav.ml-auto {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+[dir="rtl"] .main-header .navbar-nav .nav-link > .fa,
+[dir="rtl"] .main-header .navbar-nav .nav-link > .fas,
+[dir="rtl"] .main-header .navbar-nav .nav-link > .far {
+    margin-left: .25rem;
+    margin-right: 0;
+}
+
+/* ---------- dropdown menus open towards the inside ---------- */
+[dir="rtl"] .dropdown-menu {
+    left: auto;
+    right: 0;
+    text-align: right;
+}
+
+/* ---------- grid offsets (Bootstrap writes these as margin-left) ----------
+   Index and detail pages put their card in .col-md-10.offset-md-1. In Arabic the
+   offset would push the card away from the sidebar side and leave a wide empty
+   strip on the other side, so the card takes the whole content width instead. */
+[dir="rtl"] .offset-md-1 {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+@media (min-width: 768px) {
+    [dir="rtl"] .col-md-10.offset-md-1 {
+        flex: 0 0 100%;
+        max-width: 100%;
+    }
+}
+
+/* ---------- floats and alignment utilities used in the admin pages ---------- */
+[dir="rtl"] .float-right {
+    float: left !important;
+}
+
+[dir="rtl"] .float-left {
+    float: right !important;
+}
+
+@media (min-width: 576px) {
+    [dir="rtl"] .float-sm-right {
+        float: left !important;
+    }
+
+    [dir="rtl"] .float-sm-left {
+        float: right !important;
+    }
+}
+
+[dir="rtl"] .text-right {
+    text-align: left !important;
+}
+
+[dir="rtl"] .text-left {
+    text-align: right !important;
+}
+
+[dir="rtl"] .ml-auto {
+    margin-left: 0 !important;
+    margin-right: auto !important;
+}
+
+[dir="rtl"] .mr-auto {
+    margin-right: 0 !important;
+    margin-left: auto !important;
+}
+
+[dir="rtl"] .mr-1 {
+    margin-right: 0 !important;
+    margin-left: .25rem !important;
+}
+
+[dir="rtl"] .ml-1 {
+    margin-left: 0 !important;
+    margin-right: .25rem !important;
+}
+
+/* ---------- cards, small boxes, breadcrumb ---------- */
+[dir="rtl"] .card-header > .card-tools {
+    float: left;
+}
+
+[dir="rtl"] .card-title {
+    float: right;
+}
+
+/* AdminLTE positions the big background icon on .icon > i, not on .icon */
+[dir="rtl"] .small-box .icon > i {
+    right: auto;
+    left: 15px;
+}
+
+/* The external link and sign out arrows point the other way in Arabic.
+   Font Awesome 5 (this project ships 5.13) and Font Awesome 6 give the same glyphs
+   different names, so both spellings are listed; the two anchor rules at the end keep
+   the top-bar arrows mirrored even if the icon class is ever renamed again. */
+[dir="rtl"] .fa-external-link-alt,
+[dir="rtl"] .fa-external-link-square-alt,
+[dir="rtl"] .fa-up-right-from-square,
+[dir="rtl"] .fa-arrow-up-right-from-square,
+[dir="rtl"] .fa-sign-out-alt,
+[dir="rtl"] .fa-sign-out,
+[dir="rtl"] .fa-right-from-bracket,
+[dir="rtl"] .fa-sign-in-alt,
+[dir="rtl"] .fa-arrow-right-to-bracket,
+[dir="rtl"] .main-header a[target="_blank"] > i,
+[dir="rtl"] .main-header a.logout-link > i {
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] .small-box-footer .fa-arrow-circle-right::before {
+    content: "\f0a8"; /* arrow-circle-left */
+}
+
+[dir="rtl"] .breadcrumb {
+    padding-right: 0;
+}
+
+[dir="rtl"] .breadcrumb-item + .breadcrumb-item {
+    padding-left: 0;
+    padding-right: .5rem;
+}
+
+[dir="rtl"] .breadcrumb-item + .breadcrumb-item::before {
+    float: right;
+    padding-left: .5rem;
+    padding-right: 0;
+}
+
+/* ---------- forms and modals ---------- */
+[dir="rtl"] .custom-select {
+    padding-right: .75rem;
+    padding-left: 1.75rem;
+    background-position: left .75rem center;
+}
+
+[dir="rtl"] .form-check {
+    padding-right: 1.25rem;
+    padding-left: 0;
+}
+
+[dir="rtl"] .form-check-input {
+    margin-right: -1.25rem;
+    margin-left: 0;
+}
+
+[dir="rtl"] .modal-header .close {
+    margin: -1rem auto -1rem -1rem;
+}
+
+[dir="rtl"] .close {
+    float: left;
+}
+
+[dir="rtl"] .table th,
+[dir="rtl"] .table td {
+    text-align: right;
+}
+
+[dir="rtl"] .custom-file-label::after {
+    left: 0;
+    right: auto;
+    border-left: 0;
+    border-right: inherit;
+    border-radius: .25rem 0 0 .25rem;
+}
+
+[dir="rtl"] .input-group > .custom-file:not(:last-child) .custom-file-label {
+    border-radius: 0 .25rem .25rem 0;
+}

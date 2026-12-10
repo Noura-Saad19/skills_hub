@@ -8,12 +8,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">Messages</h1>
+                        <h1 class="m-0 text-dark">@lang('admin.messages')</h1>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">Home</a></li>
-                            <li class="breadcrumb-item active">Messages</li>
+                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item active">@lang('admin.messages')</li>
                         </ol>
                     </div><!-- /.col -->
                 </div><!-- /.row -->
@@ -29,7 +29,7 @@
                         @include('admin.inc.messages')
                         <div class="card ">
                             <div class="card-header">
-                                <h3 class="card-title">All Messages</h3>
+                                <h3 class="card-title">@lang('admin.allMessages')</h3>
 
 
                             </div>
@@ -37,16 +37,16 @@
                             <div class="card-body p-0">
                                 <table class="table table-md">
                                     <thead>
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Subject</th>
-                                    <th>Actions</th>
+                                    <th>@lang('admin.id')</th>
+                                    <th>@lang('admin.name')</th>
+                                    <th>@lang('admin.email')</th>
+                                    <th>@lang('admin.subject')</th>
+                                    <th>@lang('admin.actions')</th>
                                     </thead>
 
 
                                     <tbody>
-                                    @foreach($messages as $message)
+                                    @forelse($messages as $message)
                                         <tr>
                                             <td>{{$loop->iteration}}</td>
                                             <td>{{$message->name}}</td>
@@ -60,7 +60,11 @@
                                                 </a>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="5" class="text-center">@lang('admin.noMessages')</td>
+                                        </tr>
+                                    @endforelse
                                     </tbody>
 
                                 </table>

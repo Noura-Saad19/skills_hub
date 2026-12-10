@@ -9,12 +9,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">Skills</h1>
+                        <h1 class="m-0 text-dark">@lang('admin.skills')</h1>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">Home</a></li>
-                            <li class="breadcrumb-item active">Skills</li>
+                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item active">@lang('admin.skills')</li>
                         </ol>
                     </div><!-- /.col -->
                 </div><!-- /.row -->
@@ -30,12 +30,12 @@
                         @include('admin.inc.messages')
                         <div class="card">
                             <div class="card-header">
-                                <h3 class="card-title">All Skills</h3>
+                                <h3 class="card-title">@lang('admin.allSkills')</h3>
                                 <div class="card-tools">
 
                                     <button type="button" class="btn btn-default" data-toggle="modal"
                                             data-target="#modal-lg">
-                                        Add New
+                                        @lang('admin.addNew')
                                     </button>
                                 </div>
                             </div>
@@ -45,17 +45,17 @@
                                 <table class="table table-hover text-nowrap">
                                     <thead>
                                     <tr>
-                                        <th>ID</th>
-                                        <th>Name (en)</th>
-                                        <th>Name (ar)</th>
-                                        <th>Image</th>
-                                        <th>Category</th>
-                                        <th>Active</th>
-                                        <th>Actions</th>
+                                        <th>@lang('admin.id')</th>
+                                        <th>@lang('admin.nameEn')</th>
+                                        <th>@lang('admin.nameAr')</th>
+                                        <th>@lang('admin.image')</th>
+                                        <th>@lang('admin.category')</th>
+                                        <th>@lang('admin.active')</th>
+                                        <th>@lang('admin.actions')</th>
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    @foreach($skills as $skill)
+                                    @forelse($skills as $skill)
                                         <tr>
                                             <td>{{$loop->iteration}}</td>
                                             <td>{{$skill->name('en')}}</td>
@@ -67,9 +67,9 @@
                                             <td>{{$skill->cat->name('en')}}</td>
                                             <td>
                                                 @if($skill->active)
-                                                    <span class="badge bg-success">yes</span>
+                                                    <span class="badge bg-success">@lang('admin.yes')</span>
                                                 @else
-                                                    <span class="badge bg-danger">no</span>
+                                                    <span class="badge bg-danger">@lang('admin.no')</span>
                                                 @endif
                                             </td>
 
@@ -97,7 +97,11 @@
                                                 </a>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="7" class="text-center">@lang('admin.noSkills')</td>
+                                        </tr>
+                                    @endforelse
                                     </tbody>
                                 </table>
 
@@ -122,7 +126,7 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">Add New</h4>
+                    <h4 class="modal-title">@lang('admin.addNew')</h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                     </button>
@@ -136,28 +140,28 @@
                         <div class="row">
                             <div class="col-6">
                                 <div class="form-group">
-                                    <label>Name (en)</label>
+                                    <label>@lang('admin.nameEn')</label>
                                     <input type="text" name="name_en" class="form-control" id=""
-                                           placeholder="Enter Name In English">
+                                           placeholder="{{ __('admin.enterNameEn') }}">
                                 </div>
                             </div>
                             <div class="col-6">
 
                                 <div class="form-group">
-                                    <label>Name (ar)</label>
+                                    <label>@lang('admin.nameAr')</label>
                                     <input type="text" name="name_ar" class="form-control" id=""
-                                           placeholder="Enter Name In Arabic">
+                                           placeholder="{{ __('admin.enterNameAr') }}">
                                 </div>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-6">
                                 <div class="form-group">
-                                    <label>Image</label>
+                                    <label>@lang('admin.image')</label>
                                     <div class="input-group">
                                         <div class="custom-file">
                                             <input type="file" name="img" class="custom-file-input">
-                                            <label class="custom-file-label">Choose file</label>
+                                            <label class="custom-file-label">@lang('admin.chooseFile')</label>
                                         </div>
                                     </div>
                                 </div>
@@ -165,7 +169,7 @@
                             <div class="col-6">
 
                                 <div class="form-group">
-                                    <label>Category</label>
+                                    <label>@lang('admin.category')</label>
                                     <select class="custom-select form-control" name="cat_id">
                                         @foreach($cats as $cat)
                                             <option value="{{$cat->id}}">{{$cat->name('en')}}</option>
@@ -179,8 +183,8 @@
 
                 </div>
                 <div class="modal-footer justify-content-between">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    <button type="submit" form="add-form" class="btn btn-primary">Submit</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">@lang('admin.close')</button>
+                    <button type="submit" form="add-form" class="btn btn-primary">@lang('admin.submit')</button>
                 </div>
             </div>
 
@@ -194,7 +198,7 @@
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h4 class="modal-title">Edit</h4>
+                    <h4 class="modal-title">@lang('admin.edit')</h4>
                     <button type="button" class="close" data-dismiss="modal" aria-label="Close">
                         <span aria-hidden="true">×</span>
                     </button>
@@ -208,27 +212,27 @@
                         <div class="row">
                             <div class="col-6">
                                 <div class="form-group">
-                                    <label>Name (en)</label>
+                                    <label>@lang('admin.nameEn')</label>
                                     <input type="text" name="name_en" class="form-control"
-                                           placeholder="Enter Name In English" id="edit-form-name-en">
+                                           placeholder="{{ __('admin.enterNameEn') }}" id="edit-form-name-en">
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="form-group">
-                                    <label>Name (ar)</label>
+                                    <label>@lang('admin.nameAr')</label>
                                     <input type="text" name="name_ar" class="form-control" id="edit-form-name-ar"
-                                           placeholder="Enter Name In Arabic">
+                                           placeholder="{{ __('admin.enterNameAr') }}">
                                 </div>
                             </div>
                         </div>
                         <div class="row">
                             <div class="col-6">
                                 <div class="form-group">
-                                    <label>Image</label>
+                                    <label>@lang('admin.image')</label>
                                     <div class="input-group">
                                         <div class="custom-file">
                                             <input type="file" name="img" class="custom-file-input">
-                                            <label class="custom-file-label">Choose file</label>
+                                            <label class="custom-file-label">@lang('admin.chooseFile')</label>
                                         </div>
                                     </div>
                                 </div>
@@ -236,7 +240,7 @@
                             <div class="col-6">
 
                                 <div class="form-group">
-                                    <label>Category</label>
+                                    <label>@lang('admin.category')</label>
                                     <select id="edit-form-cat-id" class="custom-select form-control" name="cat_id">
                                         @foreach($cats as $cat)
                                             <option value="{{$cat->id}}">{{$cat->name('en')}}</option>
@@ -251,8 +255,8 @@
 
                 </div>
                 <div class="modal-footer justify-content-between">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                    <button type="submit" form="edit-form" class="btn btn-primary">Submit</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">@lang('admin.close')</button>
+                    <button type="submit" form="edit-form" class="btn btn-primary">@lang('admin.submit')</button>
                 </div>
             </div>
 

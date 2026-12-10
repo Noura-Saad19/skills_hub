@@ -1,0 +1,255 @@
+/*
+ * RTL shim for the public site and the auth pages - loaded only when the locale is Arabic.
+ * The public pages use Bootstrap 3 plus the theme's own style.css, so only the
+ * directional pieces need mirroring here.
+ */
+
+[dir="rtl"] body {
+    direction: rtl;
+    text-align: right;
+}
+
+/* Bootstrap 3 floats */
+[dir="rtl"] .pull-right {
+    float: left !important;
+}
+
+[dir="rtl"] .pull-left {
+    float: right !important;
+}
+
+[dir="rtl"] .navbar-nav {
+    float: right;
+}
+
+[dir="rtl"] .navbar-nav > li {
+    float: right;
+}
+
+[dir="rtl"] .navbar-right {
+    float: left !important;
+    margin-right: 0;
+    margin-left: -15px;
+}
+
+/* ---------- the Bootstrap 3 grid ----------
+   Bootstrap 3 columns are `float: left` with `margin-left` offsets. In Arabic every
+   column floats right, which by itself mirrors the reading order of a row; the offsets
+   and the push/pull shifts then have to move to the mirrored side as well. Without the
+   float flip a centred column such as col-md-8 + col-md-offset-2 gets its margin on the
+   wrong side and slides to the edge of the container instead of staying in the middle. */
+[dir="rtl"] .row > [class*="col-xs-"] {
+    float: right;
+}
+
+@media (min-width: 768px) {
+    [dir="rtl"] .row > [class*="col-sm-"] {
+        float: right;
+    }
+}
+
+@media (min-width: 992px) {
+    [dir="rtl"] .row > [class*="col-md-"] {
+        float: right;
+    }
+}
+
+@media (min-width: 1200px) {
+    [dir="rtl"] .row > [class*="col-lg-"] {
+        float: right;
+    }
+}
+
+@media (min-width: 992px) {
+    [dir="rtl"] .col-md-offset-1 {
+        margin-left: 0;
+        margin-right: 8.33333333%;
+    }
+
+    [dir="rtl"] .col-md-offset-2 {
+        margin-left: 0;
+        margin-right: 16.66666667%;
+    }
+
+    [dir="rtl"] .col-md-offset-3 {
+        margin-left: 0;
+        margin-right: 25%;
+    }
+
+    /* push and pull are written as `left` and `right`, so both sides swap: this is what
+       puts the footer's social icons on the left and the copyright on the right */
+    [dir="rtl"] .col-md-push-1 { left: auto; right: 8.33333333%; }
+    [dir="rtl"] .col-md-push-2 { left: auto; right: 16.66666667%; }
+    [dir="rtl"] .col-md-push-3 { left: auto; right: 25%; }
+    [dir="rtl"] .col-md-push-4 { left: auto; right: 33.33333333%; }
+    [dir="rtl"] .col-md-push-5 { left: auto; right: 41.66666667%; }
+    [dir="rtl"] .col-md-push-6 { left: auto; right: 50%; }
+    [dir="rtl"] .col-md-push-7 { left: auto; right: 58.33333333%; }
+    [dir="rtl"] .col-md-push-8 { left: auto; right: 66.66666667%; }
+    [dir="rtl"] .col-md-push-9 { left: auto; right: 75%; }
+    [dir="rtl"] .col-md-push-10 { left: auto; right: 83.33333333%; }
+    [dir="rtl"] .col-md-push-11 { left: auto; right: 91.66666667%; }
+
+    [dir="rtl"] .col-md-pull-1 { right: auto; left: 8.33333333%; }
+    [dir="rtl"] .col-md-pull-2 { right: auto; left: 16.66666667%; }
+    [dir="rtl"] .col-md-pull-3 { right: auto; left: 25%; }
+    [dir="rtl"] .col-md-pull-4 { right: auto; left: 33.33333333%; }
+    [dir="rtl"] .col-md-pull-5 { right: auto; left: 41.66666667%; }
+    [dir="rtl"] .col-md-pull-6 { right: auto; left: 50%; }
+    [dir="rtl"] .col-md-pull-7 { right: auto; left: 58.33333333%; }
+    [dir="rtl"] .col-md-pull-8 { right: auto; left: 66.66666667%; }
+    [dir="rtl"] .col-md-pull-9 { right: auto; left: 75%; }
+    [dir="rtl"] .col-md-pull-10 { right: auto; left: 83.33333333%; }
+    [dir="rtl"] .col-md-pull-11 { right: auto; left: 91.66666667%; }
+}
+
+/* text alignment helpers */
+[dir="rtl"] .text-right {
+    text-align: left !important;
+}
+
+[dir="rtl"] .text-left {
+    text-align: right !important;
+}
+
+/* header */
+[dir="rtl"] #header .navbar-header {
+    float: right;
+}
+
+[dir="rtl"] #header .navbar-brand {
+    float: right;
+}
+
+[dir="rtl"] #header .navbar-toggle {
+    float: left;
+    margin-right: 0;
+    margin-left: 15px;
+}
+
+@media only screen and (max-width: 767px) {
+    [dir="rtl"] .navbar-brand {
+        margin-left: 0;
+        margin-right: 15px;
+    }
+}
+
+/* forms */
+[dir="rtl"] .input,
+[dir="rtl"] .contact-form .input {
+    text-align: right;
+}
+
+[dir="rtl"] .footer-nav {
+    text-align: left;
+}
+
+/* category widget: the orange dot is a :before box with a right margin and the
+   count has a left margin, so in Arabic both gaps land on the outer edges and the
+   count ends up stuck to the name. Swap the two margins. */
+[dir="rtl"] .category-widget .category:before {
+    margin-right: 0;
+    margin-left: 10px;
+}
+
+[dir="rtl"] .category-widget .category span {
+    display: inline-block;
+    margin-left: 0;
+    margin-right: 10px;
+}
+
+/* Bootstrap 3 radios and checkboxes: the input is absolutely positioned and
+   pulled left by a negative margin, so in Arabic the circle lands on top of the
+   option text. Mirror the padding and the pull so it sits in the right gutter. */
+[dir="rtl"] .radio label,
+[dir="rtl"] .checkbox label {
+    padding-left: 0;
+    padding-right: 20px;
+}
+
+[dir="rtl"] .radio input[type="radio"],
+[dir="rtl"] .checkbox input[type="checkbox"] {
+    margin-left: 0;
+    margin-right: -20px;
+}
+
+/* the social icons hug the outer edge of their column, which is the left one in Arabic */
+[dir="rtl"] .footer-social {
+    text-align: left;
+}
+
+[dir="rtl"] .footer-social li {
+    margin-left: 0;
+    margin-right: 10px;
+}
+
+[dir="rtl"] .dropdown-menu {
+    left: auto;
+    right: 0;
+    text-align: right;
+}
+
+/* breadcrumb-style hero tree */
+[dir="rtl"] .hero-area-tree li {
+    float: none;
+}
+
+/* ---------- directional icons ----------
+   An arrow or chevron that means "forward" or "back" points the other way in
+   Arabic. Only the glyph is flipped, so the label and the pill stay as they are. */
+[dir="rtl"] .fa-arrow-right,
+[dir="rtl"] .fa-arrow-left,
+[dir="rtl"] .fa-long-arrow-right,
+[dir="rtl"] .fa-long-arrow-left,
+[dir="rtl"] .fa-angle-right,
+[dir="rtl"] .fa-angle-left,
+[dir="rtl"] .fa-angle-double-right,
+[dir="rtl"] .fa-angle-double-left,
+[dir="rtl"] .fa-chevron-right,
+[dir="rtl"] .fa-chevron-left,
+[dir="rtl"] .fa-chevron-circle-right,
+[dir="rtl"] .fa-chevron-circle-left,
+[dir="rtl"] .fa-arrow-circle-right,
+[dir="rtl"] .fa-arrow-circle-left,
+[dir="rtl"] .fa-arrow-circle-o-right,
+[dir="rtl"] .fa-arrow-circle-o-left,
+[dir="rtl"] .fa-hand-o-right,
+[dir="rtl"] .fa-hand-o-left,
+[dir="rtl"] .fa-share,
+[dir="rtl"] .fa-mail-forward,
+[dir="rtl"] .fa-reply,
+[dir="rtl"] .fa-mail-reply {
+    transform: scaleX(-1);
+}
+
+/* .main-button.icon-button draws its arrow in a pseudo-element on the right and
+   widens its right padding on hover, so both move to the left in Arabic. */
+[dir="rtl"] .main-button.icon-button:after {
+    right: auto;
+    left: 15px;
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] .main-button.icon-button:hover,
+[dir="rtl"] .main-button.icon-button:focus {
+    padding-right: 30px;
+    padding-left: 45px;
+}
+
+/* pagination arrows are pseudo-elements too, and inline boxes only flip once
+   they are inline-block */
+[dir="rtl"] .pagination-next:after,
+[dir="rtl"] .pagination-back:before {
+    display: inline-block;
+    transform: scaleX(-1);
+}
+
+[dir="rtl"] .pagination-next:after {
+    margin-left: 0;
+    margin-right: 15px;
+}
+
+[dir="rtl"] .pagination-back:before {
+    margin-right: 0;
+    margin-left: 15px;
+}

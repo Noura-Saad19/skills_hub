@@ -8,13 +8,13 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">Show Scores Of {{$students->name}}</h1>
+                        <h1 class="m-0 text-dark">@lang('admin.showScoresOf') {{$students->name}}</h1>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="#">Home</a></li>
-                            <li class="breadcrumb-item active"><a href="{{url("dashboard/students")}}">Students</a></li>
-                            <li class="breadcrumb-item active"><a>Show Scores Of {{$students->name}}</a></li>
+                            <li class="breadcrumb-item"><a href="#">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item active"><a href="{{url("dashboard/students")}}">@lang('admin.students')</a></li>
+                            <li class="breadcrumb-item active"><a>@lang('admin.showScoresOf') {{$students->name}}</a></li>
 
                         </ol>
                     </div><!-- /.col -->
@@ -30,19 +30,19 @@
                     <div class="col-md-10 offset-md-1 pb-3">
                         <div class="card ">
                             <div class="card-header">
-                                <h3 class="card-title">All Scores</h3>
+                                <h3 class="card-title">@lang('admin.allScores')</h3>
                             </div>
 
                             <div class="card-body p-0">
                                 <table class="table table-md">
                                     <thead>
-                                    <th>ID</th>
-                                    <th>Exam</th>
-                                    <th>Score</th>
-                                    <th>Time (mins.)</th>
-                                    <th>At</th>
-                                    <th>Status</th>
-                                    <th>Actions</th>
+                                    <th>@lang('admin.id')</th>
+                                    <th>@lang('admin.exam')</th>
+                                    <th>@lang('admin.score')</th>
+                                    <th>@lang('admin.timeMins')</th>
+                                    <th>@lang('admin.at')</th>
+                                    <th>@lang('admin.status')</th>
+                                    <th>@lang('admin.actions')</th>
                                     </thead>
 
 
@@ -53,7 +53,7 @@
                                             <td>{{$exam->name('en')}}</td>
                                             <td>{{$exam->pivot->score}}</td>
                                             <td>{{$exam->pivot->time_mins}}</td>
-                                            <td>{{$exam->pivot->created_at}}</td>
+                                            <td>{{ \Carbon\Carbon::parse($exam->pivot->created_at)->translatedFormat('d M, Y H:i') }}</td>
                                             <td>{{$exam->pivot->status}}</td>
                                             <td>
                                                 @if($exam->pivot->status == 'closed')
