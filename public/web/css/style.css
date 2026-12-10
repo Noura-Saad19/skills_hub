@@ -1450,13 +1450,19 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 
 /* a control that filters as you type has no submit button: it offers a clear
    button once there is something to clear */
-.search-control--live .search-control__input {
-	padding-inline-end: 40px;
+/* the clear button sits at the end of the field: written out per direction,
+   because a button does not always resolve the logical side the way the field
+   around it does */
+[dir="ltr"] .search-control--live .search-control__input {
+	padding-right: 40px;
+}
+
+[dir="rtl"] .search-control--live .search-control__input {
+	padding-left: 40px;
 }
 
 .search-control__clear {
 	position: absolute;
-	inset-inline-end: 10px;
 	top: 50%;
 	margin-top: -13px;
 	display: inline-flex;
@@ -1481,6 +1487,39 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 
 .search-control__clear[hidden] {
 	display: none;
+}
+
+[dir="ltr"] .search-control__clear {
+	right: 10px;
+	left: auto;
+}
+
+[dir="rtl"] .search-control__clear {
+	left: 10px;
+	right: auto;
+}
+
+/* the theme styles any button inside that widget as a 40px box pinned to the
+   corner, which would drag the clear button out of the field */
+.widget.search-widget .search-control .search-control__clear {
+	position: absolute;
+	top: 50%;
+	right: auto;
+	bottom: auto;
+	left: auto;
+	margin-top: -13px;
+	width: 26px;
+	height: 26px;
+	background-color: transparent;
+	border: 0;
+}
+
+[dir="ltr"] .widget.search-widget .search-control .search-control__clear {
+	right: 10px;
+}
+
+[dir="rtl"] .widget.search-widget .search-control .search-control__clear {
+	left: 10px;
 }
 
 /* the sidebar control still fills its column when it is stacked */
