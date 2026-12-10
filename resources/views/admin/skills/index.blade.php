@@ -82,6 +82,7 @@
                                                         data-name-en="{{$skill->name('en')}}"
                                                         data-id="{{$skill->id}}"
                                                         data-img="{{$skill->img}}"
+                                                        data-img-url="{{ asset('uploads/'.$skill->img) }}"
                                                         data-cat-id="{{$skill->cat_id}}"
 
                                                 >
@@ -126,7 +127,7 @@
     <!-- /.content-wrapper -->
 
     {{--    Create Category--}}
-    <div class="modal fade" id="modal-lg" style="display: none;" aria-hidden="true">
+    <div class="modal fade" id="modal-lg" style="display: none;" aria-hidden="true" @if($errors->any() && !old('id')) data-open-on-load @endif>
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -160,15 +161,7 @@
                         </div>
                         <div class="row">
                             <div class="col-6">
-                                <div class="form-group">
-                                    <label for="add-img">@lang('admin.image') <span class="text-danger" aria-hidden="true">*</span></label>
-                                    <div class="input-group">
-                                        <div class="custom-file">
-                                            <input id="add-img" type="file" name="img" class="custom-file-input" required>
-                                            <label class="custom-file-label">@lang('admin.chooseFile')</label>
-                                        </div>
-                                    </div>
-                                </div>
+                                <x-image-input id="add-img" label="{{ __('admin.image') }}" required />
                             </div>
                             <div class="col-6">
 
@@ -234,15 +227,7 @@
                         </div>
                         <div class="row">
                             <div class="col-6">
-                                <div class="form-group">
-                                    <label for="edit-form-img">@lang('admin.image')</label>
-                                    <div class="input-group">
-                                        <div class="custom-file">
-                                            <input id="edit-form-img" type="file" name="img" class="custom-file-input">
-                                            <label class="custom-file-label">@lang('admin.chooseFile')</label>
-                                        </div>
-                                    </div>
-                                </div>
+                                <x-image-input id="edit-form-img" label="{{ __('admin.image') }}" />
                             </div>
                             <div class="col-6">
 

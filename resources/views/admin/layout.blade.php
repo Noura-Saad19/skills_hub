@@ -17,6 +17,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <!-- Theme style -->
     <link rel="stylesheet" href="{{asset(url('admin/css/adminlte.css'))}}">
     <link rel="stylesheet" href="{{asset('css/form-busy.css')}}">
+    <link rel="stylesheet" href="{{asset('css/image-input.css')}}">
     @if(app()->getLocale() == 'ar')
         <!-- RTL overrides, Arabic only -->
         <link rel="stylesheet" href="{{asset(url('admin/css/rtl.css'))}}">
@@ -242,6 +243,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <!-- one waiting state for every form: the buttons disable themselves and show a
      spinner while the request is on its way -->
 <script src="{{asset('js/form-busy.js')}}"></script>
+<script src="{{asset('js/image-input.js')}}"></script>
 
 <script>
     $('.logout-link').click(function (e) {

@@ -1,0 +1,51 @@
+/*
+ * The image field: the thumbnail of what was picked, before it is saved.
+ * Path: public/css/image-input.css
+ *
+ * Lives here rather than in a page's <style> so the add dialog, the edit dialog
+ * and both dashboards draw the same field, in either language and at any width.
+ */
+
+.img-preview {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.img-preview.is-visible {
+    display: flex;
+}
+
+.img-preview img {
+    width: 96px;
+    height: 64px;
+    object-fit: cover;
+    border: 1px solid #dee2e6;
+    border-radius: 4px;
+    background: #f4f6f9;
+    flex: 0 0 auto;
+}
+
+.img-preview-body {
+    min-width: 0;
+}
+
+.img-preview-name {
+    display: block;
+    font-size: 13px;
+    color: #6c757d;
+    word-break: break-all;
+}
+
+/* a phone: the thumbnail keeps its room and the name wraps under it */
+@media (max-width: 575.98px) {
+    .img-preview {
+        align-items: flex-start;
+    }
+
+    .img-preview img {
+        width: 72px;
+        height: 48px;
+    }
+}

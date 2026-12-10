@@ -88,6 +88,102 @@
         return line;
     }
 
+    /* The dialog a form sits in, when it sits in one. A save started from a
+       modal must not leave the person able to walk out of it: the request would
+       land on a page they had already left, with no sign of what it did. */
+    function modalFor(form) {
+        var node = form.parentNode;
+
+        while (node && node.nodeType === 1) {
+            if (node.classList && node.classList.contains('modal')) {
+                return node;
+            }
+
+            node = node.parentNode;
+        }
+
+        return null;
+    }
+
+    var DISMISS = '[data-dismiss="modal"], .modal-header .close, .modal-content > .close';
+
+    function lockModal(entry) {
+        var modal = modalFor(entry.form);
+
+        if (!modal) {
+            return;
+        }
+
+        entry.modal = modal;
+        entry.dismissers = Array.prototype.slice.call(modal.querySelectorAll(DISMISS)).map(function (element) {
+            var wasDisabled = element.disabled;
+
+            element.disabled = true;
+            element.setAttribute('aria-disabled', 'true');
+
+            return {element: element, wasDisabled: wasDisabled};
+        });
+
+        modal.setAttribute('data-busy-locked', '1');
+        modal.setAttribute('aria-busy', 'true');
+
+        /* Esc and a backdrop click belong to the theme's modal, so the guard is a
+           capture listener that runs before it, plus the event it fires. */
+        entry.blockKeys = function (event) {
+            if (event.key === 'Escape' || event.key === 'Esc') {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        };
+
+        entry.blockClicks = function (event) {
+            var target = event.target;
+            var dismiss = target && target.closest ? target.closest(DISMISS) : null;
+
+            if (target === modal || (dismiss && modal.contains(dismiss))) {
+                event.preventDefault();
+                event.stopPropagation();
+            }
+        };
+
+        document.addEventListener('keydown', entry.blockKeys, true);
+        document.addEventListener('click', entry.blockClicks, true);
+
+        if (window.jQuery) {
+            entry.jqueryHide = function (event) {
+                event.preventDefault();
+            };
+
+            window.jQuery(modal).on('hide.bs.modal.skillsBusy', entry.jqueryHide);
+        }
+    }
+
+    function unlockModal(entry) {
+        var modal = entry.modal;
+
+        if (!modal) {
+            return;
+        }
+
+        (entry.dismissers || []).forEach(function (item) {
+            item.element.disabled = item.wasDisabled;
+            item.element.removeAttribute('aria-disabled');
+        });
+
+        modal.removeAttribute('data-busy-locked');
+        modal.removeAttribute('aria-busy');
+
+        document.removeEventListener('keydown', entry.blockKeys, true);
+        document.removeEventListener('click', entry.blockClicks, true);
+
+        if (window.jQuery && entry.jqueryHide) {
+            window.jQuery(modal).off('hide.bs.modal.skillsBusy', entry.jqueryHide);
+        }
+
+        entry.modal = null;
+        entry.dismissers = [];
+    }
+
     function start(form) {
         if (!form || form.tagName !== 'FORM' || form.getAttribute('data-busy') === 'off') {
             return;
@@ -134,6 +230,10 @@
             stop(form);
         }, RELEASE_AFTER_MS);
 
+        // the dialog, if there is one, holds until the request ends or the
+        // timer above gives up on it, so a hung request never traps her
+        lockModal(entry);
+
         waiting.push(entry);
     }
 
@@ -159,6 +259,8 @@
 
         form.removeAttribute('data-busy');
         form.removeAttribute('aria-busy');
+
+        unlockModal(entry);
 
         var line = form.querySelector('.form-busy-status');
         var hadFocus = line && document.activeElement === line;
