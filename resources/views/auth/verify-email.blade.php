@@ -5,9 +5,19 @@
 @endsection
 
 @section('main')
-    <div class="alert alert-success">
-        {{__('web.verifMsg')}}
-    </div>
+    @if(session('status'))
+        <div class="alert alert-success">
+            {{__('web.verificationLinkSent')}}
+        </div>
+    @elseif($errors->any())
+        <div class="alert alert-danger">
+            {{$errors->first()}}
+        </div>
+    @else
+        <div class="alert alert-success">
+            {{__('web.verifMsg')}}
+        </div>
+    @endif
     <div id="contact" class="section">
 
         <!-- container -->

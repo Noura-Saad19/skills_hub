@@ -16,7 +16,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        //
+        // the resend button keeps Fortify's route and middleware, but answers a
+        // refused mail server with a message instead of a 500
+        $this->app->bind(
+            \Laravel\Fortify\Http\Controllers\EmailVerificationNotificationController::class,
+            \App\Http\Controllers\Auth\EmailVerificationNotificationController::class
+        );
     }
 
     /**

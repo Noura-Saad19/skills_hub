@@ -14,8 +14,10 @@ class AdminController extends Controller{
     public function index()
     {
 
-        $superAdminRole = Role::where('name', 'superadmin')->first();
-        $adminRole = Role::where('name', 'admin')->first();
+        // a database that has the super admin role but never the admin one used to
+        // take this page down on a null role
+        $superAdminRole = Role::firstOrCreate(['name' => 'superadmin']);
+        $adminRole = Role::firstOrCreate(['name' => 'admin']);
 
         $data['admins'] = User::whereIn('role_id', [$superAdminRole->id, $adminRole->id])
             ->orderBy('id', 'DESC')->get();
@@ -54,7 +56,7 @@ class AdminController extends Controller{
     {
         $admin = User::whereHas('role', fn ($role) => $role->where('name', 'admin'))->findOrFail($id);
         $admin->update([
-            'role_id' => Role::select('id')->where('name', 'superadmin')->first()->id,
+            'role_id' => Role::firstOrCreate(['name' => 'superadmin'])->id,
         ]);
         return back();
     }
@@ -63,7 +65,7 @@ class AdminController extends Controller{
         $admin = User::whereHas('role', fn ($role) => $role->where('name', 'superadmin'))->findOrFail($id);
         abort_if($request->user()->is($admin), 403);
         $admin->update([
-            'role_id' => Role::select('id')->where('name', 'admin')->first()->id,
+            'role_id' => Role::firstOrCreate(['name' => 'admin'])->id,
         ]);
         return back();
     }
