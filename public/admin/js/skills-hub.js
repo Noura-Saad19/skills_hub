@@ -36,16 +36,40 @@
 
                 var field = fieldFor(key);
 
-                if (field) {
+                // a file input cannot be filled from data, and its own component
+                // below opens with the row's picture instead
+                if (field && field.type !== 'file') {
                     field.value = button.dataset[key];
                 }
             });
+
+            if (window.ImageInput) {
+                window.ImageInput.setSaved('edit-form-img', button.dataset.imgUrl || '', button.dataset.img || '');
+            }
         });
     });
 
+    /* A rejected create or edit has to be visible. The page marks the dialog it
+       belongs to with data-open-on-load; when a page forgets to, the dialog that
+       holds the error alert is opened instead, so a rejection is never silent. */
     var reopened = document.querySelector('.modal[data-open-on-load]');
+
+    if (!reopened) {
+        Array.prototype.slice.call(document.querySelectorAll('.modal')).forEach(function (modal) {
+            if (!reopened && modal.querySelector('.alert-danger')) {
+                reopened = modal;
+            }
+        });
+    }
 
     if (reopened && window.jQuery) {
         window.jQuery(reopened).modal('show');
+
+        var alert = reopened.querySelector('.alert-danger');
+
+        if (alert) {
+            alert.setAttribute('tabindex', '-1');
+            alert.focus();
+        }
     }
 })();
