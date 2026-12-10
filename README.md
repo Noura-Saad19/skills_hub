@@ -350,6 +350,13 @@ are blocked, so the save cannot land on a page she had already left. All of it
 comes back when the request ends, fails, or reaches the two-minute release timer,
 so a request that never returns cannot trap her in a dialog with no way out. A
 dialog with nothing being submitted closes exactly as it did before.
+
+A full-page form has the same problem in a different shape: its back link stays
+live while the save is on its way, so the save lands on a page she has already
+left. A control marked `data-busy-block` (the back link on the admin, exam and
+message forms) is refused while any form on the page is in flight: it takes the
+`is-busy-blocked` class, `aria-disabled="true"`, loses its tab stop, and a click
+does nothing. All of it is restored with the rest of the state.
 `ModalBusyGuardTest` holds the guard in the shipped script, since a browser is the
 only place the rest of it can be seen.
 
