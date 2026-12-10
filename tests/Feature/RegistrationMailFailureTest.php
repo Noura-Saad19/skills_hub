@@ -42,8 +42,8 @@ class RegistrationMailFailureTest extends TestCase
         return $this->post('/register', [
             'name' => 'New Student',
             'email' => $email,
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'Student-Pass-2026',
+            'password_confirmation' => 'Student-Pass-2026',
         ]);
     }
 
