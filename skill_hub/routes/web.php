@@ -13,13 +13,25 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+// every route that renders a page, or flashes a translated message, needs the
+// locale set before it runs: the lang middleware reads the session and sets it,
+// and without it the locale stays at the config default (en)
 Route::middleware('lang')->group(function () {
     Route::get('/', [\App\Http\Controllers\Web\HomeController::class, 'index']);
     Route::get('/categories/show/{id}', [\App\Http\Controllers\Web\CatController::class, 'show']);
     Route::get('/skills/show/{id}', [\App\Http\Controllers\Web\SkillController::class, 'show']);
     Route::get('/exams/show/{id}', [\App\Http\Controllers\Web\ExamController::class, 'show']);
     Route::get('/exams/questions/{id}', [\App\Http\Controllers\Web\ExamController::class, 'questions'])->middleware(['auth', 'verified', 'student']);
+
+    // the result page was outside this group, so it was drawn in English even on
+    // an Arabic site. start and submit are here for the same reason: they flash
+    // translated messages.
+    Route::post('/exams/start/{id}', [\App\Http\Controllers\Web\ExamController::class, 'start'])->middleware(['auth', 'verified', 'student', 'can-enter-exam']);
+    Route::post('/exams/submit/{id}', [\App\Http\Controllers\Web\ExamController::class, 'submit'])->middleware(['auth', 'verified', 'student']);
+    Route::get('/exams/result/{id}', [\App\Http\Controllers\Web\ExamController::class, 'result'])->middleware(['auth', 'verified', 'student']);
+
     Route::get('/contact', [\App\Http\Controllers\Web\ContactController::class, 'index']);
+    Route::post('/contact/message/send', [\App\Http\Controllers\Web\ContactController::class, 'send']);
 
     Route::get('/profile', [\App\Http\Controllers\Web\ProfileController::class, 'index'])->middleware(['auth', 'verified', 'student']);
 
@@ -27,15 +39,17 @@ Route::middleware('lang')->group(function () {
 });
 
 
-Route::post('/contact/message/send', [\App\Http\Controllers\Web\ContactController::class, 'send']);
 Route::get('/lang/set/{lang}', [\App\Http\Controllers\Web\LangController::class, 'set']);
 
-Route::post('/exams/start/{id}', [\App\Http\Controllers\Web\ExamController::class, 'start'])->middleware(['auth', 'verified', 'student', 'can-enter-exam']);
-Route::post('/exams/submit/{id}', [\App\Http\Controllers\Web\ExamController::class, 'submit'])->middleware(['auth', 'verified', 'student']);
-
-Route::prefix('dashboard')->middleware(['auth', 'verified', 'can-enter-dashboard'])->group(function () {
+// the dashboard is part of the same site: without lang the admin pages stayed in
+// English (and LTR) while the public pages were Arabic
+Route::prefix('dashboard')->middleware(['lang', 'auth', 'verified', 'can-enter-dashboard'])->group(function () {
 
     Route::get('/', [\App\Http\Controllers\Admin\AdminHomeController::class, 'index']);
+
+    Route::get('/profile', [\App\Http\Controllers\Admin\AdminProfileController::class, 'index']);
+    Route::post('/profile/update-info', [\App\Http\Controllers\Admin\AdminProfileController::class, 'updateInfo']);
+    Route::post('/profile/update-password', [\App\Http\Controllers\Admin\AdminProfileController::class, 'updatePassword']);
     Route::get('/categories', [\App\Http\Controllers\Admin\AdminCatController::class, 'index']);
     Route::post('/categories/store', [\App\Http\Controllers\Admin\AdminCatController::class, 'store']);
     Route::get('/categories/delete/{cat}', [\App\Http\Controllers\Admin\AdminCatController::class, 'delete']);

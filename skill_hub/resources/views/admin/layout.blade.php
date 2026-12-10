@@ -3,7 +3,7 @@
 This is a starter template page. Use this page to start your new project from
 scratch. This page gets rid of all links and provides the needed markup only.
 -->
-<html lang="en">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,13 +15,54 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <link rel="stylesheet" href="{{asset(url('admin/css/fontawesome.all.css'))}} ">
     <!-- Theme style -->
     <link rel="stylesheet" href="{{asset(url('admin/css/adminlte.css'))}}">
+    @if(app()->getLocale() == 'ar')
+        <!-- RTL overrides, Arabic only -->
+        <link rel="stylesheet" href="{{asset(url('admin/css/rtl.css'))}}">
+    @endif
     <!-- Google Font: Source Sans Pro -->
     <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
+    <style>
+        /* the sidebar user block opens the profile page */
+        a.user-panel {
+            color: inherit;
+            text-decoration: none;
+            border-radius: .25rem;
+        }
+
+        a.user-panel:hover {
+            background-color: rgba(255, 255, 255, .05);
+        }
+        /* index and detail cards take the whole content width, in both directions */
+        .content .col-md-10.offset-md-1 {
+            flex: 0 0 100%;
+            max-width: 100%;
+            margin-left: 0;
+            margin-right: 0;
+        }
+
+    </style>
     @yield('styles')
+
+    <style>
+        /* Empty table state, one rule for every admin table. A table with no rows
+           gets a single centred cell (added by the script at the bottom of this
+           layout), so it reads as "nothing here yet" instead of a broken table. */
+        .table-empty {
+            text-align: center !important;
+            padding: 56px 15px !important;
+            color: #798696;
+            font-size: 15px;
+            border-bottom: 0 !important;
+        }
+    </style>
 
 </head>
 <body class="hold-transition sidebar-mini">
 <div class="wrapper">
+@php
+    $roleName = optional(Auth::user()->role)->name;
+    $roleLabel = trans()->has('admin.roles.' . $roleName) ? __('admin.roles.' . $roleName) : $roleName;
+@endphp
 
     <!-- Navbar -->
     <nav class="main-header navbar navbar-expand navbar-white navbar-light">
@@ -32,6 +73,30 @@ scratch. This page gets rid of all links and provides the needed markup only.
             </li>
         </ul>
 
+        <!-- View site, profile, language switch and logout -->
+        <ul class="navbar-nav ml-auto">
+            <li class="nav-item">
+                <a class="nav-link" href="{{url('/')}}" target="_blank" rel="noopener">
+                    <i class="fas fa-external-link-alt"></i> @lang('admin.viewSite')
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{url('dashboard/profile')}}">
+                    <i class="fas fa-user"></i> @lang('admin.profile')
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{{url('lang/set/' . (app()->getLocale() == 'ar' ? 'en' : 'ar'))}}"
+                   title="{{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}">
+                    <i class="fas fa-globe"></i> {{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link logout-link" href="{{url('login')}}" title="@lang('admin.logout')">
+                    <i class="fas fa-sign-out-alt"></i> @lang('admin.logout')
+                </a>
+            </li>
+        </ul>
     </nav>
     <!-- /.navbar -->
 
@@ -48,15 +113,21 @@ scratch. This page gets rid of all links and provides the needed markup only.
         <!-- Sidebar -->
         <div class="sidebar">
             <!-- Sidebar user panel (optional) -->
-            <div class="user-panel mt-3 pb-3 mb-3 d-flex">
+            <form method="post" action="{{url('logout')}}" id="logout-form" style="display: none;">
+                @csrf
+            </form>
+            <a href="{{url('dashboard/profile')}}" class="user-panel mt-3 pb-3 mb-3 d-flex">
                 <div class="image">
                     <img src="{{asset(url('admin/img/user-profile.jpg'))}}" class="img-circle elevation-2"
                          alt="User Image">
                 </div>
                 <div class="info">
-                    <a href="#" class="d-block">Admin user</a>
+                    <span class="d-block">
+                        {{Auth::user()->name}}<br>
+                        <span style="font-size: .8rem;">{{$roleLabel}}</span>
+                    </span>
                 </div>
-            </div>
+            </a>
 
             <!-- Sidebar Menu -->
             <nav class="mt-2">
@@ -64,64 +135,62 @@ scratch. This page gets rid of all links and provides the needed markup only.
                     data-accordion="false">
                     <!-- Add icons to the links using the .nav-icon class
                          with font-awesome or any other icon font library -->
-                    <li class="nav-item has-treeview menu-open">
-                        <a href="#" class="nav-link active">
+                    <li class="nav-item">
+                        <a href="{{url('dashboard')}}" class="nav-link {{request()->is('dashboard') ? 'active' : ''}}">
                             <i class="nav-icon fas fa-tachometer-alt"></i>
                             <p>
-                                Sample Pages
-                                <i class="right fas fa-angle-left"></i>
+                                @lang('admin.dashboard')
                             </p>
                         </a>
-
                     </li>
                     <li class="nav-item">
-                        <a href="{{url('/dashboard/categories')}}" class="nav-link">
+                        <a href="{{url('/dashboard/categories')}}" class="nav-link {{request()->is('dashboard/categories', 'dashboard/categories/*') ? 'active' : ''}}">
                             <i class="nav-icon fas fa-list"></i>
                             <p>
-                                Categories
+                                @lang('admin.categories')
                             </p>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{url('/dashboard/skills')}}" class="nav-link">
+                        <a href="{{url('/dashboard/skills')}}" class="nav-link {{request()->is('dashboard/skills', 'dashboard/skills/*') ? 'active' : ''}}">
                             <i class="nav-icon fas fa-brain"></i>
                             <p>
-                                Skills
+                                @lang('admin.skills')
                             </p>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{url('/dashboard/exams')}}" class="nav-link">
+                        <a href="{{url('/dashboard/exams')}}" class="nav-link {{request()->is('dashboard/exams', 'dashboard/exams/*') ? 'active' : ''}}">
                             <i class="nav-icon fas fa-clipboard"></i>
                             <p>
-                                Exams
+                                @lang('admin.exams')
                             </p>
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="{{url('/dashboard/students')}}" class="nav-link">
+                        <a href="{{url('/dashboard/students')}}" class="nav-link {{request()->is('dashboard/students', 'dashboard/students/*') ? 'active' : ''}}">
                             <i class="nav-icon fas fa-user-graduate"></i>
                             <p>
-                                Students
+                                @lang('admin.students')
                             </p>
                         </a>
                     </li>
                     @if(\Illuminate\Support\Facades\Auth::user()->role->name == 'superadmin')
                     <li class="nav-item">
-                        <a href="{{url('/dashboard/admins')}}" class="nav-link">
+                        <a href="{{url('/dashboard/admins')}}" class="nav-link {{request()->is('dashboard/admins', 'dashboard/admins/*') ? 'active' : ''}}">
                             <i class="nav-icon fas fa-user-cog"></i>
                             <p>
-                                Admins
+                                @lang('admin.admins')
                             </p>
                         </a>
                     </li>
                     @endif
 
                     <li class="nav-item">
-                        <a href="{{url('/dashboard/messages')}}" class="nav-link">
+                        <a href="{{url('/dashboard/messages')}}" class="nav-link {{request()->is('dashboard/messages', 'dashboard/messages/*') ? 'active' : ''}}">
                             <i class="nav-icon fas fa-envelope"></i>
                             <p>
-                                Messages
+                                @lang('admin.messages')
                             </p>
                         </a>
                     </li>
@@ -149,10 +218,10 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <footer class="main-footer">
         <!-- To the right -->
         <div class="float-right d-none d-sm-inline">
-            Anything you want
+            @lang('admin.footerNote')
         </div>
         <!-- Default to the left -->
-        <strong>Copyright &copy; 2014-2019 <a href="https://adminlte.io">AdminLTE.io</a>.</strong> All rights reserved.
+        <strong>@lang('admin.copyright') <a href="https://adminlte.io">AdminLTE.io</a>.</strong> @lang('admin.rightsReserved')
     </footer>
 </div>
 <!-- ./wrapper -->
@@ -165,6 +234,35 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="{{asset(url('admin/js/bootstrap.bundle.js'))}}"></script>
 <!-- AdminLTE App -->
 <script src="{{asset(url('admin/js/adminlte.js'))}}"></script>
+
+<script>
+    $('.logout-link').click(function (e) {
+        e.preventDefault();
+        $('#logout-form').submit();
+    });
+</script>
+
+<script>
+    /* Any admin table that renders with no rows gets one centred empty cell.
+       Runs on every dashboard page, so the index pages, the score pages and the
+       questions page all behave the same without touching their blades. */
+    (function () {
+        var message = @json(__('admin.noData'));
+        var tables = document.querySelectorAll('table.table');
+        for (var i = 0; i < tables.length; i++) {
+            var body = tables[i].tBodies[0];
+            if (!body || body.rows.length > 0) {
+                continue;
+            }
+            var head = tables[i].tHead;
+            var cols = head && head.rows[0] ? head.rows[0].cells.length : 1;
+            var cell = body.insertRow().insertCell();
+            cell.colSpan = cols;
+            cell.className = 'table-empty';
+            cell.appendChild(document.createTextNode(message));
+        }
+    })();
+</script>
 
 @yield('scripts')
 </body>

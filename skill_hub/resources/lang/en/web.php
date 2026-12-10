@@ -10,9 +10,9 @@ return [
 
 
     'heroTitle' => 'SkillsHub Free Online Skill Assessment',
-    'heroDesc' => 'Join us and test your skills now !',
+    'heroDesc' => 'Join us and test your skills now!',
     'popularExamsTitle' => 'Popular Exams',
-    'popularExamsDesc' => 'Join us and test your skills now !',
+    'popularExamsDesc' => 'Join us and test your skills now!',
     'getStartedBtn' => 'Get Started!',
     'moreExamsBtn' => 'More Exams',
     'contactDesc' => 'Keep in touch with us',
@@ -52,4 +52,86 @@ return [
     'forgot' => 'Forgot Password',
     'profile' => 'Profile',
 'dashboard'=>'Dashboard',
+
+    'resetPassword' => 'Reset Password',
+    'verifyEmail' => 'Verify Email',
+
+    //auth pages and banners
+    'forgotQuestion' => 'Forgot your password?',
+    'forgotHero' => 'Forgot your password?',
+    'sendResetLink' => 'Send reset link',
+    'resetHero' => 'Set a new password',
+    'resetBtn' => 'Save new password',
+    'msgSent' => 'Your message was sent successfully',
+    'examDone' => 'You finished the exam with a score of :score%',
+
+    //profile page
+    'exam' => 'Exam',
+    'score' => 'Score',
+    'timeMins' => 'Time (mins.)',
+    'date' => 'Date',
+    'noExams' => 'You have not taken any exam yet.',
+    'examExpired' => 'The exam session ended before you submitted. Please start the exam again.',
+
+    //exam result page
+    'resultTitle' => 'Exam result',
+    'correct' => 'Correct answers',
+    'wrong' => 'Wrong answers',
+    'unanswered' => 'Not answered',
+    'backToProfile' => 'Profile',
+    'backToExams' => 'Skill exams',
+    'examNotSubmitted' => 'You have not submitted this exam yet.',
+
+    //exam review on the result page
+    'reviewTitle' => 'Question review',
+    'yourAnswer' => 'Your answer',
+    'correctAnswer' => 'Correct answer',
+    'notAnswered' => 'Not answered',
+
+    //back buttons
+    'backToCategory' => 'Back to categories',
+    'backToHome' => 'Back to home',
+
+    //search
+    'filterCats' => 'Filter categories by name',
+    'searchExams' => 'Search this category exams by name',
+    'searchPlaceholder' => 'Search the skills of this category by name',
+    'searchBtn' => 'Search',
+    'searchSkillPlaceholder' => 'Search the exams of this skill',
+    'searching' => 'Searching...',
+    'searchResults' => 'Results for',
+    'noSearchResults' => 'No skills or exams match this search.',
+    'noSearchResultsSkills' => 'No skills match this search.',
+    'noSearchResultsExams' => 'No exams match this search.',
+    'matchedSkills' => 'Matching skills',
+    'matchedExams' => 'Matching exams',
+    'noCatMatch' => 'No categories match.',
+    'homeTitle' => 'Homepage',
+    //home page demo cards
+    'demoTitle1' => 'Beginner to Pro in Excel: Financial Modeling and Valuation',
+    'demoCat1' => 'Design',
+    'demoTitle2' => 'Introduction to CSS',
+    'demoCat2' => 'Programming',
+    'demoTitle3' => 'The Ultimate Drawing Course: From Beginner to Advanced',
+    'demoCat3' => 'Drawing',
+    'demoTitle4' => 'The Complete Web Development Course',
+    'demoCat4' => 'Web Development',
+    'demoTitle5' => 'PHP Tips, Tricks, and Techniques',
+    'demoCat5' => 'Web Development',
+    'demoTitle6' => 'All You Need to Know About Programming',
+    'demoCat6' => 'Programming',
+    'demoTitle7' => 'How to Get Started in Photography',
+    'demoCat7' => 'Photography',
+    'demoTitle8' => 'Typography From A to Z',
+    'demoCat8' => 'Typography',
+    //admin + public flash messages
+    'examAdded' => 'New Exam added',
+    'rowAdded' => 'Row added successfully',
+    'rowUpdated' => 'Row updated successfully',
+    'rowDeleted' => 'Row deleted successfully',
+    'rowNotDeleted' => 'This row cannot be deleted',
+    'examFinished' => 'You finished the exam successfully with a score of :score%',
+
+    //footer
+    'footerCopyright' => '© Copyright 2021. All Rights Reserved. | Made with :heart by :brand',
 ];
