@@ -66,7 +66,7 @@ return[
     //profile page
     'exam' => 'الاختبار',
     'score' => 'الدرجة',
-    'timeMins' => 'الوقت المستغرق (دقيقة)',
+    'timeMins' => 'الوقت المستغرق',
     'date' => 'التاريخ',
     'noExams' => 'لم تدخل أي اختبار حتى الآن.',
     'resultLink' => 'عرض النتيجة',
@@ -89,9 +89,9 @@ return[
 
     //exam result page
     'resultTitle' => 'نتيجة الاختبار',
-    'correct' => 'إجابات صحيحة',
-    'wrong' => 'إجابات خاطئة',
-    'unanswered' => 'أسئلة بدون إجابة',
+    'correct' => '{0} إجابات صحيحة|{1} إجابة صحيحة|[2,*] إجابات صحيحة',
+    'wrong' => '{0} إجابات خاطئة|{1} إجابة خاطئة|[2,*] إجابات خاطئة',
+    'unanswered' => '{0} أسئلة بدون إجابة|{1} سؤال بدون إجابة|[2,*] أسئلة بدون إجابة',
     'backToProfile' => 'الملف الشخصي',
     'backToExams' => 'اختبارات المهارة',
 
@@ -106,7 +106,9 @@ return[
     'resultPassed' => 'ناجح',
     'resultFailed' => 'راسب',
     'passingScore' => 'درجة النجاح',
-    'timeValue' => 'الوقت: :used من :allowed دقيقة',
+    // the noun after the number agrees with it: 1 دقيقة, 2 دقيقتين, 3-10 دقائق, 11+ دقيقة
+    'timeValue' => '{0} الوقت: :used من :allowed دقيقة|{1} الوقت: :used من :allowed دقيقة|[2,2] الوقت: :used من :allowed دقيقتين|[3,10] الوقت: :used من :allowed دقائق|[11,*] الوقت: :used من :allowed دقيقة',
+    'timeUnit' => '{0} :count دقيقة|{1} :count دقيقة|[2,2] :count دقيقتين|[3,10] :count دقائق|[11,*] :count دقيقة',
     'attemptValue' => 'المحاولة :used من :allowed',
     'keyAfterLastAttempt' => 'تظهر الإجابة الصحيحة بعد استهلاك المحاولات المتاحة.',
 

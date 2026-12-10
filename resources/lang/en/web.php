@@ -69,7 +69,7 @@ return [
     //profile page
     'exam' => 'Exam',
     'score' => 'Score',
-    'timeMins' => 'Time used (mins.)',
+    'timeMins' => 'Time used',
     'date' => 'Date',
     'noExams' => 'You have not taken any exam yet.',
     'resultLink' => 'View result',
@@ -92,9 +92,9 @@ return [
 
     //exam result page
     'resultTitle' => 'Exam result',
-    'correct' => 'Correct answers',
-    'wrong' => 'Wrong answers',
-    'unanswered' => 'Not answered',
+    'correct' => '{0} Correct answers|{1} Correct answer|[2,*] Correct answers',
+    'wrong' => '{0} Wrong answers|{1} Wrong answer|[2,*] Wrong answers',
+    'unanswered' => '{0} Not answered|{1} Not answered|[2,*] Not answered',
     'backToProfile' => 'Profile',
     'backToExams' => 'Skill exams',
 
@@ -109,7 +109,8 @@ return [
     'resultPassed' => 'Passed',
     'resultFailed' => 'Failed',
     'passingScore' => 'Passing mark',
-    'timeValue' => 'Time: :used of :allowed mins',
+    'timeValue' => '{0} Time: :used of :allowed mins|{1} Time: :used of :allowed min|[2,*] Time: :used of :allowed mins',
+    'timeUnit' => '{0} :count mins|{1} :count min|[2,*] :count mins',
     'attemptValue' => 'Attempt :used of :allowed',
     'keyAfterLastAttempt' => 'The correct answer shows once no attempts are left.',
 
