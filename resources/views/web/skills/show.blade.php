@@ -6,48 +6,6 @@
 
 @section('styles')
     <style>
-        /* the exam search: one line on desktop, stacked on a phone */
-        .exam-search {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* the magnifier sits inside the box, on the side the text starts from */
-        .exam-search .search-box {
-            position: relative;
-            flex: 1 1 auto;
-        }
-
-        .exam-search .search-box .input {
-            width: 100%;
-        }
-
-        .exam-search .search-box .fa {
-            position: absolute;
-            top: 50%;
-            margin-top: -8px;
-            font-size: 16px;
-            color: #798696;
-            pointer-events: none;
-        }
-
-        [dir="rtl"] .exam-search .search-box .input {
-            padding-right: 42px;
-        }
-
-        [dir="rtl"] .exam-search .search-box .fa {
-            right: 16px;
-        }
-
-        [dir="ltr"] .exam-search .search-box .input {
-            padding-left: 42px;
-        }
-
-        [dir="ltr"] .exam-search .search-box .fa {
-            left: 16px;
-        }
-
         .results-group-title {
             color: #374050;
             font-size: 18px;
@@ -188,21 +146,10 @@
                     <!-- search the exams of this skill by name -->
                     <div class="row">
                         <div class="col-md-12 mb-5">
-                            <form class="exam-search" id="exam-search-form" role="search" method="get"
-                                  action="{{url("skills/show/{$skill->id}")}}">
-                                <div class="search-box">
-                                    <i class="fa fa-search" aria-hidden="true"></i>
-                                    <input class="input" type="text" name="q" id="exam-search-input"
-                                           value="{{$search}}" autocomplete="off"
-                                           aria-label="{{__('web.searchSkillPlaceholder')}}"
-                                           placeholder="{{__('web.searchSkillPlaceholder')}}">
-                                </div>
-                                <button type="submit" class="main-button" id="exam-search-btn">
-                                    <span class="search-label">{{__('web.searchBtn')}}</span>
-                                    <span class="search-busy"><i class="fa fa-spinner fa-spin"
-                                                                 aria-hidden="true"></i> {{__('web.searching')}}</span>
-                                </button>
-                            </form>
+                            <x-search :action="url('skills/show/'.$skill->id)" :value="$search"
+                                      :placeholder="__('web.searchSkillPlaceholder')"
+                                      form-id="exam-search-form" input-id="exam-search-input"
+                                      button-id="exam-search-btn" />
                         </div>
                     </div>
 
@@ -284,16 +231,16 @@
             var shown = input.value.trim();  // the query whose results are on screen
             var pending = null;              // the query on its way, if any
 
+            // the button's waiting state comes from the one shared script
             function busy(on) {
-                if (!button) {
+                if (window.FormBusy && form) {
+                    window.FormBusy[on ? 'start' : 'stop'](form);
                     return;
                 }
 
-                button.disabled = on;
-                if (on) {
-                    button.classList.add('is-loading');
-                } else {
-                    button.classList.remove('is-loading');
+                if (button) {
+                    button.disabled = on;
+                    button.classList.toggle('is-loading', on);
                 }
             }
 

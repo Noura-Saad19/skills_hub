@@ -116,6 +116,9 @@
 <script type="text/javascript" src="{{asset('web/js/bootstrap.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('web/js/main.js')}}"></script>
 <script type="text/javascript" src="{{asset('web/js/form-validation.js')}}"></script>
+<!-- one waiting state for every form: the buttons disable themselves and show a
+     spinner while the request is on its way -->
+<script src="{{asset('js/form-busy.js')}}"></script>
 
 <script  src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
