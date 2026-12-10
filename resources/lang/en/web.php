@@ -69,7 +69,7 @@ return [
     //profile page
     'exam' => 'Exam',
     'score' => 'Score',
-    'timeMins' => 'Time (mins.)',
+    'timeMins' => 'Time used (mins.)',
     'date' => 'Date',
     'noExams' => 'You have not taken any exam yet.',
     'resultLink' => 'View result',
@@ -109,8 +109,8 @@ return [
     'resultPassed' => 'Passed',
     'resultFailed' => 'Failed',
     'passingScore' => 'Passing mark',
-    'timeUsed' => 'Time used (mins.)',
-    'attemptLabel' => 'Attempt',
+    'timeValue' => 'Time: :used of :allowed mins',
+    'attemptValue' => 'Attempt :used of :allowed',
     'keyAfterLastAttempt' => 'The correct answer shows once no attempts are left.',
 
     //back buttons

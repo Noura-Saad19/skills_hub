@@ -380,6 +380,10 @@ passing mark, the minutes used out of the minutes allowed, the attempt number ou
 of the attempts allowed, and every question marked Correct, Wrong or Not
 answered with the option the student chose.
 
+The clock and the attempt are printed as sentences (`الوقت: 3 من 10 دقيقة`,
+`المحاولة 1 من 2`) rather than a fraction with a label under it, and the profile's
+time column uses the same wording.
+
 The right option appears only when the student has no attempt left, and an admin
 reopening the attempt hides it again. It is dropped on the server before the
 page is built, so the markup of a student who can still retake the exam never
