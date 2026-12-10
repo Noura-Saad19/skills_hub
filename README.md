@@ -122,11 +122,11 @@ php artisan db:seed --class=LocalDemoSeeder
 php artisan serve --host=127.0.0.1
 ```
 
-The seeder creates the roles, dummy contact settings, and a bilingual sample PHP quiz with three questions. It only runs with `APP_ENV=local`, does not create accounts or send mail, and can be rerun without duplicating its own sample records. Use a dedicated local database. Do not use `migrate:fresh` on a database with data you want to keep; it drops all tables.
+The seeder creates the roles, dummy contact settings, and a bilingual sample PHP quiz with three questions. It also creates two verified dashboard accounts, `superadmin@example.test` and `admin@example.test`, and prints a new password for each one to the console once. It only runs with `APP_ENV=local`, does not send mail, and can be rerun without duplicating its own sample records. Use a dedicated local database. Do not use `migrate:fresh` on a database with data you want to keep; it drops all tables.
 
 Open http://127.0.0.1:8000. Try the sample category and skill, or register a student with a test address and click the verification link in your local mail catcher or SMTP sandbox before taking the quiz.
 
-For a local dashboard login, run `php artisan skills-hub:local-admin` interactively and choose a local email and password. It creates a verified admin in the selected local database. It does not create a super admin, send mail, or set a shared password. Sign in and open http://127.0.0.1:8000/dashboard.
+For an extra local dashboard account, run `php artisan skills-hub:local-admin` interactively and choose a local email and password. It creates a verified admin in the selected local database. It does not send mail or set a shared password. Sign in and open http://127.0.0.1:8000/dashboard.
 
 Use the migrations and seeder, not the old `skillshub.sql` export. If you have an older clone, do not import or share that export. The server's document root must remain `public/`, never the repository root.
 
