@@ -1489,6 +1489,23 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	display: none;
 }
 
+/* a search that did not go through: a quiet line above the results, in the
+   warning colour of the theme, that takes no space while it is empty */
+.search-error {
+	margin: 0 0 18px;
+	padding: 10px 14px;
+	border-inline-start: 3px solid #E0A800;
+	border-radius: 4px;
+	background: #FFF8E1;
+	color: #6B5300;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.search-error:empty {
+	display: none;
+}
+
 [dir="ltr"] .search-control__clear {
 	right: 10px;
 	left: auto;
