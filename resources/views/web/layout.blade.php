@@ -124,20 +124,26 @@
         $('#logout-form').submit();
     });
 </script>
-<script src="https://js.pusher.com/7.2/pusher.min.js"></script>
-<script>
+{{-- The public real-time notice only makes sense with a Pusher app to connect
+     to, so both the library and the script stay out of the page until one is
+     configured. The key and cluster come from the broadcasting config rather
+     than being written into the view. --}}
+@if(config('broadcasting.connections.pusher.key'))
+    <script src="https://js.pusher.com/7.2/pusher.min.js"></script>
+    <script>
 
-    // Enable pusher logging - don't include this in production
-    Pusher.logToConsole = @json(config('app.debug'));
-    var pusher = new Pusher('8fa8478e4daa6e054040', {
-        cluster: 'eu'
-    });
+        // Enable pusher logging - don't include this in production
+        Pusher.logToConsole = @json(config('app.debug'));
+        var pusher = new Pusher(@json(config('broadcasting.connections.pusher.key')), {
+            cluster: @json(config('broadcasting.connections.pusher.options.cluster') ?: 'eu')
+        });
 
-    var channel = pusher.subscribe('notifications-channel');
-    channel.bind('exam-added', function(data) {
-        toastr.success(@lang('web.examAdded'));
-    });
-</script>
+        var channel = pusher.subscribe('notifications-channel');
+        channel.bind('exam-added', function(data) {
+            toastr.success(@json(__('web.examAdded')));
+        });
+    </script>
+@endif
 @yield('scripts')
 </body>
 </html>
