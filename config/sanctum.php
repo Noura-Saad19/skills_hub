@@ -44,7 +44,11 @@ return [
     |
     */
 
-    'expiration' => null,
+    // Thirty days, in minutes. A token is a password that never changes, so it
+    // gets a date: after this it stops authenticating and the holder signs in
+    // again (POST /api/login) for a new one. Set SANCTUM_EXPIRATION to override,
+    // or to null to turn expiry off entirely.
+    'expiration' => env('SANCTUM_EXPIRATION', 43200),
 
     /*
     |--------------------------------------------------------------------------
