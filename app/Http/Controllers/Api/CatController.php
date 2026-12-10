@@ -11,11 +11,11 @@ class CatController extends Controller
 {
     public function index()
     {
-        return CatResource::collection(Cat::get());
+        return CatResource::collection(Cat::active()->get());
     }
 
     public function show($id){
-       $cat= Cat::with('skills')->findOrFail($id);
+       $cat= Cat::active()->with(['skills' => fn ($skills) => $skills->active()])->findOrFail($id);
         return new CatResource($cat);
     }
 

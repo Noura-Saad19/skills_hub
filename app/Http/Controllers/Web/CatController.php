@@ -9,7 +9,7 @@ use Illuminate\Http\Request;
 class CatController extends Controller
 {
     public function show($id, Request $request){
-        $data['cats'] = Cat::findOrFail($id);
+        $data['cats'] = Cat::active()->findOrFail($id);
         $data['allCats'] = Cat::select('id','name')->active()->get();
 
         $data['skills'] = $data['cats']->skills()->active()->paginate(6);
