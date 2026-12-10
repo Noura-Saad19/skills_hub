@@ -98,75 +98,51 @@
             color: #374050;
         }
 
-        .review-option {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 8px;
-            padding: 10px 14px;
-            border: 1px solid #EBEBEB;
-            border-radius: 4px;
+        .review-answers {
+            margin: 0;
+            font-size: 15px;
             color: #374050;
         }
 
-        .review-option.is-right {
-            border-color: #2E7D32;
-            background: #F1F8F1;
+        .review-answers-label {
+            font-weight: 700;
+            color: #798696;
+            margin-inline-end: 6px;
         }
 
-        .review-option.is-wrong {
-            border-color: #C62828;
-            background: #FDF2F2;
+        .review-skipped {
+            color: #A7B0BC;
+            font-weight: 700;
         }
 
-        .review-tag {
-            flex: 0 0 auto;
-            margin-inline-start: 12px;
+        /* right or wrong belongs to the question, so it sits in its heading */
+        .review-verdict {
+            display: inline-block;
+            margin-inline-start: 10px;
             padding: 3px 10px;
             border-radius: 20px;
             font-size: 12px;
             font-weight: 700;
             color: #FFF;
+            vertical-align: middle;
             white-space: nowrap;
         }
 
-        .review-tag-right {
+        .review-verdict-right {
             background: #2E7D32;
         }
 
-        .review-tag-wrong {
+        .review-verdict-wrong {
             background: #C62828;
         }
 
-        .review-answers {
-            margin-top: 14px;
-            padding-top: 12px;
-            border-top: 1px solid #EBEBEB;
-            font-size: 14px;
-            color: #798696;
-        }
-
-        .review-answers p {
-            margin-bottom: 4px;
-        }
-
-        .review-answers-label {
-            font-weight: 700;
-            color: #374050;
-        }
-
-        .review-skipped {
-            color: #C62828;
-            font-weight: 700;
+        .review-verdict-skipped {
+            background: #A7B0BC;
         }
 
         @media (max-width: 767px) {
             .result-stat {
                 min-width: 110px;
-            }
-
-            .review-option {
-                align-items: flex-start;
             }
         }
     </style>
@@ -273,44 +249,29 @@
                             <h3 class="review-title">{{__('web.reviewTitle')}}</h3>
 
                             @foreach($result['review'] as $index => $item)
+                                @php
+                                    $verdict = $item['chosen'] === null ? 'skipped' : ($item['correct'] ? 'right' : 'wrong');
+                                @endphp
                                 <div class="panel panel-default review-item">
                                     <div class="panel-heading">
                                         <h3 class="panel-title">
                                             {{$index + 1}} - <span dir="auto">{{$item['title']}}</span>
+                                            <span class="review-verdict review-verdict-{{$verdict}}">@if($verdict === 'right'){{__('web.answerCorrect')}}@elseif($verdict === 'wrong'){{__('web.answerWrong')}}@else{{__('web.notAnswered')}}@endif</span>
                                         </h3>
                                     </div>
 
                                     <div class="panel-body">
-                                        @foreach($item['options'] as $num => $text)
-                                            @php
-                                                $isRight = ($num == $item['right']);
-                                                $isChosenWrong = ($item['chosen'] !== null && $num == $item['chosen'] && $num != $item['right']);
-                                            @endphp
-                                            <div class="review-option{{ $isRight ? ' is-right' : '' }}{{ $isChosenWrong ? ' is-wrong' : '' }}">
-                                                <span dir="auto">{{$text}}</span>
-
-                                                @if($isRight)
-                                                    <span class="review-tag review-tag-right">{{__('web.correctAnswer')}}</span>
-                                                @elseif($item['chosen'] !== null && $num == $item['chosen'])
-                                                    <span class="review-tag review-tag-wrong">{{__('web.yourAnswer')}}</span>
-                                                @endif
-                                            </div>
-                                        @endforeach
-
-                                        <div class="review-answers">
-                                            <p>
-                                                <span class="review-answers-label">{{__('web.yourAnswer')}}:</span>
-                                                @if($item['chosen'] === null)
-                                                    <span class="review-skipped">{{__('web.notAnswered')}}</span>
-                                                @else
-                                                    <span dir="auto">{{$item['options'][$item['chosen']]}}</span>
-                                                @endif
-                                            </p>
-                                            <p>
-                                                <span class="review-answers-label">{{__('web.correctAnswer')}}:</span>
-                                                <span dir="auto">{{$item['options'][$item['right']]}}</span>
-                                            </p>
-                                        </div>
+                                        {{-- the question, what the student picked and whether it was
+                                             right. The other options never reach this page, so the
+                                             page cannot be used as an answer key for a retake. --}}
+                                        <p class="review-answers">
+                                            <span class="review-answers-label">{{__('web.yourAnswer')}}:</span>
+                                            @if($item['chosen'] === null)
+                                                <span class="review-skipped">-</span>
+                                            @else
+                                                <span dir="auto">{{$item['chosen']}}</span>
+                                            @endif
+                                        </p>
                                     </div>
                                 </div>
                             @endforeach

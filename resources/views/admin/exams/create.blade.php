@@ -64,9 +64,9 @@
                                 </div>
                                 <div class="col-6">
                                     <div class="form-group">
-                                        <label for="exam-img-input">@lang('admin.image')</label>
+                                        <label for="exam-img-input">@lang('admin.image') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <div class="custom-file">
-                                            <input type="file" class="custom-file-input" name="img" id="exam-img-input" accept="image/*">
+                                            <input type="file" class="custom-file-input" name="img" id="exam-img-input" accept="image/*" required>
                                             <label class="custom-file-label" for="exam-img-input"
                                                    data-default="@lang('admin.chooseFile')">@lang('admin.chooseFile')</label>
                                         </div>

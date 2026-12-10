@@ -136,4 +136,6 @@ return [
     'apiTokensHint' => 'A token lets an app stay signed in without your password. Revoking them signs every app and device out; your browser here stays signed in.',
     'apiTokensRevoke' => 'Revoke all tokens',
     'apiTokensConfirm' => 'Revoke every token? Every app signed in with one will have to sign in again.',
+    'busy' => 'Working, please wait...',
+
 ];
