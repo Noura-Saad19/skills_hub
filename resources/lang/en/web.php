@@ -105,6 +105,7 @@ return [
     'searchExams' => 'Search this category exams by name',
     'searchPlaceholder' => 'Search the skills of this category by name',
     'searchBtn' => 'Search',
+    'filterBtn' => 'Filter',
     'searchSkillPlaceholder' => 'Search the exams of this skill',
     'searching' => 'Searching...',
     'searchResults' => 'Results for',

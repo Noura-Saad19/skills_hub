@@ -237,6 +237,9 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <!-- Skills Hub dashboard forms: row values into the edit modal, and reopening
      the modal when the server hands an edit back -->
 <script src="{{asset(url('admin/js/skills-hub.js'))}}"></script>
+<!-- one waiting state for every form: the buttons disable themselves and show a
+     spinner while the request is on its way -->
+<script src="{{asset('js/form-busy.js')}}"></script>
 
 <script>
     $('.logout-link').click(function (e) {

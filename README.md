@@ -192,6 +192,52 @@ Keep the local database dedicated to this app. Do not run `migrate:fresh` on a d
 
 Category, skill and exam names and descriptions are stored as JSON with `en` and `ar` keys.
 
+## Result pages, search and waiting states
+
+Three rules are the same everywhere in the app, so no page can drift away from
+them.
+
+### What a result page shows
+
+A finished attempt opens from the profile's "View result" column; the link only
+appears once the attempt is closed and scored. The page shows the score, each
+question marked Correct, Wrong or Not answered, and the option the student
+chose. The correct option is never printed, and it is not in the data the page
+reads either: `ExamAttempts::grade()` keeps only the question title, the chosen
+text and a right or wrong flag. The reason is the retake: an exam can be taken
+again, so a visible answer key would let anyone walk out with the exam.
+`ExamResultAnswerKeyTest` asserts the correct option's text is absent from a
+wrong answer's page.
+
+### One search control
+
+Every search box is the same component,
+`resources/views/components/search.blade.php`: the magnifier inside the field on
+the side the text starts from, the same height and radius, and a button that
+sends it. The public pages use it for the category and skill searches. The
+category sidebar uses the same control in its stacked form, where the button
+filters the list in the browser without a request. The admin panel has no search
+boxes, so there was nothing to convert there.
+
+### A waiting state on every save and search
+
+`public/js/form-busy.js` is loaded by both layouts and owns that state in one
+place. On submit the form's buttons are disabled and a spinner appears, so the
+save is visibly happening and a second click cannot send it twice; a button that
+already holds the theme's waiting label switches to that instead. The state is
+always undone: a validation error comes back as a fresh page, a back or forward
+cache restore re-runs the page, and a form that never answers is released by a
+timer. A form that runs its own request calls `FormBusy.start(form)` and
+`FormBusy.stop(form)`; a form that does no work at all opts out with
+`data-busy="off"`.
+
+### Required markers follow the validation rules
+
+A field the request requires carries the red asterisk and the browser's
+`required` attribute, and no optional field carries one. `RequiredFieldMarkerTest`
+reads the rules out of the controller method and the fields out of the rendered
+page, form by form, so the edit dialogs inside the list pages are covered too.
+
 ## Tests
 
 The test configuration selects SQLite in memory. Use a separate checkout or runtime with no production database credentials, make sure configuration is not cached, and run from the repository root with `pdo_sqlite` enabled:
