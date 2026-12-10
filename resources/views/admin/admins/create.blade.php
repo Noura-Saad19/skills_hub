@@ -35,7 +35,7 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.name')</label>
+                                                <label>@lang('admin.name') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <input class="form-control" type="text" name="name"
                                                        value="{{ old('name') }}" required>
 
@@ -43,7 +43,7 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.email')</label>
+                                                <label>@lang('admin.email') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <input class="form-control" type="email" name="email"
                                                        value="{{ old('email') }}" required>
 
@@ -53,7 +53,7 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.password')</label>
+                                                <label>@lang('admin.password') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <input class="form-control" type="password" name="password" required>
 
                                             </div>
@@ -67,7 +67,7 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.role')</label>
+                                                <label>@lang('admin.role') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <select class="custom-select form-control" name="role_id" required>
                                                     @foreach($roles as $role)
                                                         <option value="{{$role->id}}" @if((string) old('role_id') === (string) $role->id) selected @endif>{{$role->name}}</option>

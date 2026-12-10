@@ -133,6 +133,10 @@ return[
     'examFinished' => 'أنهيت الاختبار بنجاح بنتيجة :score%',
 
 
+    //browser validation messages (native ones follow the browser's language, not the page)
+    'requiredField' => 'يرجى تعبئة هذا الحقل.',
+    'invalidEmail' => 'يرجى إدخال بريد إلكتروني صالح.',
+
     //footer
     'footerCopyright' => '© 2021 جميع الحقوق محفوظة | صُنع بـ :heart بواسطة :brand',
 ];
