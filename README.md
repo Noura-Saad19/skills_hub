@@ -10,7 +10,7 @@ An online skill-assessment website built with Laravel. Students sign up, verify 
 - Register, log in, "remember me", forgot/reset password (Laravel Fortify)
 - Email verification is required before taking exams
 - Browse categories, then skills, then exams (name, description, difficulty, number of questions, duration)
-- Take an exam; answers are kept as they are picked, the exam allows the number of attempts its setting says (one by default), and the score is shown after submitting
+- Take an exam; answers are kept as they are picked, the exam allows the number of attempts its setting says (one by default), and the result shows the score, pass or fail against the exam's passing mark, the time used and a per-question review
 - Profile page with submitted exams, scores and time taken
 - Contact form to message the admins
 - English and Arabic content (language switch)
@@ -40,7 +40,7 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 8. **Start** posts to `/exams/start/{id}`. This creates the attempt row in `exam_user` and forwards to `/exams/questions/{id}`. The questions page requires an open attempt. The server stores the timer, so reloading does not restart it.
 9. **Answer** the questions, one radio group per question. Each pick is kept on the server as it is made, so a closed tab or a dropped connection does not cost the attempt, and the picks are drawn back when the page is opened again. The form is still what is graded: nothing is scored until it is submitted.
 10. **Leave and come back.** The way out of the questions page is a link that says the timer keeps running and the answers are saved. There is no control that cancels an attempt. Coming back to `/exams/show/{id}` shows the attempt in progress with a **Continue exam** button, and the clock has kept running.
-11. **Score.** The percentage is calculated, saved on the attempt row with the minutes taken, and shown on `/exams/result/{id}`. A submitted attempt can only be reopened by an admin.
+11. **Score.** The percentage is calculated, saved on the attempt row with the minutes taken and the review, and shown on `/exams/result/{id}`: the score as a percentage and as a fraction, pass or fail against the exam's passing mark, the minutes used out of the minutes allowed, the attempt number out of the attempts allowed, and every question with the option picked. The right option shows once no attempt is left. A submitted attempt can only be reopened by an admin.
 12. **Profile** at `/profile` lists every exam the student took with its score and time.
 
 ### Admin walkthrough
@@ -49,7 +49,7 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 2. `/dashboard` itself is a placeholder page; the work happens in the menu items below.
 3. **Categories** at `/dashboard/categories`: add a category in a modal (English and Arabic name), edit it, toggle it active or inactive (inactive categories disappear from the menu), delete it.
 4. **Skills** at `/dashboard/skills`: the same, plus an image. A skill belongs to a category.
-5. **Exams** at `/dashboard/exams`: list, create, edit, delete, toggle active. Creating an exam at `/dashboard/exams/create` asks for English and Arabic name and description, an image, the skill, the number of questions, difficulty (1-5) and duration; it then sends you straight to `/dashboard/exams/create-questions/{id}` to add the questions one by one. A new exam is saved **inactive**. Public listings and detail pages require the exam, skill and category to be active.
+5. **Exams** at `/dashboard/exams`: list, create, edit, delete, toggle active. Creating an exam at `/dashboard/exams/create` asks for English and Arabic name and description, an image, the skill, the number of questions, difficulty (1-5), duration, attempts allowed and the passing mark (60 by default); it then sends you straight to `/dashboard/exams/create-questions/{id}` to add the questions one by one. A new exam is saved **inactive**. Public listings and detail pages require the exam, skill and category to be active. Editing an exam leaves its visibility alone: turning it on and off is the toggle on the list.
 6. **Students** at `/dashboard/students`: every user with the student role. "Show scores" at `/dashboard/students/show-scores/{id}` lists that student's exams with score, minutes and status, and has a button to close or re-open each one.
 7. **Messages** at `/dashboard/messages`: contact-form submissions. Open one and reply, which emails the address the visitor typed.
 8. **Admins** at `/dashboard/admins` (super admin only): create an admin or super admin, promote, demote, delete.
@@ -57,7 +57,7 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 ### Where a student gets blocked
 
 - **Unverified email.** Verify the address using the link in the email before opening the profile or taking an exam on the website.
-- **Retaking an exam.** An exam allows one attempt unless its **Attempts allowed** setting says otherwise, and the count is enforced when a start comes in. When no attempt is left, the exam page says so and shows no start button; an admin reopens the attempt from the student's scores page. The web app and the API share the same attempt rules.
+- **Retaking an exam.** An exam allows one attempt unless its **Attempts allowed** setting says otherwise, and the count is enforced when a start comes in. When no attempt is left, the exam page says so and shows no start button; an admin reopens the attempt from the student's scores page. The web app and the API share the same attempt rules. The result page follows the same count: the right option appears only once the student has no attempt left, and an admin reopen hides it again.
 - **Wrong role.** A student who opens `/dashboard` is redirected to `/`, and an admin who opens `/profile` or an exam page is redirected to `/`.
 - **Running out of time.** The server keeps the attempt clock. When the duration has passed the attempt is closed with no score and the minutes taken are saved, whether the student was on the page or not: opening the exam page settles it. The page then shows one message and no start control. Re-open the exam from the student's scores page to let them try again, or give the exam more than one attempt.
 
@@ -271,6 +271,24 @@ The admin stays the only one who ends or reopens an attempt:
   and the kept answers, and sets the count one below the allowance, so the
   student gets exactly one more attempt and then needs the admin again.
 
+### The passing mark
+
+`exams.passing_score` is the percentage a score has to reach to pass. It
+defaults to 60 and the exam form sets it when the exam is added (0 to 100), so
+one exam can pass at 60 and the next at 80. The result page and the profile's
+Result column read it, and the API returns it as `passing_score`. A form that
+arrives without the field keeps the value the exam already has.
+
+### Editing an exam keeps it in the catalogue
+
+`AdminExamController::update()` wrote `active = 0` on every save, so an
+administrator who only corrected a name switched the exam off: it left the
+public catalogue and the students taking it lost the exam page. The correct
+behaviour is the one the rest of the dashboard follows: the form owns the exam's
+own fields, and visibility belongs to the toggle on the exams list. The write is
+gone, and `AdminExamEditVisibilityTest` holds a live exam staying live, an
+inactive one staying inactive, and the passing mark the form sets.
+
 ### What the exam page says
 
 The exam page used to decide the start button from the raw status of the row. An
@@ -287,7 +305,7 @@ administrator appears only when the button does not.
 
 ## Database tables
 
-`roles`, `users` (with `role_id`), `cats` (categories), `skills`, `exams` (with `attempts_allowed`), `questions`, `exam_user` (score, time, status, `attempts_used` and `admin_closed` per student and exam), `exam_answers` (the answers kept while an attempt runs), `messages`, `settings`, plus Laravel's `password_resets`, `failed_jobs`, `personal_access_tokens`.
+`roles`, `users` (with `role_id`), `cats` (categories), `skills`, `exams` (with `attempts_allowed` and `passing_score`), `questions`, `exam_user` (score, time, status, the stored review, `attempts_used` and `admin_closed` per student and exam), `exam_answers` (the answers kept while an attempt runs), `messages`, `settings`, plus Laravel's `password_resets`, `failed_jobs`, `personal_access_tokens`.
 
 Category, skill and exam names and descriptions are stored as JSON with `en` and `ar` keys.
 
@@ -356,35 +374,34 @@ them.
 ### What a result page shows
 
 A finished attempt opens from the profile's "View result" column; the link only
-appears once the attempt is closed and scored. The page shows the score, each
-question marked Correct, Wrong or Not answered, and the option the student
-chose. The correct option is never printed, and it is not in the data the page
-reads either: `ExamAttempts::grade()` keeps only the question title, the chosen
-text and a right or wrong flag. The reason is the retake: an exam can be taken
-again, so a visible answer key would let anyone walk out with the exam.
-`ExamResultAnswerKeyTest` asserts the correct option's text is absent from a
-wrong answer's page.
+appears once the attempt is closed and scored. The page shows the score as a
+percentage and as the fraction behind it, pass or fail against the exam's own
+passing mark, the minutes used out of the minutes allowed, the attempt number out
+of the attempts allowed, and every question marked Correct, Wrong or Not
+answered with the option the student chose.
 
-### A saved result outlives the code that wrote it
+The right option appears only when the student has no attempt left, and an admin
+reopening the attempt hides it again. It is dropped on the server before the
+page is built, so the markup of a student who can still retake the exam never
+carries it: a page holding the answer key can be shown to whoever sits the exam
+next. `ExamResultAnswerKeyTest` holds both halves, and `ExamResultReviewTest`
+holds the numbers the page prints.
 
-The score and the review reach the result page through the session rather than
-being recomputed, so a page opened right after submitting shows what was
-submitted. That summary also outlives a deploy: a student who submitted before
-an update and opens the result afterwards still carries the summary the older
-code wrote. The review item used to be kept as the question title, the option
-list, the chosen number and the right number. It is now the title, the chosen
-option's text and a right or wrong flag. An older summary reached the page,
-which read a key the new shape never writes, and the result answered with a 500
-instead of the score.
+### The result is stored with the attempt
 
-`ExamController::result()` now checks the shape of what it takes out of the
-session before the page reads it. An item has to carry the title, the chosen
-text (or `null` for a question left unanswered) and the verdict. A summary that
-does not is dropped whole, and the page shows the score and the time alone,
-which is what a brand new session shows anyway. `ExamResultSessionShapeTest`
-covers an old shape, a missing verdict, a summary that is not an array, a
-current review that is still shown, a fresh session, and a summary belonging to
-another attempt.
+The score, the time and the review used to reach the result page through the
+session, so a second visit lost the per-question review and fell back to a score
+and a time. `ExamAttempts::grade()` now writes the graded document to
+`exam_user.review` in the same transaction that closes the attempt: the counts
+and one item per question carrying the title, the chosen text, the verdict and
+the right option as it read at grading time.
+
+`ExamAttempts::review()` reads that document back, so the result page is the
+same on every visit and after any deploy. The document is read item by item, so
+its shape is checked before the page uses it: a row that cannot be read is
+dropped whole and the page shows the numbers without a review instead of
+answering with a 500. `ExamResultReviewTest` covers a new session, a row that
+cannot be read, and the numbers the page prints.
 
 ### One search control
 
@@ -476,11 +493,13 @@ php vendor/bin/phpunit
 
 What is covered:
 
-- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, the local seeder (repeatability, no created accounts, and non-local refusal), and a result page still opening when the session holds a summary written by an older version of the review.
+- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, the local seeder (repeatability, no created accounts, and non-local refusal), and a result page still opening when the stored review of an attempt cannot be read.
 - **Dashboard refusals**: a rejected create reopening its dialog with the reason, create then delete then create the same name, a duplicate refused by a unique index reported instead of a 500, and a failed delete naming its reason.
 - **Image field**: the add and edit dialogs carrying the chosen-file status line, the clear control, the stored picture on an edit page, and the sentences in both languages.
 - **Arabic text**: no Egyptian dialect word in the Arabic language files, no mention of a phone the app does not have, and the token card wording identical on the student and the admin profile.
 - **The exam attempt**: an answer kept as it is picked and drawn back on the next visit, a question of another exam refused, an answer refused once the attempt is over, the kept answers dropped when the attempt is graded or reopened, the attempt count enforced on start and reset by the admin's reopen, an attempt the admin closed staying closed, and the exam page showing one message with no control it cannot honour.
+- **The result**: the score as a fraction and a percentage, pass or fail against the exam's own passing mark on the result page and on the profile row, the minutes used out of the minutes allowed, the attempt number, the review surviving a new session, an unreadable stored review falling back to the numbers, and the answer key absent while an attempt remains and back after the last one, including after an admin reopen.
+- **The exam form**: the passing mark set on the exam, defaulting to 60, refused outside 0 to 100, kept when a form omits it, and returned by the API; and editing an exam leaving its visibility alone.
 - **Unit**: the Arabic/English name normalisation used by the category search.
 
 All fixtures are synthetic and do not use the SQL export or real accounts.

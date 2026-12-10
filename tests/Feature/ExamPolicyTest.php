@@ -75,8 +75,11 @@ class ExamPolicyTest extends TestCase
         $attempts->setAvailability($student, $exam, true);
         $this->get('/exams/result/1')->assertRedirect('/exams/show/1');
         $attempts->start($student, $exam);
+        // the reopened attempt is open, so there is no result to show yet
+        $this->get('/exams/result/1')->assertRedirect('/exams/show/1');
         $attempts->grade($student, $exam, [1 => 2]);
-        $this->get('/exams/result/1')->assertOk()->assertDontSee(__('web.correctAnswer'));
+        // that was the last attempt the exam allows, so the key comes back
+        $this->get('/exams/result/1')->assertOk()->assertSee(__('web.correctAnswer'));
     }
 
     public function test_web_start_refuses_a_closed_attempt_and_the_exam_page_says_why(): void

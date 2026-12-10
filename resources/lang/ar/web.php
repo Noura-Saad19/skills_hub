@@ -102,6 +102,13 @@ return[
     'answerCorrect' => 'صحيحة',
     'answerWrong' => 'خاطئة',
     'notAnswered' => 'لم تُجب',
+    'verdict' => 'النتيجة',
+    'resultPassed' => 'ناجح',
+    'resultFailed' => 'راسب',
+    'passingScore' => 'درجة النجاح',
+    'timeUsed' => 'الوقت المستغرق (دقيقة)',
+    'attemptLabel' => 'المحاولة',
+    'keyAfterLastAttempt' => 'تظهر الإجابة الصحيحة بعد استهلاك المحاولات المتاحة.',
 
     //back buttons
     'backToCategory' => 'العودة إلى التصنيفات',

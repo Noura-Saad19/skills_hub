@@ -6,7 +6,6 @@ use App\Models\Exam;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
 /**
  * The attempt lifecycle for one student and one exam.
@@ -162,32 +161,38 @@ class ExamAttempts
                     $answered++;
                     $points += $chosen === $right ? 1 : 0;
                 }
-                if ($withWebReview) {
-                    // the review carries the question, the option the student picked
-                    // and whether it was right. It carries no option list and no key:
-                    // an exam can be reopened, so anything here travels to whoever the
-                    // student shows the page to.
-                    $review[] = [
-                        'title' => $question->title,
-                        'chosen' => $chosen === null ? null : (string) $question->{'option_'.$chosen},
-                        'correct' => $chosen !== null && $chosen === $right,
-                    ];
-                }
+                // the review carries the question, the option the student picked,
+                // whether it was right, and the right option as it read at grading
+                // time. The right option stays in the database and is only handed to
+                // the page when no attempt is left: an exam can be reopened, so
+                // anything the page carries travels to whoever the student shows it to.
+                $review[] = [
+                    'title' => $question->title,
+                    'chosen' => $chosen === null ? null : (string) $question->{'option_'.$chosen},
+                    'correct' => $chosen !== null && $chosen === $right,
+                    'answer' => (string) $question->{'option_'.$right},
+                ];
             }
             $result = [
                 'state' => 'submitted', 'score' => round($points * 100 / $total, 2),
                 'time_mins' => $this->minutes($attempt->started_at), 'correct' => $points,
                 'wrong' => $answered - $points, 'unanswered' => $total - $answered, 'total' => $total,
             ];
-            $reviewId = $withWebReview ? (string) Str::uuid() : null;
+            // the review is stored with the attempt, not left in the session: a
+            // student who comes back later still gets it, and the result page
+            // stops degrading to a score and a time
+            $document = [
+                'correct' => $points, 'wrong' => $answered - $points,
+                'unanswered' => $total - $answered, 'total' => $total, 'items' => $review,
+            ];
             $this->update($attempt, [
                 'score' => $result['score'], 'time_mins' => $result['time_mins'],
-                'status' => 'closed', 'review_id' => $reviewId,
+                'status' => 'closed', 'review' => json_encode($document),
             ]);
             // the answers were graded into the score, so the drafts are done
             $this->forgetAnswers($attempt->id);
 
-            return $withWebReview ? $result + ['review' => $review, 'review_id' => $reviewId] : $result;
+            return $withWebReview ? $result + ['review' => $document] : $result;
         });
     }
 
@@ -206,7 +211,7 @@ class ExamAttempts
                 $this->update($attempt, [
                     'status' => 'opened',
                     'started_at' => null,
-                    'review_id' => null,
+                    'review' => null,
                     'admin_closed' => false,
                     'attempts_used' => max(0, $this->allowed($exam) - 1),
                 ]);
@@ -230,7 +235,7 @@ class ExamAttempts
             'started_at' => now(),
             'score' => null,
             'time_mins' => null,
-            'review_id' => null,
+            'review' => null,
             'admin_closed' => false,
             'attempts_used' => (int) $attempt->attempts_used + 1,
         ]);
@@ -288,7 +293,9 @@ class ExamAttempts
         if ($attempt->status === 'closed') {
             return $attempt->score === null ? ['state' => 'closed'] : [
                 'state' => 'submitted', 'score' => $attempt->score, 'time_mins' => $attempt->time_mins,
-                'review_id' => $attempt->review_id,
+                'attempts_used' => (int) $attempt->attempts_used,
+                'attempts_allowed' => $this->allowed($exam),
+                'admin_closed' => (bool) $attempt->admin_closed,
             ];
         }
         $remaining = $this->remaining($exam, $attempt->started_at);
@@ -301,6 +308,57 @@ class ExamAttempts
             return ['state' => 'expired'];
         }
         return ['state' => 'open', 'remaining' => $remaining];
+    }
+
+    /**
+     * The review kept with the student's graded attempt, or null when there is
+     * nothing usable. It holds the right option, so only the result page asks
+     * for it, and only hands it on when no attempt is left.
+     */
+    public function review(User $student, Exam $exam): ?array
+    {
+        $attempt = $this->attemptRow($student, $exam);
+
+        return $attempt === null || $attempt->status !== 'closed' ? null : $this->storedReview($attempt);
+    }
+
+    /**
+     * The review kept on the attempt, or null when there is nothing usable.
+     *
+     * A stored document is read item by item by the result page, so its shape is
+     * checked here rather than trusted.
+     */
+    private function storedReview(object $attempt): ?array
+    {
+        if (! isset($attempt->review) || ! is_string($attempt->review) || $attempt->review === '') {
+            return null;
+        }
+
+        $document = json_decode($attempt->review, true);
+        if (! is_array($document) || ! isset($document['items']) || ! is_array($document['items']) || $document['items'] === []) {
+            return null;
+        }
+
+        foreach ($document['items'] as $item) {
+            if (! is_array($item)
+                || ! array_key_exists('title', $item)
+                || ! array_key_exists('correct', $item)
+                || ! array_key_exists('chosen', $item)
+                || ! array_key_exists('answer', $item)
+                || ! (is_string($item['chosen']) || $item['chosen'] === null)
+                || ! is_string($item['title'])
+                || ! is_string($item['answer'])) {
+                return null;
+            }
+        }
+
+        return [
+            'correct' => (int) ($document['correct'] ?? 0),
+            'wrong' => (int) ($document['wrong'] ?? 0),
+            'unanswered' => (int) ($document['unanswered'] ?? 0),
+            'total' => (int) ($document['total'] ?? count($document['items'])),
+            'items' => $document['items'],
+        ];
     }
 
     private function remaining(Exam $exam, $startedAt): int

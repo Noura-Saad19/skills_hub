@@ -25,6 +25,7 @@ class ExamResource extends JsonResource
             'difficulty' => $this->difficulty,
             'duration_mins' => $this->duration_mins,
             'attempts_allowed' => $this->attempts_allowed,
+            'passing_score' => $this->passing_score,
             'questions' => QuestionResource::collection($this->whenLoaded('questions')),
         ];
     }

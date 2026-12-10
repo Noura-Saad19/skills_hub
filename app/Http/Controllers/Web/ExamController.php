@@ -97,9 +97,7 @@ class ExamController extends Controller
         if ($result['state'] !== 'submitted') {
             return redirect(url("exams/show/$id"));
         }
-        if (isset($result['total'])) {
-            $request->session()->put('exam_summary.'.$request->user()->id.'.'.$id, $result);
-        }
+        // nothing is kept in the session: the graded attempt carries its own review
         return redirect(url("exams/result/$id"));
     }
 
@@ -108,69 +106,55 @@ class ExamController extends Controller
         $exam = Exam::published()->findOrFail($id);
         $state = $attempts->inspect($request->user(), $exam);
         if ($state['state'] !== 'submitted') {
-            $request->session()->forget('exam_summary.'.$request->user()->id.'.'.$id);
             return redirect(url("exams/show/$id"));
         }
-        $summary = $request->session()->get('exam_summary.'.$request->user()->id.'.'.$id, []);
-        $summary = is_array($summary) ? $summary : [];
-        // Keep the original same-session review, but never reuse it for a later attempt.
-        if (($state['review_id'] ?? null) === null || ($summary['review_id'] ?? null) !== $state['review_id']) {
-            $summary = [];
-        }
-        // the review is read item by item by the page, so its shape is checked
-        // here rather than trusted: see keptReview()
-        $review = $this->keptReview($summary['review'] ?? null);
+
+        $review = $attempts->review($request->user(), $exam);
+        $score = (float) $state['score'];
+        // an attempt the admin closed is not one the student can spend, so it
+        // counts as nothing left
+        $attemptsLeft = ($state['admin_closed'] ?? false)
+            ? 0
+            : max(0, (int) $state['attempts_allowed'] - (int) $state['attempts_used']);
 
         return view('web.exams.result', [
             'exam' => $exam,
-            'result' => $state + Arr::except($summary, ['review']) + [
-                'correct' => null, 'wrong' => null, 'unanswered' => null,
-                'total' => $exam->questions()->count(), 'review' => $review,
+            'result' => [
+                'score' => $score,
+                'passed' => $score >= (int) $exam->passing_score,
+                'passing_score' => (int) $exam->passing_score,
+                'correct' => $review['correct'] ?? null,
+                'wrong' => $review['wrong'] ?? null,
+                'unanswered' => $review['unanswered'] ?? null,
+                'total' => $review['total'] ?? $exam->questions()->count(),
+                'time_mins' => $state['time_mins'],
+                'attempt' => (int) ($state['attempts_used'] ?? 1),
+                'attempts_allowed' => (int) ($state['attempts_allowed'] ?? 1),
+                'attempts_left' => $attemptsLeft,
             ],
+            // the right option only reaches the page when no attempt is left
+            'review' => $this->reviewForPage($review, $attemptsLeft === 0),
         ]);
     }
 
     /**
-     * The review the session kept at submit time, in the shape this page reads,
-     * or null when there is nothing usable.
+     * The stored review in the shape the page reads.
      *
-     * A session outlives the code that wrote it. The review used to be kept as
-     * title, an option list, the chosen number and the right number; it is now
-     * title, the chosen option's text and a verdict, because the page must not
-     * carry the answer key. A summary written by the older code sits in a real
-     * session across a deploy, its review_id still matches the attempt, and the
-     * page then read a key that was never there: an exam result answered with a
-     * 500 on line 253 of the view.
-     *
-     * So an item has to carry all three keys in their current types, and a
-     * summary that does not is dropped whole rather than shown half-empty. The
-     * page then shows the score and the time alone, which is exactly what a
-     * brand new session shows.
+     * The right option is dropped here, on the server, rather than hidden in the
+     * markup: a page that carries the answer key can be shown to anyone, and an
+     * exam can be reopened for the same student.
      */
-    private function keptReview($review): ?array
+    private function reviewForPage(?array $review, bool $withKey): ?array
     {
-        if (! is_array($review) || $review === []) {
+        if ($review === null) {
             return null;
         }
 
-        $kept = [];
-        foreach ($review as $item) {
-            // a skipped question keeps chosen as null, which ?? would turn into
-            // false and read as a broken item
-            $chosen = is_array($item) && array_key_exists('chosen', $item) ? $item['chosen'] : false;
-            if (! is_array($item)
-                || ! array_key_exists('title', $item)
-                || ! array_key_exists('correct', $item)
-                || ! (is_string($chosen) || $chosen === null)) {
-                return null;
-            }
-            $kept[] = [
-                'title' => (string) $item['title'],
-                'chosen' => $chosen === null ? null : (string) $chosen,
-                'correct' => (bool) $item['correct'],
-            ];
-        }
-
-        return $kept;
+        return array_map(fn ($item) => [
+            'title' => (string) $item['title'],
+            'chosen' => $item['chosen'] === null ? null : (string) $item['chosen'],
+            'correct' => (bool) $item['correct'],
+            'answer' => $withKey ? (string) $item['answer'] : null,
+        ], $review['items']);
     }
 }
