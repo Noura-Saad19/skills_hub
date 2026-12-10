@@ -1,7 +1,7 @@
 @extends('web.layout')
 
 @section('title')
-    Contact Us
+    @lang('web.contact')
 @endsection
 
 @section('main')
@@ -17,7 +17,7 @@
             <div class="row">
                 <div class="col-md-10 col-md-offset-1 text-center">
                     <ul class="hero-area-tree">
-                        <li><a href="#">{{ __('web.home') }}</a></li>
+                        <li><a href="{{url('/')}}">{{ __('web.home') }}</a></li>
                         <li>{{ __('web.contact') }}</li>
                     </ul>
                     <h1 class="white-text">{{  __('web.getInTouch') }}</h1>
@@ -44,7 +44,7 @@
 
                         {{--                        use ajax--}}
 {{--                        <form id="contact-form">--}}
-                                                    <form method="post" action="{{url('contact/message/send')}}">
+                        <form method="post" action="{{url('contact/message/send')}}">
                             @csrf
                             <input class="input" type="text" name="name" placeholder="{{__('web.name')}}">
                             <input class="input" type="email" name="email" placeholder="{{__('web.email')}}">

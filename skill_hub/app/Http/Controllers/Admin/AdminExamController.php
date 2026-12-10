@@ -164,18 +164,15 @@ class AdminExamController extends Controller
         //بصي يا نورا هنا عايزين نخليها تبقي الصورة عنوانها ب 1 و كدا
 
         if ($request->hasFile('img')) {
-            $destination = 'D:\Courses\Backend\XAMPP\htdocs\skill_hub\public\uploads\exams'.$path;
-            if(File::exists($destination))
-            {
+            $destination = 'uploads/' . $path;
+            if (File::exists($destination)) {
                 File::delete($destination);
             }
             $file = $request->file('img');
             $extension = $file->getClientOriginalExtension();
-            $filename = time().'.'.$extension;
-            $file->move('D:\Courses\Backend\XAMPP\htdocs\skill_hub\public\uploads\exams', $filename);
+            $filename = time() . '.' . $extension;
+            $file->move('uploads/', $filename);
             $ex->img = $filename;
-
-
         } else {
             $ex->img = $path;
         }
@@ -217,7 +214,7 @@ class AdminExamController extends Controller
 
             'active' => 0,
         ]);
-        $request->session()->flash('msg', 'row updated successfully');
+        $request->session()->flash('msg', __('admin.rowUpdated'));
         return redirect(url("dashboard/exams/show/$exam->id"));
     }
 
@@ -259,9 +256,9 @@ class AdminExamController extends Controller
             //}
             $exam->questions()->delete();
             $exam->delete();
-            $msg = "row deleted successfully";
+            $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
-            $msg = "can't delete this row";
+            $msg = __('admin.cannotDelete');
         }
 
         $request->session()->flash('msg', $msg);

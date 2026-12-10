@@ -69,9 +69,9 @@ class AdminController extends Controller{
     public function delete(User $user, Request $request){
         try {
             $user->delete();
-            $msg = "row deleted successfully";
+            $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
-            $msg = "can't delete this row";
+            $msg = __('admin.cannotDelete');
         }
         $request->session()->flash('msg', $msg);
         return redirect(url("dashboard/admins"));

@@ -45,7 +45,7 @@ class AdminSkillController extends Controller
             'img' =>  $request->img,
             'cat_id' => $request->cat_id,
         ]);
-        $request->session()->flash('msg', 'row added successfully');
+        $request->session()->flash('msg', __('admin.rowAdded'));
 
         return back();
     }
@@ -60,9 +60,9 @@ class AdminSkillController extends Controller
                 File::delete($destination);
             }
             $skill->delete();
-            $msg = "row deleted successfully";
+            $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
-            $msg = "can't delete this row";
+            $msg = __('admin.cannotDelete');
         }
 
         $request->session()->flash('msg', $msg);
@@ -109,7 +109,7 @@ class AdminSkillController extends Controller
             'img' => $request->img,
             'cat_id' => $request->cat_id,
         ]);
-        $request->session()->flash('msg', 'row updated successfully');
+        $request->session()->flash('msg', __('admin.rowUpdated'));
         return back();
 
 

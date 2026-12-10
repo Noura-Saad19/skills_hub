@@ -34,7 +34,7 @@ class ContactController extends Controller
             'subject' => $request->subject,
             'body' => $request->body,
         ]);
-        $request->session()->flash('success', 'your message sent successfully');
+        $request->session()->flash('success', __('web.msgSent'));
         return back();
     }
 }
