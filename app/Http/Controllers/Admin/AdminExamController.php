@@ -236,6 +236,7 @@ class AdminExamController extends Controller
 
     public function delete(Exam $exam, Request $request)
     {
+        $ok = true;
 
         // an exam that students have already sat must not be deleted
         try {
@@ -246,23 +247,46 @@ class AdminExamController extends Controller
             $exam->delete();
             $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
+            $ok = false;
             report($e);
             $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
                 'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
             ]);
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => $ok, 'message' => $msg]);
+        }
+
         $request->session()->flash('msg', $msg);
 
         return back();
-
     }
 
-    public function toggle(Exam $exam)
+    public function toggle(Exam $exam, Request $request)
     {
-        if ($exam->question_no == $exam->questions()->count()) {
-            $exam->update([
-                'active' => !$exam->active
+        // an exam whose questions do not add up yet cannot go live, and the row
+        // has to say so instead of quietly doing nothing
+        if ($exam->question_no != $exam->questions()->count()) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => __('admin.toggleBlocked'),
+                ]);
+            }
+
+            return back();
+        }
+
+        $exam->update([
+            'active' => !$exam->active
+        ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => __('admin.rowToggled'),
+                'active' => (bool) $exam->active,
             ]);
         }
 

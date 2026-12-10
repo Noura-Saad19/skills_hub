@@ -61,6 +61,8 @@ class AdminSkillController extends Controller
 
     public function delete(Skill $skill, Request $request)
     {
+        $ok = true;
+
         try {
             // the row and its image go together; a missing file is not a reason
             // to leave the row behind
@@ -70,17 +72,20 @@ class AdminSkillController extends Controller
         } catch (\Exception $e) {
             // the reason, not a shrug: a skill that still has exams, or a row a
             // constraint will not let go of, has to say which
+            $ok = false;
             report($e);
             $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
                 'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
             ]);
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => $ok, 'message' => $msg]);
+        }
+
         $request->session()->flash('msg', $msg);
 
         return back();
-
-
     }
 
 
@@ -119,11 +124,20 @@ class AdminSkillController extends Controller
     }
 
 
-    public function toggle(Skill $skill)
+    public function toggle(Skill $skill, Request $request)
     {
         $skill->update([
             'active' => !$skill->active
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => __('admin.rowToggled'),
+                'active' => (bool) $skill->active,
+            ]);
+        }
+
         return back();
     }
 }

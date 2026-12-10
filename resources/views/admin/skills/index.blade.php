@@ -65,7 +65,7 @@
                                                 <img src="{{asset("uploads/$skill->img")}}" height="50px" alt="{{$skill->name()}}">
                                             </td>
                                             <td>{{$skill->cat->name('en')}}</td>
-                                            <td>
+                                            <td data-row-status data-label-yes="{{ __('admin.yes') }}" data-label-no="{{ __('admin.no') }}">
                                                 @if($skill->active)
                                                     <span class="badge bg-success">@lang('admin.yes')</span>
                                                 @else
@@ -88,13 +88,13 @@
                                                 >
                                                     <i class="fas fa-edit"></i>
                                                 </button>
-                                                <form method="post" action="{{url("dashboard/skills/delete/$skill->id")}}" style="display:inline-block">
+                                                <form method="post" action="{{url("dashboard/skills/delete/$skill->id")}}" style="display:inline-block" data-row-action="delete" data-confirm="{{ __('admin.confirmDelete') }}" data-msg-failed="{{ __('admin.actionFailed') }}">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm btn-danger">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                                 </form>
-                                                <form method="post" action="{{url("dashboard/skills/toggle/$skill->id")}}" style="display:inline-block">
+                                                <form method="post" action="{{url("dashboard/skills/toggle/$skill->id")}}" style="display:inline-block" data-row-action="toggle" data-msg-failed="{{ __('admin.actionFailed') }}">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm btn-secondary">
                                                     <i class="fas fa-toggle-on"></i>
