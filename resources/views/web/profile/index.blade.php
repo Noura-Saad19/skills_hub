@@ -67,18 +67,22 @@
         }
 
         /* widths live on the header row, so the stacked mobile rows are not
-           squeezed to 18% of the screen */
+           squeezed to a share of the screen */
         .profile-table th.cell-exam {
-            width: 46%;
+            width: 38%;
         }
 
         .profile-table th.cell-score,
         .profile-table th.cell-time {
-            width: 18%;
+            width: 14%;
         }
 
         .profile-table th.cell-date {
             width: 18%;
+        }
+
+        .profile-table th.cell-action {
+            width: 16%;
         }
 
         /* the value colours belong to the data cells only, so the header row
@@ -95,6 +99,25 @@
         .profile-table .cell-empty {
             color: #A7B0BC;
             font-weight: 400;
+        }
+
+        /* the way into a finished attempt, in the theme's primary colour */
+        .profile-table .result-link {
+            display: inline-block;
+            padding: 6px 14px;
+            border: 1px solid #FF6700;
+            border-radius: 4px;
+            color: #FF6700;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .profile-table .result-link:hover,
+        .profile-table .result-link:focus {
+            background: #FF6700;
+            color: #FFF;
+            text-decoration: none;
         }
 
         /* empty state: one centred block in the card, never a stray line in a cell */
@@ -144,6 +167,10 @@
                 margin-bottom: 6px;
                 font-size: 15px;
                 font-weight: 600;
+            }
+
+            .profile-table td.cell-action {
+                margin-top: 8px;
             }
 
             .profile-table td[data-label]:before {
@@ -203,6 +230,7 @@
                                     <th class="cell-score">{{__('web.score')}}</th>
                                     <th class="cell-time">{{__('web.timeMins')}}</th>
                                     <th class="cell-date">{{__('web.date')}}</th>
+                                    <th class="cell-action">{{__('web.resultLink')}}</th>
                                 </tr>
                                 </thead>
 
@@ -231,10 +259,17 @@
                                                 <span class="cell-empty">-</span>
                                             @endif
                                         </td>
+                                        <td class="cell-action">
+                                            @if($exam->pivot->status === 'closed' && $exam->pivot->score !== null)
+                                                <a class="result-link" href="{{url('exams/result/'.$exam->id)}}">{{__('web.resultLink')}}</a>
+                                            @else
+                                                <span class="cell-empty">-</span>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="table-empty">{{__('web.noExams')}}</td>
+                                        <td colspan="5" class="table-empty">{{__('web.noExams')}}</td>
                                     </tr>
                                 @endforelse
                                 </tbody>
