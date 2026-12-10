@@ -133,6 +133,16 @@ return[
     'examFinished' => 'أنهيت الاختبار بنجاح بنتيجة :score%',
 
 
+    //exam countdown labels (the timer plugin prints its own English labels otherwise)
+    'timerHours' => 'ساعات',
+    'timerMinutes' => 'دقائق',
+    'timerSeconds' => 'ثواني',
+
+    //404 page
+    'notFoundTitle' => 'الصفحة غير موجودة',
+    'notFoundText' => 'الصفحة التي تبحث عنها غير موجودة أو تم نقلها.',
+    'notFoundHome' => 'العودة إلى الرئيسية',
+
     //footer
     'footerCopyright' => '© 2021 جميع الحقوق محفوظة | صُنع بـ :heart بواسطة :brand',
 ];
