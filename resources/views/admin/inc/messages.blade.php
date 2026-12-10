@@ -1,6 +1,6 @@
-@if(session('msg'))
+@if(session('msg') || session('success'))
     <div class="alert alert-success">
-        {{ session('msg') }}
+        {{ session('msg') ?? session('success') }}
     </div>
 
 @endif

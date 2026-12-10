@@ -19,6 +19,7 @@ class AdminProfileController extends Controller
             ? __('admin.roles.' . $roleName)
             : $roleName;
         $data['needsCurrentPassword'] = $this->needsCurrentPassword();
+        $data['tokenCount'] = $admin->tokens()->count();
 
         return view('admin.profile.index')->with($data);
     }

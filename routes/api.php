@@ -19,6 +19,8 @@ Route::get('categories/show/{id}',[\App\Http\Controllers\Api\CatController::clas
 Route::get('skills/show/{id}',[\App\Http\Controllers\Api\SkillController::class,'show']);
 Route::get('exams/show/{id}',[\App\Http\Controllers\Api\ExamController::class,'show']);
 Route::post('/register',[\App\Http\Controllers\Api\AuthController::class,'register'])->middleware('throttle:10,1');
+// tokens expire after thirty days, so a client needs a way to get another one
+Route::post('/login',[\App\Http\Controllers\Api\AuthController::class,'login'])->middleware('throttle:10,1');
 
 Route::middleware(['auth:sanctum', 'verified', 'student'])->group(function (){
     Route::get('exams/show-questions/{id}',[\App\Http\Controllers\Api\ExamController::class,'showQuestions']);

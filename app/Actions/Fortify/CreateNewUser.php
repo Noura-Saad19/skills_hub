@@ -36,11 +36,17 @@ class CreateNewUser implements CreatesNewUsers
         // an install that has run the migrations but not the seeder used to fail
         // here with "Attempt to read property "id" on null" and a bare 500
         $studentRole = Role::firstOrCreate(['name' => 'student']);
-        return User::create([
+
+        // the role is attached, not mass assigned: role_id is not fillable, and a
+        // role coming from request input is exactly the hole this closes
+        $student = new User([
             'name' => $input['name'],
             'email' => $input['email'],
             'password' => Hash::make($input['password']),
-            'role_id' => $studentRole->id,
         ]);
+        $student->role()->associate($studentRole);
+        $student->save();
+
+        return $student;
     }
 }
