@@ -1,7 +1,7 @@
 @extends('web.layout')
 
 @section('title')
-    Sign Up
+    @lang('web.signup')
 @endsection
 
 @section('main')
@@ -17,7 +17,7 @@
             <div class="row">
                 <div class="col-md-10 col-md-offset-1 text-center">
                     <ul class="hero-area-tree">
-                        <li><a href="index.html">{{__('web.home')}}</a></li>
+                        <li><a href="{{url('/')}}">{{__('web.home')}}</a></li>
                         <li>{{__('web.signup')}}</li>
                     </ul>
                     <h1 class="white-text">{{__('web.signUpTo')}}</h1>
@@ -45,12 +45,19 @@
                         @include('web.inc.messages')
                         <form method="post" action="{{url('/register')}}">
                             @csrf
-                            <input class="input" type="text" name="name" placeholder="{{__('web.name')}}">
-                            <input class="input" type="email" name="email" placeholder="{{__('web.email')}}">
-                            <input class="input" type="password" name="password" placeholder="{{__('web.password')}}">
-                            <input class="input" type="password" name="password_confirmation"
-                                   placeholder="{{__('web.confpassword')}}">
-                            <button type="submit" class="main-button icon-button pull-right">Sign Up</button>
+                            <label for="name" style="display:block;margin-bottom:6px">{{__('web.name')}}</label>
+                            <input id="name" class="input" type="text" name="name"
+                                   placeholder="{{__('web.name')}}">
+                            <label for="email" style="display:block;margin-bottom:6px">{{__('web.email')}}</label>
+                            <input id="email" class="input" type="email" name="email"
+                                   placeholder="{{__('web.email')}}">
+                            <label for="password" style="display:block;margin-bottom:6px">{{__('web.password')}}</label>
+                            <input id="password" class="input" type="password" name="password"
+                                   placeholder="{{__('web.password')}}">
+                            <label for="password_confirmation" style="display:block;margin-bottom:6px">{{__('web.confpassword')}}</label>
+                            <input id="password_confirmation" class="input" type="password"
+                                   name="password_confirmation" placeholder="{{__('web.confpassword')}}">
+                            <button type="submit" class="main-button icon-button pull-right">@lang('web.signup')</button>
                         </form>
                     </div>
                 </div>
