@@ -95,12 +95,14 @@ return [
     //search
     'filterCats' => 'Filter categories by name',
     'searchExams' => 'Search this category exams by name',
-    'searchPlaceholder' => 'Search the skills and exams of this category',
+    'searchPlaceholder' => 'Search the skills of this category by name',
     'searchBtn' => 'Search',
     'searchSkillPlaceholder' => 'Search the exams of this skill',
     'searching' => 'Searching...',
     'searchResults' => 'Results for',
     'noSearchResults' => 'No skills or exams match this search.',
+    'noSearchResultsSkills' => 'No skills match this search.',
+    'noSearchResultsExams' => 'No exams match this search.',
     'matchedSkills' => 'Matching skills',
     'matchedExams' => 'Matching exams',
     'noCatMatch' => 'No categories match.',
@@ -129,8 +131,6 @@ return [
     'rowDeleted' => 'Row deleted successfully',
     'rowNotDeleted' => 'This row cannot be deleted',
     'examFinished' => 'You finished the exam successfully with a score of :score%',
-
-
 
     //footer
     'footerCopyright' => '© Copyright 2021. All Rights Reserved. | Made with :heart by :brand',
