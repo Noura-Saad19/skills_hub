@@ -397,7 +397,9 @@ and one item per question carrying the title, the chosen text, the verdict and
 the right option as it read at grading time.
 
 `ExamAttempts::review()` reads that document back, so the result page is the
-same on every visit and after any deploy. The document is read item by item, so
+same on every visit and after any deploy. The `exam_user.review_id` column the
+session era used is left in place and read by nothing: dropping a column on
+SQLite needs `doctrine/dbal`, which the app does not ship. The document is read item by item, so
 its shape is checked before the page uses it: a row that cannot be read is
 dropped whole and the page shows the numbers without a review instead of
 answering with a 500. `ExamResultReviewTest` covers a new session, a row that
