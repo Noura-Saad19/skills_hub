@@ -76,6 +76,43 @@ class FormMarkerAndMessageTest extends TestCase
         $response->assertSee('href="' . url('/') . '"', false);
     }
 
+    public function test_an_unmatched_url_takes_its_language_from_the_browser()
+    {
+        $this->get('/this-page-does-not-exist', ['Accept-Language' => 'ar-EG,ar;q=0.9,en;q=0.8'])
+            ->assertNotFound()
+            ->assertSee(__('web.notFoundTitle', [], 'ar'));
+
+        $this->get('/this-page-does-not-exist', ['Accept-Language' => 'en-US,en;q=0.9'])
+            ->assertNotFound()
+            ->assertSee(__('web.notFoundTitle', [], 'en'));
+
+        $this->get('/this-page-does-not-exist', ['Accept-Language' => 'fr-FR,fr;q=0.9'])
+            ->assertNotFound()
+            ->assertSee(__('web.notFoundTitle', [], 'en'));
+    }
+
+    public function test_a_normal_page_keeps_choosing_its_language_from_the_session()
+    {
+        // no session choice and an Arabic browser: the page stays English
+        $this->get('/register', ['Accept-Language' => 'ar-EG,ar;q=0.9'])
+            ->assertOk()
+            ->assertSee('data-msg-required="Please fill out this field."', false);
+
+        // an explicit choice wins over the browser
+        $this->from('/')->get('/lang/set/ar')->assertRedirect();
+        $this->get('/register', ['Accept-Language' => 'en-US,en;q=0.9'])
+            ->assertOk()
+            ->assertSee('data-msg-required="' . __('web.requiredField', [], 'ar') . '"', false);
+    }
+
+    public function test_a_404_thrown_inside_a_controller_keeps_its_page_language()
+    {
+        // the exam route resolves through a published-exam lookup that 404s on a bad id
+        $this->get('/exams/show/99999', ['Accept-Language' => 'ar-EG,ar;q=0.9'])
+            ->assertNotFound()
+            ->assertSee(__('web.notFoundTitle', [], 'en'));
+    }
+
     public function test_the_admin_forms_mark_their_required_fields()
     {
         $admin = $this->makeUser('admin');
