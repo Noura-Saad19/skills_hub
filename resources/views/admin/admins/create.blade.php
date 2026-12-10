@@ -60,8 +60,8 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label for="admin-password-confirmation">@lang('admin.confirmNewPassword')</label>
-                                                <input id="admin-password-confirmation" class="form-control" type="password" name="password_confirmation">
+                                                <label for="admin-password-confirmation">@lang('admin.confirmNewPassword') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="admin-password-confirmation" class="form-control" type="password" name="password_confirmation" required>
 
                                             </div>
                                         </div>

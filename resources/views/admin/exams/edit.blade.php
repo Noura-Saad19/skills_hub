@@ -52,9 +52,9 @@
                                 <div class="row">
                                     <div class="col-6">
                                         <div class="form-group">
-                                            <label for="edit-form-cat-id">@lang('admin.skill')</label>
+                                            <label for="edit-form-cat-id">@lang('admin.skill') <span class="text-danger" aria-hidden="true">*</span></label>
                                             <select class="custom-select form-control" id="edit-form-cat-id"
-                                                    name="skill_id">
+                                                    name="skill_id" required>
                                                 @foreach($skills as $skill)
                                                     <option value="{{$skill->id}}" @if((string) old('skill_id', $exam->skill_id) === (string) $skill->id)
                                                     selected @endif >
