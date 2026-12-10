@@ -46,13 +46,17 @@
 {{--                        <form id="contact-form">--}}
                         <form method="post" action="{{url('contact/message/send')}}">
                             @csrf
-                            <input class="input" type="text" name="name" value="{{ old('name') }}"
+                            <label for="contact-name" style="display:block;margin-bottom:6px">{{__('web.name')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input id="contact-name" class="input" type="text" name="name" value="{{ old('name') }}"
                                    placeholder="{{__('web.name')}}" required>
-                            <input class="input" type="email" name="email" value="{{ old('email') }}"
+                            <label for="contact-email" style="display:block;margin-bottom:6px">{{__('web.email')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input id="contact-email" class="input" type="email" name="email" value="{{ old('email') }}"
                                    placeholder="{{__('web.email')}}" required>
-                            <input class="input" type="text" name="subject" value="{{ old('subject') }}"
+                            <label for="contact-subject" style="display:block;margin-bottom:6px">{{__('web.subject')}}</label>
+                            <input id="contact-subject" class="input" type="text" name="subject" value="{{ old('subject') }}"
                                    placeholder="{{__('web.subject')}}">
-                            <textarea class="input" name="body" placeholder="{{__('web.enterMsg')}}" required>{{ old('body') }}</textarea>
+                            <label for="contact-body" style="display:block;margin-bottom:6px">{{__('web.enterMsg')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <textarea id="contact-body" class="input" name="body" placeholder="{{__('web.enterMsg')}}" required>{{ old('body') }}</textarea>
                             <button id="contact-form-btn" type="submit"
                                     class="main-button icon-button pull-right">{{__('web.send')}}</button>
                         </form>

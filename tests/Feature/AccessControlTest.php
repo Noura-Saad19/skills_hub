@@ -23,23 +23,24 @@ class AccessControlTest extends TestCase
 
     public function test_student_cannot_open_the_dashboard()
     {
+        // a page the role may not open answers 404, exactly like a page that does not exist
         $this->actingAs($this->makeUser('student'))
             ->get('/dashboard')
-            ->assertRedirect('/');
+            ->assertNotFound();
     }
 
     public function test_student_cannot_open_the_admins_page()
     {
         $this->actingAs($this->makeUser('student'))
             ->get('/dashboard/admins')
-            ->assertRedirect('/');
+            ->assertNotFound();
     }
 
     public function test_plain_admin_cannot_open_the_superadmin_pages()
     {
         $this->actingAs($this->makeUser('admin'))
             ->get('/dashboard/admins')
-            ->assertRedirect('/');
+            ->assertNotFound();
     }
 
     public function test_unverified_student_is_sent_to_email_verification()
@@ -56,7 +57,7 @@ class AccessControlTest extends TestCase
 
         $this->actingAs($this->makeUser('admin'))
             ->get('/profile')
-            ->assertRedirect('/');
+            ->assertNotFound();
     }
 
     public function test_api_exam_questions_need_a_token()
