@@ -74,6 +74,11 @@
                                         </td>
                                     </tr>
                                     <tr>
+                                        <th>@lang('admin.passingScore')</th>
+                                        <td>{{$exams->passing_score}}%
+                                        </td>
+                                    </tr>
+                                    <tr>
                                         <th>@lang('admin.active')</th>
                                         <td>
                                             @if($exams->active)
