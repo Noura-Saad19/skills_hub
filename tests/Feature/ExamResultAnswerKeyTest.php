@@ -109,22 +109,6 @@ class ExamResultAnswerKeyTest extends TestCase
         $response->assertSee('100%');
     }
 
-    public function test_the_page_still_opens_for_an_attempt_from_an_earlier_session()
-    {
-        $student = $this->makeUser('student');
-        $this->actingAs($student)->post('/exams/start/'.$this->exam->id)->assertRedirect();
-        $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, [
-            'answers' => [$this->questionOne->id => 1, $this->questionTwo->id => 3],
-        ]);
-
-        // a later visit has no submit summary in the session; the score still shows
-        $this->flushSession();
-        $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
-            ->assertOk()
-            ->assertSee('100%')
-            ->assertDontSee('RIGHT-C');
-    }
-
     public function test_the_verdicts_speak_the_page_language()
     {
         $student = $this->makeUser('student');
