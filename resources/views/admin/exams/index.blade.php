@@ -62,7 +62,7 @@
                                             <td>{{$exam->name('ar')}}</td>
                                             <td>
 
-                                                <img src="{{asset("uploads/$exam->img")}}" height="50px">
+                                                <img src="{{asset("uploads/$exam->img")}}" height="50px" alt="{{$exam->name()}}">
                                             </td>
                                             <td>{{$exam->skill->name('en')}}</td>
                                             <td>{{$exam->question_no}}</td>
