@@ -6,7 +6,9 @@ use App\Models\Cat;
 use App\Models\Skill;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
 use Illuminate\Database\Schema\Blueprint;
 use Tests\TestCase;
 
@@ -22,6 +24,29 @@ use Tests\TestCase;
 class DashboardRejectionTest extends TestCase
 {
     use RefreshDatabase, Support;
+
+    private string $root;
+
+    private string $previousPublic;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // a throwaway public folder: a test must not leave uploads in the repo
+        $this->previousPublic = public_path();
+        $this->root = sys_get_temp_dir().'/skills-reject-'.Str::uuid();
+        File::makeDirectory($this->root.'/uploads', 0700, true);
+        $this->app->instance('path.public', $this->root);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->app->instance('path.public', $this->previousPublic);
+        File::deleteDirectory($this->root);
+
+        parent::tearDown();
+    }
 
     private function png(): UploadedFile
     {
