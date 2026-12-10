@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Support\PasswordRules;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -45,7 +46,7 @@ class AdminProfileController extends Controller
     public function updatePassword(Request $request)
     {
         $rules = [
-            'password' => 'required|string|min:8|confirmed',
+            'password' => PasswordRules::rules(),
         ];
 
         if ($this->needsCurrentPassword()) {
