@@ -3,7 +3,8 @@
 This is a starter template page. Use this page to start your new project from
 scratch. This page gets rid of all links and provides the needed markup only.
 -->
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}"
+      data-msg-busy="{{ __('admin.busy') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +16,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <link rel="stylesheet" href="{{asset(url('admin/css/fontawesome.all.css'))}} ">
     <!-- Theme style -->
     <link rel="stylesheet" href="{{asset(url('admin/css/adminlte.css'))}}">
+    <link rel="stylesheet" href="{{asset('css/form-busy.css')}}">
     @if(app()->getLocale() == 'ar')
         <!-- RTL overrides, Arabic only -->
         <link rel="stylesheet" href="{{asset(url('admin/css/rtl.css'))}}">

@@ -106,6 +106,7 @@ return [
     'searchPlaceholder' => 'Search the skills of this category by name',
     'searchBtn' => 'Search',
     'clearSearch' => 'Clear',
+    'busy' => 'Working, please wait...',
     'searchSkillPlaceholder' => 'Search the exams of this skill',
     'searching' => 'Searching...',
     'searchResults' => 'Results for',

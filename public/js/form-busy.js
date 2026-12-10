@@ -11,14 +11,18 @@
  *    cannot send it twice. Buttons that carry the theme's own .search-busy label
  *    switch to that instead of gaining a second spinner.
  *
- * 2. The state is always undone: when the server answers with a validation
- *    error the page is rendered again with fresh markup, a restore from the
- *    back/forward cache re-runs the page, and a form that somehow never comes
- *    back is released by a timer, so a button can never stay dead.
+ * 2. The wait is announced rather than dropped. The form carries aria-busy, a
+ *    polite status line inside it holds the waiting text, and when the button
+ *    that had focus is the one being disabled, focus moves to that status line
+ *    so a screen reader says what is happening. On release, focus goes back to
+ *    the button if it was there.
  *
- * 3. A form that manages its own request (the search boxes fetch and swap the
- *    results in place) calls FormBusy.start/stop itself, so there is still only
- *    one implementation of "this is waiting".
+ * 3. The state is undone when the request actually ends: the next page renders
+ *    fresh, a back/forward cache restore re-runs the page, a connection that
+ *    drops releases it so she can try again, and a form that runs its own
+ *    request calls FormBusy.stop. The timer is only a last resort for a request
+ *    that never comes back at all, so it sits far past a slow answer instead of
+ *    guessing at one.
  *
  * A form opts out with data-busy="off" when its submit does no work at all,
  * such as the sidebar filter that only hides rows in the browser.
@@ -26,25 +30,13 @@
 (function () {
     'use strict';
 
-    var STYLE_ID = 'form-busy-style';
-    var RELEASE_AFTER_MS = 30000;
+    var RELEASE_AFTER_MS = 120000;
     var waiting = [];
 
-    function injectStyle() {
-        if (document.getElementById(STYLE_ID)) {
-            return;
-        }
+    function waitingText() {
+        var text = document.documentElement.getAttribute('data-msg-busy');
 
-        var style = document.createElement('style');
-        style.id = STYLE_ID;
-        style.textContent =
-            '.form-busy-spinner{display:inline-block;width:13px;height:13px;margin-inline-start:8px;' +
-            'vertical-align:-2px;border:2px solid currentColor;border-top-color:transparent;' +
-            'border-radius:50%;animation:form-busy-turn .7s linear infinite}' +
-            '@keyframes form-busy-turn{to{transform:rotate(360deg)}}' +
-            '.is-busy{cursor:progress;opacity:.75}' +
-            '@media (prefers-reduced-motion:reduce){.form-busy-spinner{animation-duration:2s}}';
-        document.head.appendChild(style);
+        return text && text.trim() !== '' ? text : 'Working...';
     }
 
     /* The buttons that submit this form: the ones inside it plus the ones tied to
@@ -81,6 +73,21 @@
         return null;
     }
 
+    function statusLine(form) {
+        var line = form.querySelector('.form-busy-status');
+
+        if (!line) {
+            line = document.createElement('span');
+            line.className = 'form-busy-status';
+            line.setAttribute('role', 'status');
+            line.setAttribute('aria-live', 'polite');
+            line.setAttribute('tabindex', '-1');
+            form.appendChild(line);
+        }
+
+        return line;
+    }
+
     function start(form) {
         if (!form || form.tagName !== 'FORM' || form.getAttribute('data-busy') === 'off') {
             return;
@@ -90,9 +97,7 @@
             return;
         }
 
-        injectStyle();
-
-        var entry = {form: form, buttons: [], timer: null};
+        var entry = {form: form, buttons: [], timer: null, focused: null};
 
         buttonsFor(form).forEach(function (button) {
             entry.buttons.push({button: button, wasDisabled: button.disabled});
@@ -112,11 +117,23 @@
             button.appendChild(spinner);
         });
 
+        form.setAttribute('data-busy', '1');
+        form.setAttribute('aria-busy', 'true');
+
+        var line = statusLine(form);
+        line.textContent = waitingText();
+
+        // the control that had focus is now disabled: move focus to the status
+        // line, which announces the wait, instead of letting focus fall away
+        if (entry.buttons.some(function (item) { return item.button === document.activeElement; })) {
+            entry.focused = document.activeElement;
+            line.focus();
+        }
+
         entry.timer = window.setTimeout(function () {
             stop(form);
         }, RELEASE_AFTER_MS);
 
-        form.setAttribute('data-busy', '1');
         waiting.push(entry);
     }
 
@@ -141,6 +158,21 @@
         });
 
         form.removeAttribute('data-busy');
+        form.removeAttribute('aria-busy');
+
+        var line = form.querySelector('.form-busy-status');
+        var hadFocus = line && document.activeElement === line;
+
+        if (line) {
+            line.textContent = '';
+            line.parentNode.removeChild(line);
+        }
+
+        // give focus back to where it came from rather than dropping it
+        if (hadFocus && entry.focused && !entry.focused.disabled) {
+            entry.focused.focus();
+        }
+
         waiting.splice(waiting.indexOf(entry), 1);
     }
 
@@ -171,9 +203,13 @@
     }, false);
 
     // a page restored from the back/forward cache comes back exactly as it was
-    // left, buttons included
+    // left, buttons included. No unload handler here on purpose: registering one
+    // keeps Firefox and Safari from caching the page in the first place.
     window.addEventListener('pageshow', stopAll);
-    window.addEventListener('unload', stopAll);
+
+    // a request that cannot leave at all, because the connection went away,
+    // fails instead of answering: release the button so she can try again
+    window.addEventListener('offline', stopAll);
 
     window.FormBusy = {start: start, stop: stop, stopAll: stopAll};
 })();

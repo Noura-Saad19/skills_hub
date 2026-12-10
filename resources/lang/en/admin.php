@@ -130,4 +130,6 @@ return [
     'descriptionEn' => 'Description (en)',
     'descriptionAr' => 'Description (ar)',
 
+    'busy' => 'Working, please wait...',
+
 ];

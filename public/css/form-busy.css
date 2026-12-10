@@ -1,0 +1,52 @@
+/*
+ * The waiting state that public/js/form-busy.js puts on a form.
+ * Path: public/css/form-busy.css
+ *
+ * One small app stylesheet, linked by both layouts: the public site and the
+ * dashboard each load their own theme, and neither theme sheet is the right
+ * place for a rule the whole app shares.
+ */
+.form-busy-spinner {
+	display: inline-block;
+	width: 13px;
+	height: 13px;
+	margin-inline-start: 8px;
+	vertical-align: -2px;
+	border: 2px solid currentColor;
+	border-top-color: transparent;
+	border-radius: 50%;
+	animation: form-busy-turn .7s linear infinite;
+}
+
+@keyframes form-busy-turn {
+	to {
+		transform: rotate(360deg);
+	}
+}
+
+.is-busy {
+	cursor: progress;
+	opacity: .75;
+}
+
+/* the status line is read out, not looked at: it holds the waiting text and
+   takes focus when the button that had it is disabled */
+.form-busy-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: -1px;
+	padding: 0;
+	overflow: hidden;
+	clip: rect(0 0 0 0);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* a spinner that keeps turning is exactly what someone asking for less motion
+   does not want: it stops and stays as a ring */
+@media (prefers-reduced-motion: reduce) {
+	.form-busy-spinner {
+		animation: none;
+	}
+}
