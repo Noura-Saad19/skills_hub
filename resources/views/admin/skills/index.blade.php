@@ -62,7 +62,7 @@
                                             <td>{{$skill->name('ar')}}</td>
                                             <td>
 
-                                                <img src="{{asset("uploads/$skill->img")}}" height="50px">
+                                                <img src="{{asset("uploads/$skill->img")}}" height="50px" alt="{{$skill->name()}}">
                                             </td>
                                             <td>{{$skill->cat->name('en')}}</td>
                                             <td>

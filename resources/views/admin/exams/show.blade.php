@@ -50,7 +50,7 @@
                                     <tr>
                                         <th>@lang('admin.image')</th>
                                         <td>
-                                            <img src="{{asset("uploads/$exams->img")}}" height="50px">
+                                            <img src="{{asset("uploads/$exams->img")}}" height="50px" alt="{{$exams->name()}}">
                                         </td>
                                     </tr>
                                     <tr>
