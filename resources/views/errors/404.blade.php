@@ -1,8 +1,11 @@
-{{-- A missing URL matches no route, so the lang middleware never ran and the page
-     would always render in English; take the visitor's own choice from the session. --}}
+{{-- A URL that matches no route runs no route middleware, so the lang middleware
+     never chose a locale for it. Honour an explicit choice from the session, otherwise
+     take the browser's Accept-Language, and fall back to English. A 404 thrown inside a
+     controller has a route, so none of this runs there and its locale is untouched. --}}
 @php
-    if (session()->has('lang')) {
-        app()->setLocale(session('lang'));
+    if (request()->route() === null) {
+        $chosen = session()->has('lang') ? session('lang') : null;
+        app()->setLocale($chosen ?: \App\Support\AcceptLanguage::pick(request()->header('Accept-Language')));
     }
 @endphp
 
