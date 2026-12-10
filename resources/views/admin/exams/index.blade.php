@@ -67,7 +67,7 @@
                                             <td>{{$exam->skill->name('en')}}</td>
                                             <td>{{$exam->question_no}}</td>
 
-                                            <td>
+                                            <td data-row-status data-label-yes="{{ __('admin.yes') }}" data-label-no="{{ __('admin.no') }}">
                                                 @if($exam->active)
                                                     <span class="badge bg-success">@lang('admin.yes')</span>
                                                 @else
@@ -88,13 +88,13 @@
                                                         class="btn btn-sm btn-info ">
                                                     <i class="fas fa-edit"></i>
                                                 </a>
-                                                <form method="post" action="{{url("dashboard/exams/delete/$exam->id")}}" style="display:inline-block">
+                                                <form method="post" action="{{url("dashboard/exams/delete/$exam->id")}}" style="display:inline-block" data-row-action="delete" data-confirm="{{ __('admin.confirmDelete') }}" data-msg-failed="{{ __('admin.actionFailed') }}">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm btn-danger">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                                 </form>
-                                                <form method="post" action="{{url("dashboard/exams/toggle/$exam->id")}}" style="display:inline-block">
+                                                <form method="post" action="{{url("dashboard/exams/toggle/$exam->id")}}" style="display:inline-block" data-row-action="toggle" data-msg-failed="{{ __('admin.actionFailed') }}">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm btn-secondary">
                                                     <i class="fas fa-toggle-on"></i>

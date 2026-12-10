@@ -45,21 +45,26 @@ class AdminCatController extends Controller
 
     public function delete(Cat $cat, Request $request)
     {
+        $ok = true;
+
         try {
             $cat->delete();
             $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
+            $ok = false;
             report($e);
             $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
                 'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
             ]);
         }
 
+        if ($request->expectsJson()) {
+            return response()->json(['ok' => $ok, 'message' => $msg]);
+        }
+
         $request->session()->flash('msg', $msg);
 
         return back();
-
-
     }
 
     public function update(Request $request)
@@ -82,11 +87,20 @@ class AdminCatController extends Controller
 
     }
 
-    public function toggle(Cat $cat)
+    public function toggle(Cat $cat, Request $request)
     {
         $cat->update([
             'active' => !$cat->active
         ]);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'ok' => true,
+                'message' => __('admin.rowToggled'),
+                'active' => (bool) $cat->active,
+            ]);
+        }
+
         return back();
     }
 }
