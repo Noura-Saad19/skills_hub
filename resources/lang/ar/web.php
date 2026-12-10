@@ -66,7 +66,7 @@ return[
     //profile page
     'exam' => 'الاختبار',
     'score' => 'الدرجة',
-    'timeMins' => 'الوقت (بالدقائق)',
+    'timeMins' => 'الوقت المستغرق (دقيقة)',
     'date' => 'التاريخ',
     'noExams' => 'لم تدخل أي اختبار حتى الآن.',
     'resultLink' => 'عرض النتيجة',
@@ -106,8 +106,8 @@ return[
     'resultPassed' => 'ناجح',
     'resultFailed' => 'راسب',
     'passingScore' => 'درجة النجاح',
-    'timeUsed' => 'الوقت المستغرق (دقيقة)',
-    'attemptLabel' => 'المحاولة',
+    'timeValue' => 'الوقت: :used من :allowed دقيقة',
+    'attemptValue' => 'المحاولة :used من :allowed',
     'keyAfterLastAttempt' => 'تظهر الإجابة الصحيحة بعد استهلاك المحاولات المتاحة.',
 
     //back buttons

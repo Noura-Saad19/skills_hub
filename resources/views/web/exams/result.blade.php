@@ -65,6 +65,18 @@
             color: #C62828;
         }
 
+        /* a card that holds one sentence instead of a number and a label */
+        .result-stat-sentence {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-value-sentence {
+            font-size: 19px;
+            line-height: 1.5;
+        }
+
         .result-verdict {
             display: inline-block;
             margin-top: 18px;
@@ -252,14 +264,15 @@
                                 @endif
                             @endif
 
-                            <div class="result-stat">
-                                <span class="result-value" dir="ltr">{{$result['time_mins']}} / {{$exam->duration_mins}}</span>
-                                <span class="result-label">{{__('web.timeUsed')}}</span>
+                            {{-- the clock and the attempt read as sentences: the numbers
+                                 are said the way a person says them, not as a fraction
+                                 with a label under it --}}
+                            <div class="result-stat result-stat-sentence">
+                                <span class="result-value result-value-sentence">{{__('web.timeValue', ['used' => $result['time_mins'], 'allowed' => $exam->duration_mins])}}</span>
                             </div>
 
-                            <div class="result-stat">
-                                <span class="result-value" dir="ltr">{{$result['attempt']}} / {{$result['attempts_allowed']}}</span>
-                                <span class="result-label">{{__('web.attemptLabel')}}</span>
+                            <div class="result-stat result-stat-sentence">
+                                <span class="result-value result-value-sentence">{{__('web.attemptValue', ['used' => $result['attempt'], 'allowed' => $result['attempts_allowed']])}}</span>
                             </div>
 
                         </div>
