@@ -126,7 +126,7 @@ MAIL_MAILER=log
 Registration used to answer with a 500 and no explanation in two situations, both now fixed:
 
 - The `roles` table had no `student` row because the migrations ran without the seeder. The signup now creates that row.
-- The mail server refused the verification email, for example Mailtrap placeholders answering `530 Authentication required`. The account was already saved, so the browser showed a 500 while the row sat in the database and the address could not be registered again. A refused verification email is now written to the log and the signup finishes; fix the mail settings, then use the resend button on the verification page.
+- The mail server refused the verification email, for example Mailtrap placeholders answering `530 Authentication required`. The account was already saved, so the browser showed a 500 while the row sat in the database and the address could not be registered again. A refused verification email is now written to the log and the signup finishes; fix the mail settings, then use the resend button on the verification page, which reports a failure in place instead of a 500.
 
 To read a verification link out of the log:
 
@@ -205,7 +205,7 @@ php vendor/bin/phpunit
 
 What is covered:
 
-- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration surviving a missing student role and a mail server that refuses the verification email, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, and the local seeder (repeatability, no created accounts, and non-local refusal).
+- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, and the local seeder (repeatability, no created accounts, and non-local refusal).
 - **Unit**: the Arabic/English name normalisation used by the category search.
 
 All fixtures are synthetic and do not use the SQL export or real accounts.
