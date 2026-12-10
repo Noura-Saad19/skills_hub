@@ -35,14 +35,25 @@ class AdminSkillController extends Controller
             $request->img = $filename;
         }
 
-        Skill::create([
-            'name' => json_encode([
-                'en' => $request->name_en,
-                'ar' => $request->name_ar,
-            ]),
-            'img' =>  $request->img,
-            'cat_id' => $request->cat_id,
-        ]);
+        try {
+            Skill::create([
+                'name' => json_encode([
+                    'en' => $request->name_en,
+                    'ar' => $request->name_ar,
+                ]),
+                'img' =>  $request->img,
+                'cat_id' => $request->cat_id,
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            // the database refused the row: a unique index on the name, a value
+            // too long for its column. Say so instead of failing silently.
+            report($e);
+
+            return back()->withInput()->with('msg', __('admin.saveRejected', [
+                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
+            ]));
+        }
+
         $request->session()->flash('msg', __('admin.rowAdded'));
 
         return back();
@@ -57,7 +68,12 @@ class AdminSkillController extends Controller
             $skill->delete();
             $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
-            $msg = __('admin.cannotDelete');
+            // the reason, not a shrug: a skill that still has exams, or a row a
+            // constraint will not let go of, has to say which
+            report($e);
+            $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
+                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
+            ]);
         }
 
         $request->session()->flash('msg', $msg);
