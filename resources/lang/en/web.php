@@ -105,6 +105,13 @@ return [
     'answerCorrect' => 'Correct',
     'answerWrong' => 'Wrong',
     'notAnswered' => 'Not answered',
+    'verdict' => 'Result',
+    'resultPassed' => 'Passed',
+    'resultFailed' => 'Failed',
+    'passingScore' => 'Passing mark',
+    'timeUsed' => 'Time used (mins.)',
+    'attemptLabel' => 'Attempt',
+    'keyAfterLastAttempt' => 'The correct answer shows once no attempts are left.',
 
     //back buttons
     'backToCategory' => 'Back to categories',
