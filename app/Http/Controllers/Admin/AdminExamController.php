@@ -9,7 +9,7 @@ use App\Models\Question;
 use App\Models\Skill;
 use Dflydev\DotAccessData\Data;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use App\Services\RasterUpload;
 
 class AdminExamController extends Controller
 {
@@ -162,15 +162,10 @@ class AdminExamController extends Controller
         //بصي يا نورا هنا عايزين نخليها تبقي الصورة عنوانها ب 1 و كدا
 
         if ($request->hasFile('img')) {
-            $destination = 'uploads/' . $path;
-            if (File::exists($destination)) {
-                File::delete($destination);
-            }
-            $file = $request->file('img');
-            $filename = \App\Services\RasterUpload::store($file);
-            $ex->img = $filename;
-        } else {
-            $ex->img = $path;
+            // store first, delete after: a failed upload must not cost the image
+            // the row is still pointing at
+            $ex->img = RasterUpload::store($request->file('img'));
+            RasterUpload::delete($path);
         }
 
 //        dd($ex->img , $filename,$file);
@@ -246,12 +241,9 @@ class AdminExamController extends Controller
 
         //lw el emt7an da5loh nas msh hynf53 nmsh el emt7an
         try {
-//            $path = $exam->img;
-//            $destination = 'uploads/'.$path;
-//            if(File::exists($destination))
-            //{
-            //  File::delete($destination);
-            //}
+            // the image went with the exam: this block used to be commented out,
+            // so deleting an exam left its picture behind for good
+            RasterUpload::delete($exam->img);
             $exam->questions()->delete();
             $exam->delete();
             $msg = __('admin.rowDeleted');
