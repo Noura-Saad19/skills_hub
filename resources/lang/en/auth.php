@@ -17,4 +17,6 @@ return [
     'password' => 'The provided password is incorrect.',
     'throttle' => 'Too many login attempts. Please try again in :seconds seconds.',
 
+    'tooManyAttempts' => 'Too many attempts. Please try again in :seconds seconds.',
+
 ];
