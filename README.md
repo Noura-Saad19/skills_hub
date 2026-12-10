@@ -112,6 +112,25 @@ MAIL_FROM_ADDRESS=hello@skillshub.test
 
 Use a local mail catcher or an SMTP sandbox for verification and reset emails. Do not use a real recipient list.
 
+### The live exam notice (optional)
+
+When an admin publishes an exam, students who are signed in and have a public page open get a toast with the exam name, and clicking it opens the exam. It stays off until you connect a Pusher app; it is the only feature that needs an outside service.
+
+Add these to `.env`, with the values from the Pusher dashboard's App Keys page:
+
+```env
+BROADCAST_DRIVER=pusher
+PUSHER_APP_ID=your_app_id
+PUSHER_APP_KEY=your_key
+PUSHER_APP_SECRET=your_secret
+PUSHER_APP_CLUSTER=eu
+```
+
+- Guests and admins are left out: the page only loads the script for a signed-in student, and the channel is private, authorized for the `student` role alone in `routes/channels.php`.
+- The notice is queued. With `QUEUE_CONNECTION=sync`, which is the default, it is sent inside the admin's request. With any other queue driver, `php artisan queue:work` has to be running or the notice is never sent.
+- `MIX_PUSHER_APP_KEY` and `MIX_PUSHER_APP_CLUSTER` in `.env.example` do nothing here. The page reads the five values above through `config/broadcasting.php`.
+- To check it: open `/` in one browser as a student, then publish an exam in another as an admin (Exams, Add New, and submit the questions page). The toast should appear in the student's window, and clicking it should open that exam.
+
 ## Database and sample data
 
 Run these from the repository root, against the dedicated local database, in this order:
@@ -125,7 +144,7 @@ The seeder adds the three role rows (`student`, `admin`, `superadmin`), the cont
 
 ### Accounts you need
 
-- **Student:** register at http://127.0.0.1:8000/register and verify the email before taking a quiz. With `MAIL_MAILER=log`, the verification link is written to `storage/logs/laravel.log`.
+- **Student:** register at http://127.0.0.1:8000/register and verify the email before taking a quiz. Mailtrap delivers the link if you fill in the mail settings in `.env`; if you'd rather skip that, set `MAIL_MAILER=log` and read the link from `storage/logs/laravel.log`.
 - **Admin:** run `php artisan skills-hub:local-admin`, choose `admin`, then enter the name, email and password. It creates a verified admin.
 - **Super admin:** run the same command, choose `superadmin`, then enter the name, email and password. It creates a verified super admin, the only kind of account that can open http://127.0.0.1:8000/dashboard/admins.
 

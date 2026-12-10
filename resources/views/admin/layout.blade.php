@@ -234,6 +234,9 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="{{asset(url('admin/js/bootstrap.bundle.js'))}}"></script>
 <!-- AdminLTE App -->
 <script src="{{asset(url('admin/js/adminlte.js'))}}"></script>
+<!-- Skills Hub dashboard forms: row values into the edit modal, and reopening
+     the modal when the server hands an edit back -->
+<script src="{{asset(url('admin/js/skills-hub.js'))}}"></script>
 
 <script>
     $('.logout-link').click(function (e) {

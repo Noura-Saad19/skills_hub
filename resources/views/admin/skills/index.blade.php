@@ -146,7 +146,7 @@
                                 <div class="form-group">
                                     <label>@lang('admin.nameEn')</label>
                                     <input type="text" name="name_en" class="form-control" id=""
-                                           placeholder="{{ __('admin.enterNameEn') }}">
+                                           value="{{ old('id') ? '' : old('name_en') }}" placeholder="{{ __('admin.enterNameEn') }}" required>
                                 </div>
                             </div>
                             <div class="col-6">
@@ -154,7 +154,7 @@
                                 <div class="form-group">
                                     <label>@lang('admin.nameAr')</label>
                                     <input type="text" name="name_ar" class="form-control" id=""
-                                           placeholder="{{ __('admin.enterNameAr') }}">
+                                           value="{{ old('id') ? '' : old('name_ar') }}" placeholder="{{ __('admin.enterNameAr') }}" required>
                                 </div>
                             </div>
                         </div>
@@ -174,9 +174,9 @@
 
                                 <div class="form-group">
                                     <label>@lang('admin.category')</label>
-                                    <select class="custom-select form-control" name="cat_id">
+                                    <select class="custom-select form-control" name="cat_id" required>
                                         @foreach($cats as $cat)
-                                            <option value="{{$cat->id}}">{{$cat->name('en')}}</option>
+                                            <option value="{{$cat->id}}" @if(!old('id') && (string) old('cat_id') === (string) $cat->id) selected @endif>{{$cat->name('en')}}</option>
                                         @endforeach
 
                                     </select>
@@ -198,7 +198,8 @@
     {{--End of create Category--}}
 
     {{--Update Category--}}
-    <div class="modal fade" id="edit-modal" style="display: none;" aria-hidden="true">
+    <div class="modal fade" id="edit-modal" style="display: none;" aria-hidden="true"
+         @if(old('id')) data-open-on-load @endif>
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">
@@ -212,12 +213,13 @@
                     <form id="edit-form" method="post" action="{{url('dashboard/skills/update')}}"
                           enctype="multipart/form-data">
                         @csrf
-                        <input type="hidden" name="id" id="edit-form-id">
+                        <input type="hidden" name="id" id="edit-form-id" value="{{ old('id') }}">
                         <div class="row">
                             <div class="col-6">
                                 <div class="form-group">
                                     <label>@lang('admin.nameEn')</label>
                                     <input type="text" name="name_en" class="form-control"
+                                           value="{{ old('id') ? old('name_en') : '' }}"
                                            placeholder="{{ __('admin.enterNameEn') }}" id="edit-form-name-en">
                                 </div>
                             </div>
@@ -225,6 +227,7 @@
                                 <div class="form-group">
                                     <label>@lang('admin.nameAr')</label>
                                     <input type="text" name="name_ar" class="form-control" id="edit-form-name-ar"
+                                           value="{{ old('id') ? old('name_ar') : '' }}"
                                            placeholder="{{ __('admin.enterNameAr') }}">
                                 </div>
                             </div>
@@ -247,7 +250,7 @@
                                     <label>@lang('admin.category')</label>
                                     <select id="edit-form-cat-id" class="custom-select form-control" name="cat_id">
                                         @foreach($cats as $cat)
-                                            <option value="{{$cat->id}}">{{$cat->name('en')}}</option>
+                                            <option value="{{$cat->id}}" @if(old('id') && (string) old('cat_id') === (string) $cat->id) selected @endif>{{$cat->name('en')}}</option>
                                         @endforeach
 
                                     </select>
@@ -269,20 +272,4 @@
     </div>
     {{--End of Update Category--}}
 
-@endsection
-
-@section('scripts')
-    <script>
-        $('.edit-btn').click(function () {
-            let id = $(this).attr('data-id');
-            let nameEn = $(this).attr('data-name-en');
-            let nameAr = $(this).attr('data-name-ar');
-            let catId = $(this).attr('data-cat-id');
-            // console.log(id,nameEn,nameAr);
-            $('#edit-form-id').val(id);
-            $('#edit-form-name-en').val(nameEn);
-            $('#edit-form-name-ar').val(nameAr);
-            $('#edit-form-cat-id').val(catId);
-        })
-    </script>
 @endsection

@@ -44,8 +44,10 @@
                         @include('web.inc.messages')
                         <form method="post" action="{{url('login')}}">
                             @csrf
-                            <input class="input" type="email" name="email" placeholder="{{__('web.email')}}">
-                            <input class="input" type="password" name="password" placeholder="{{__('web.password')}}">
+                            <input class="input" type="email" name="email" value="{{ old('email') }}"
+                                   placeholder="{{__('web.email')}}" required>
+                            <input class="input" type="password" name="password"
+                                   placeholder="{{__('web.password')}}" required>
                             <input type="checkbox" name="remember" id="">{{__('web.remMe')}}
                             <br>
                             <button type="submit"
