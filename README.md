@@ -291,3 +291,58 @@ All fixtures are synthetic and do not use the SQL export or real accounts.
 ## Local use only
 
 The repository uses Laravel 8, which no longer receives security fixes. Running the local tests does not make it suitable for public hosting. Use the synthetic seeder rather than any earlier copy of `skillshub.sql`; the export is not part of the current tree and earlier copies are sensitive.
+
+## Security
+
+### What the app sends with every page
+
+Every page carries `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options:
+nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and
+`X-Permitted-Cross-Domain-Policies: none`, set in
+`app/Http/Middleware/SecurityHeaders.php`. The first one matters most for the
+dashboard: without it another site can load a dashboard page in a frame and walk
+a signed-in admin into clicking a button they cannot see. There is no
+Content-Security-Policy yet, and that is deliberate: this app carries inline
+scripts and inline styles, so a policy written around them would either allow
+everything or break the pages. It needs its own pass.
+
+The JSON API does not carry these headers. It answers data, not pages, and the
+framing and file-type headers protect a document a browser renders.
+
+### Sign-up and password reset are rate limited
+
+The login post was already limited to five attempts a minute per email and
+address. Sign-up and password reset were not, which meant a script could create
+accounts and send a verification email to any address it named, as fast as it
+could ask.
+`app/Http/Middleware/ThrottleAuthentication.php` limits sign-up to thirty an hour
+and both password-reset posts to five a minute, per address. The limits are loose
+on purpose: a class behind one connection must still be able to register. A
+blocked attempt comes back as a rejected form with a translated message, not a
+bare 429 page, because the person hitting it is on a form.
+
+### Uploads
+
+An uploaded image is accepted only as a real raster image, and its name is thrown
+away: `app/Services/RasterUpload.php` reads the detected type, allows jpeg, png,
+gif and webp, and writes a UUID plus that type's extension into `public/uploads`.
+A file whose content is not one of those never reaches the disk, whatever it is
+called. `public/uploads/.htaccess` additionally refuses to run anything
+program-shaped in that folder and keeps it unlistable, which is a second lock on
+the same door and only applies where the server reads `.htaccess`.
+
+### What is deliberately not fixed
+
+- **The framework is out of support.** `laravel/framework` is 8.83.29, the last
+  release of a branch whose security support ended in January 2023. Against the
+  advisory database it is affected by 28 known issues with no fix available in
+  that branch, and the only remedy is an upgrade to a maintained major version.
+  That is a project, not a patch, and it changes more than a security pass should.
+- **`APP_DEBUG=true` in `.env.example`.** It is set that way so a fresh clone
+  shows real errors while developing, and the file says next to it never to leave
+  it on for a public host. Flipping the example would move the trap rather than
+  remove it.
+- **Language switching is a GET.** `/lang/set/{lang}` stores a locale in the
+  session, so a link can change it. The value is checked against a short list, so
+  nothing else can come of it; changing it to a POST would mean a form on every
+  page that carries the switch.
