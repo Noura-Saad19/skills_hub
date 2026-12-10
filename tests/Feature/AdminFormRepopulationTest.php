@@ -267,6 +267,43 @@ class AdminFormRepopulationTest extends TestCase
         );
     }
 
+    public function test_failed_question_batch_keeps_each_row_with_its_own_values()
+    {
+        $admin = $this->makeUser('admin');
+        $skill = $this->skill($this->cat());
+        $exam = Exam::create([
+            'skill_id' => $skill->id,
+            'name' => json_encode(['en' => 'Sample exam', 'ar' => 'امتحان']),
+            'desc' => json_encode(['en' => 'Sample desc', 'ar' => 'وصف']),
+            'img' => 'x.png',
+            'question_no' => 3,
+            'difficulty' => 2,
+            'duration_mins' => 10,
+            'active' => 0,
+        ]);
+
+        $this->actingAs($admin)->post('/dashboard/exams/store-questions/' . $exam->id, [
+            'titles' => ['First question', 'Second question', 'Third question'],
+            'right_ans' => [1, 2, 3],
+            'options_1s' => ['a1', 'b1', 'c1'],
+            'options_2s' => ['a2', 'b2', 'c2'],
+            'options_3s' => ['a3', 'b3', ''],
+            'options_4s' => ['a4', 'b4', 'c4'],
+        ])->assertSessionHasErrors('options_3s.2');
+
+        $response = $this->actingAs($admin)->get('/dashboard/exams/create-questions/' . $exam->id);
+        $response->assertOk();
+        $html = $response->getContent();
+
+        preg_match_all('/name="titles\[\]"\s+value="([^"]*)"/', $html, $titles);
+        preg_match_all('/name="right_ans\[\]"\s+value="([^"]*)"/', $html, $answers);
+        preg_match_all('/name="options_3s\[\]"\s+value="([^"]*)"/', $html, $thirds);
+
+        $this->assertSame(['First question', 'Second question', 'Third question'], $titles[1]);
+        $this->assertSame(['1', '2', '3'], $answers[1]);
+        $this->assertSame(['a3', 'b3', ''], $thirds[1]);
+    }
+
     public function test_message_reply_form_hands_back_the_typed_title()
     {
         $admin = $this->makeUser('admin');
