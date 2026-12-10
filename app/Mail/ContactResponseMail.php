@@ -35,6 +35,8 @@ class ContactResponseMail extends Mailable
     public function build()
     {
 
-        return $this->view('emails.contact-response');
+        // the admin writes a title for the reply, so that is the subject line; it
+        // used to reach the body only and every reply arrived with the default
+        return $this->subject($this->title)->view('emails.contact-response');
     }
 }
