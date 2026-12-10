@@ -513,6 +513,25 @@ now names the field the way the Arabic file already did, so a rejection reads
 "The password must be at least 8 characters." and «يجب أن يكون طول نص كلمة السر
 على الأقل 8 حرفاً.», rather than talking about an unnamed field.
 
+### What a mail carries
+
+Two things were wrong in the mails the app sends. The sender name was the
+framework default, because `config/mail.php` fell back to `Example` and
+`.env.example` pointed `MAIL_FROM_NAME` at `APP_NAME`, which was `Laravel`. Every
+mail, the contact reply, the verification mail and the reset mail, arrived from
+"Laravel". `config/mail.php` now takes the name from `config('app.name')`, the
+app name defaults to `Skills Hub` in `config/app.php`, and `.env.example` sets
+`APP_NAME` to the site's name, so one value decides what every mail says.
+
+The contact reply's subject is the admin's own title, which is often Arabic. The
+subject leaves as an RFC 2047 encoded word, and the body as quoted-printable
+UTF-8 with the charset declared, so a client decodes both back to Arabic.
+`tests/Feature/MailHeadersTest.php` asserts that an Arabic title becomes an
+encoded word that decodes back to the same string, that it is encoded once and
+not twice, and that the contact reply, the verification mail and the reset mail
+all name the site as sender. A sender name that is still `Laravel` or `Example`
+fails the test.
+
 ### Uploads
 
 An uploaded image is accepted only as a real raster image, and its name is thrown
