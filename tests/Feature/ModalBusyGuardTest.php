@@ -46,6 +46,30 @@ class ModalBusyGuardTest extends TestCase
         $this->assertStringContainsString('stop(form);', $js);
     }
 
+    public function test_a_full_page_form_blocks_its_way_out_while_it_saves(): void
+    {
+        $js = $this->script();
+
+        $this->assertStringContainsString("querySelectorAll('[data-busy-block]')", $js);
+        $this->assertStringContainsString('blockNavigation(entry)', $js);
+        $this->assertStringContainsString('unblockNavigation(entry)', $js);
+        $this->assertStringContainsString('is-busy-blocked', $js);
+        $this->assertStringContainsString("setAttribute('aria-disabled', 'true')", $js);
+        // the click is refused rather than followed
+        $this->assertStringContainsString('event.preventDefault()', $js);
+    }
+
+    public function test_the_back_control_on_the_full_page_forms_is_marked(): void
+    {
+        // the admin create page is for a super admin
+        $admin = $this->makeUser('superadmin');
+
+        foreach (['/dashboard/admins/create', '/dashboard/exams/create'] as $url) {
+            $page = $this->actingAs($admin)->get($url)->assertOk();
+            $page->assertSee('data-busy-block', false);
+        }
+    }
+
     public function test_the_controls_it_locks_are_plain_buttons(): void
     {
         $admin = $this->makeUser('admin');
