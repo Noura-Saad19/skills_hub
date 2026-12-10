@@ -46,7 +46,7 @@
                             @csrf
                             <label for="email" style="display:block;margin-bottom:6px">{{__('web.email')}}</label>
                             <input id="email" class="input" type="email" name="email"
-                                   placeholder="{{__('web.email')}}">
+                                   value="{{ old('email') }}" placeholder="{{__('web.email')}}" required>
                             <button type="submit"
                                     class="main-button icon-button pull-right">{{__('web.sendResetLink')}}</button>
 

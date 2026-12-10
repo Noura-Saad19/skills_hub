@@ -35,14 +35,16 @@
                                     <div class="col-6">
                                         <div class="form-group">
                                             <label>@lang('admin.nameEn')</label>
-                                            <input type="text" class="form-control" name="name_en">
+                                            <input type="text" class="form-control" name="name_en"
+                                                   value="{{ old('name_en') }}" required>
                                         </div>
 
                                     </div>
                                     <div class="col-6">
                                         <div class="form-group">
                                             <label>@lang('admin.nameAr')</label>
-                                            <input type="text" class="form-control" name="name_ar">
+                                            <input type="text" class="form-control" name="name_ar"
+                                                   value="{{ old('name_ar') }}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -52,9 +54,9 @@
                                     <div class="form-group">
                                         <label>@lang('admin.skill')</label>
                                         <select class="custom-select form-control" id="edit-form-cat-id"
-                                                name="skill_id">
+                                                name="skill_id" required>
                                             @foreach($skills as $skill)
-                                                <option value="{{$skill->id}}">{{$skill->name('en')}}</option>
+                                                <option value="{{$skill->id}}" @if((string) old('skill_id') === (string) $skill->id) selected @endif>{{$skill->name('en')}}</option>
                                             @endforeach
                                         </select>
                                     </div>
@@ -87,29 +89,32 @@
                                 <div class="col-4">
                                     <div class="form-group">
                                         <label>@lang('admin.questionsNo')</label>
-                                        <input type="number" class="form-control" name="questions_no">
+                                        <input type="number" class="form-control" name="questions_no"
+                                               value="{{ old('questions_no') }}" required>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="form-group">
                                         <label>@lang('admin.difficulty')</label>
-                                        <input type="number" class="form-control" name="difficulty">
+                                        <input type="number" class="form-control" name="difficulty"
+                                               value="{{ old('difficulty') }}" required>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="form-group">
                                         <label>@lang('admin.durationMins')</label>
-                                        <input type="number" class="form-control" name="duration_mins">
+                                        <input type="number" class="form-control" name="duration_mins"
+                                               value="{{ old('duration_mins') }}" required>
                                     </div>
                                 </div>
                             </div>
                                 <div class="form-group">
                                     <label>@lang('admin.descriptionEn')</label>
-                                    <textarea rows="5" class="form-control" name="desc_en"></textarea>
+                                    <textarea rows="5" class="form-control" name="desc_en" required>{{ old('desc_en') }}</textarea>
                                 </div>
                                 <div class="form-group">
                                     <label>@lang('admin.descriptionAr')</label>
-                                    <textarea rows="5" class="form-control" name="desc_ar"></textarea>
+                                    <textarea rows="5" class="form-control" name="desc_ar" required>{{ old('desc_ar') }}</textarea>
                                 </div>
 
                             <div>
