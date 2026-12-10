@@ -137,6 +137,11 @@ return[
     'requiredField' => 'يرجى تعبئة هذا الحقل.',
     'invalidEmail' => 'يرجى إدخال بريد إلكتروني صالح.',
 
+    //exam countdown labels (the timer plugin prints its own English labels otherwise)
+    'timerHours' => 'ساعات',
+    'timerMinutes' => 'دقائق',
+    'timerSeconds' => 'ثواني',
+
     //footer
     'footerCopyright' => '© 2021 جميع الحقوق محفوظة | صُنع بـ :heart بواسطة :brand',
 ];
