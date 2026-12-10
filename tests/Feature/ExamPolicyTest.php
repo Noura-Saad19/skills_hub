@@ -51,8 +51,10 @@ class ExamPolicyTest extends TestCase
 
     public function test_api_attempt_routes_require_a_verified_student(): void
     {
+        // wrong role: the same 404 a missing route gives, so the endpoint cannot be probed
         Sanctum::actingAs($this->makeUser('admin'));
-        $this->postJson('/api/exams/start/1')->assertForbidden();
+        $this->postJson('/api/exams/start/1')->assertNotFound();
+        // unverified: the verified middleware still answers 403, unchanged
         Sanctum::actingAs($this->makeUser('student', false));
         $this->postJson('/api/exams/start/1')->assertForbidden();
         $this->assertDatabaseCount('exam_user', 0);
