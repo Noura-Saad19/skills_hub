@@ -1,0 +1,106 @@
+<?php
+
+namespace Tests\Feature;
+
+use Database\Seeders\LocalDemoSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+/**
+ * The profile table listed finished attempts with no way into them: the result
+ * page was only reachable through the redirect straight after submitting.
+ */
+class ProfileResultLinkTest extends TestCase
+{
+    use RefreshDatabase, Support;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->app->instance('env', 'local');
+        $this->seed(LocalDemoSeeder::class);
+        $this->app->instance('env', 'testing');
+    }
+
+    private function submitExamOne($student)
+    {
+        $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/questions/1');
+
+        return $this->actingAs($student)
+            ->post('/exams/submit/1', ['answers' => [1 => 2, 2 => 3, 3 => 1]]);
+    }
+
+    public function test_a_finished_attempt_links_to_its_own_result()
+    {
+        $student = $this->makeUser('student');
+        $this->submitExamOne($student)->assertRedirect('/exams/result/1');
+
+        $this->actingAs($student)->get('/profile')
+            ->assertOk()
+            ->assertSee('href="' . url('exams/result/1') . '"', false);
+
+        // and the link lands on a page the student can read
+        $this->actingAs($student)->get('/exams/result/1')
+            ->assertOk()
+            ->assertSee(__('web.resultTitle'))
+            ->assertSee('100%');
+    }
+
+    public function test_an_attempt_that_is_not_finished_gets_no_link()
+    {
+        $student = $this->makeUser('student');
+        $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/questions/1');
+
+        $this->actingAs($student)->get('/profile')
+            ->assertOk()
+            ->assertDontSee('href="' . url('exams/result/1') . '"', false);
+    }
+
+    public function test_an_expired_attempt_with_no_score_gets_no_link()
+    {
+        $student = $this->makeUser('student');
+        $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/questions/1');
+        $this->travel(60)->minutes();
+        // submitting after the clock ran out is what closes the attempt with no score
+        $this->actingAs($student)->post('/exams/submit/1', ['answers' => [1 => 2]])
+            ->assertRedirect('/exams/show/1');
+
+        $this->assertDatabaseHas('exam_user', [
+            'exam_id' => 1, 'user_id' => $student->id, 'score' => null, 'status' => 'closed',
+        ]);
+        $this->actingAs($student)->get('/profile')
+            ->assertOk()
+            ->assertDontSee('href="' . url('exams/result/1') . '"', false);
+    }
+
+    public function test_the_link_never_opens_another_students_attempt()
+    {
+        $owner = $this->makeUser('student');
+        $this->submitExamOne($owner);
+
+        $other = $this->makeUser('student');
+        $this->actingAs($other)->get('/exams/result/1')
+            ->assertRedirect(url('exams/show/1'))
+            ->assertSessionHasErrors();
+
+        $this->actingAs($other)->get('/profile')
+            ->assertOk()
+            ->assertDontSee('href="' . url('exams/result/1') . '"', false);
+    }
+
+    public function test_the_action_column_speaks_the_page_language()
+    {
+        $student = $this->makeUser('student');
+        $this->submitExamOne($student);
+        $this->from('/')->get('/lang/set/ar')->assertRedirect();
+
+        $this->actingAs($student)->get('/profile')
+            ->assertOk()
+            ->assertSee(__('web.resultLink', [], 'ar'));
+    }
+
+    public function test_a_wrong_role_gets_the_404_rather_than_a_result_page()
+    {
+        $this->actingAs($this->makeUser('admin'))->get('/exams/result/1')->assertNotFound();
+    }
+}
