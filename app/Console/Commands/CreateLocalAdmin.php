@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Support\PasswordRules;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -37,14 +38,14 @@ class CreateLocalAdmin extends Command
         $fields = [
             'name' => $this->ask('Name'),
             'email' => $this->ask('Email address (use a local test address)'),
-            'password' => $this->secret('Choose a local password (at least 12 characters)', false),
+            'password' => $this->secret(sprintf('Choose a local password (at least %d characters)', PasswordRules::MIN), false),
         ];
         $fields['password_confirmation'] = $this->secret('Confirm your local password', false);
 
         $validator = Validator::make($fields, [
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|string|min:12|max:72|confirmed',
+            'password' => PasswordRules::rules(),
         ]);
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $error) {

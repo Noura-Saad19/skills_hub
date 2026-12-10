@@ -159,8 +159,6 @@ class AdminExamController extends Controller
         $path = $ex->img;
 //        dd($path);
 
-        //بصي يا نورا هنا عايزين نخليها تبقي الصورة عنوانها ب 1 و كدا
-
         if ($request->hasFile('img')) {
             // store first, delete after: a failed upload must not cost the image
             // the row is still pointing at
@@ -239,7 +237,7 @@ class AdminExamController extends Controller
     public function delete(Exam $exam, Request $request)
     {
 
-        //lw el emt7an da5loh nas msh hynf53 nmsh el emt7an
+        // an exam that students have already sat must not be deleted
         try {
             // the image went with the exam: this block used to be commented out,
             // so deleting an exam left its picture behind for good
@@ -248,7 +246,10 @@ class AdminExamController extends Controller
             $exam->delete();
             $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
-            $msg = __('admin.cannotDelete');
+            report($e);
+            $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
+                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
+            ]);
         }
 
         $request->session()->flash('msg', $msg);

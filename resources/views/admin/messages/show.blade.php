@@ -85,7 +85,7 @@
 
                                     <div>
                                         <button type="submit" class="btn btn-success">@lang('admin.submit')</button>
-                                        <a href="{{url()->previous()}}" class="btn btn-primary">@lang('admin.back')</a>
+                                        <a href="{{url()->previous()}}" class="btn btn-primary" data-busy-block>@lang('admin.back')</a>
                                     </div>
                                 </div>
                             </form>
