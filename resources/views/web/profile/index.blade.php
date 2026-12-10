@@ -126,6 +126,22 @@
             color: #374050;
             font-weight: 700;
          }
+
+        /* the password card: the tokens card's frame, with a stacked form */
+        .password-card {
+            margin-top: 24px;
+            padding: 24px;
+        }
+
+        .password-card .form-group {
+            margin-bottom: 16px;
+        }
+
+        .password-card label {
+            color: #374050;
+            font-size: 14px;
+            font-weight: 600;
+        }
         /* the way into a finished attempt, in the theme's primary colour */
         .profile-table .result-link {
             display: inline-block;
@@ -324,6 +340,33 @@
                               onsubmit="return confirm(@json(__('web.apiTokensConfirm')))">
                             @csrf
                             <button type="submit" class="main-button">{{__('web.apiTokensRevoke')}}</button>
+                        </form>
+                    </div>
+
+                    {{-- a student changes their own password here, the way an admin
+                         does from the dashboard profile: current password first,
+                         then the new one twice --}}
+                    <div class="profile-card password-card">
+                        <h3 class="token-card__title">{{__('web.changePassword')}}</h3>
+                        <p class="token-card__hint">{{__('web.passwordHint')}}</p>
+                        <form method="post" action="{{url('profile/update-password')}}">
+                            @csrf
+                            <div class="form-group">
+                                <label for="current_password">{{__('web.currentPassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input class="form-control" type="password" id="current_password"
+                                       name="current_password" autocomplete="current-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="new_password">{{__('web.newPassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input class="form-control" type="password" id="new_password"
+                                       name="password" autocomplete="new-password" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="confirm_password">{{__('web.confirmNewPassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                                <input class="form-control" type="password" id="confirm_password"
+                                       name="password_confirmation" autocomplete="new-password" required>
+                            </div>
+                            <button type="submit" class="main-button">{{__('web.changePassword')}}</button>
                         </form>
                     </div>
 

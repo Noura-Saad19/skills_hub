@@ -22,8 +22,8 @@ class PasswordRuleConsistencyTest extends TestCase
 {
     use RefreshDatabase, Support;
 
-    /** 11 characters, one below the shared minimum. */
-    private const SHORT = 'Short-pass1';
+    /** 7 characters, one below the shared minimum. */
+    private const SHORT = 'Short-p';
 
     /** 18 characters, above the shared minimum. */
     private const GOOD = 'Good-Passw0rd-2026';
@@ -34,9 +34,9 @@ class PasswordRuleConsistencyTest extends TestCase
         $this->makeSettings();
     }
 
-    public function test_the_minimum_is_twelve_and_every_entry_point_uses_the_shared_rules(): void
+    public function test_the_minimum_is_eight_and_every_entry_point_uses_the_shared_rules(): void
     {
-        $this->assertSame(12, PasswordRules::MIN);
+        $this->assertSame(8, PasswordRules::MIN);
 
         $places = [
             'app/Http/Controllers/Admin/AdminController.php',

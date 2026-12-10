@@ -498,19 +498,20 @@ length. The same application therefore told two people two different things
 about the same password, depending on which form they were on.
 
 The rules now live in one place, `app/Support/PasswordRules.php`: required,
-string, 12 to 72 characters, confirmed. Admin creation, the console command, the
-profile password change and the Fortify trait
+string, 8 to 72 characters, confirmed. Admin creation, the console command, the
+admin profile password change, the student profile password change
+(`app/Http/Controllers/Web/ProfileController.php`) and the Fortify trait
 (`app/Actions/Fortify/PasswordValidationRules.php`, which registration and
 password reset both go through) all call `PasswordRules::rules()`, so the
-minimum cannot drift again. 12 was kept because it was already the strongest
-rule the app enforced, and nothing depended on the shorter one.
+minimum cannot drift again. 8 is the floor the site owner chose; the console
+command reads the number from the same constant instead of repeating it.
 
-`tests/Feature/PasswordRuleConsistencyTest.php` walks each entry point with an
-11 character password and with a 12 character one: every one of them rejects the
+`tests/Feature/PasswordRuleConsistencyTest.php` walks each entry point with a
+7 character password and with an 8 character one: every one of them rejects the
 short password, and every one accepts the long one. `resources/lang/en/validation.php`
 now names the field the way the Arabic file already did, so a rejection reads
-"The password must be at least 12 characters." and «يجب أن يكون طول نص كلمة السر
-على الأقل 12 حرفاً.», rather than talking about an unnamed field.
+"The password must be at least 8 characters." and «يجب أن يكون طول نص كلمة السر
+على الأقل 8 حرفاً.», rather than talking about an unnamed field.
 
 ### Uploads
 

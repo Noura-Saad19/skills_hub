@@ -8,11 +8,12 @@ namespace App\Support;
  * The rules used to be written out at each entry point, and they drifted: admin
  * creation and the console command asked for 12 characters while the profile
  * page and the Fortify screens accepted 8. Defining them once means a change to
- * the minimum reaches all of them.
+ * the minimum reaches all of them; the minimum is now 8, which is the floor the
+ * owner chose for the site.
  */
 class PasswordRules
 {
-    public const MIN = 12;
+    public const MIN = 8;
 
     public const MAX = 72;
 
