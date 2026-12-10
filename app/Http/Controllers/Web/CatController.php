@@ -10,7 +10,10 @@ class CatController extends Controller
 {
     public function show($id, Request $request){
         $data['cats'] = Cat::active()->findOrFail($id);
-        $data['allCats'] = Cat::select('id','name')->active()->get();
+        // the sidebar lists every active category, and the count beside each one
+        // comes from the same query: withCount keeps the page at one query however
+        // long the list gets
+        $data['allCats'] = Cat::select('id','name')->withCount('skills')->active()->get();
 
         $data['skills'] = $data['cats']->skills()->active()->paginate(6);
 

@@ -161,10 +161,10 @@
                         <div class="row">
                             <div class="col-6">
                                 <div class="form-group">
-                                    <label for="add-img">@lang('admin.image')</label>
+                                    <label for="add-img">@lang('admin.image') <span class="text-danger" aria-hidden="true">*</span></label>
                                     <div class="input-group">
                                         <div class="custom-file">
-                                            <input id="add-img" type="file" name="img" class="custom-file-input">
+                                            <input id="add-img" type="file" name="img" class="custom-file-input" required>
                                             <label class="custom-file-label">@lang('admin.chooseFile')</label>
                                         </div>
                                     </div>
@@ -217,18 +217,18 @@
                         <div class="row">
                             <div class="col-6">
                                 <div class="form-group">
-                                    <label for="edit-form-name-en">@lang('admin.nameEn')</label>
+                                    <label for="edit-form-name-en">@lang('admin.nameEn') <span class="text-danger" aria-hidden="true">*</span></label>
                                     <input type="text" name="name_en" class="form-control"
                                            value="{{ old('id') ? old('name_en') : '' }}"
-                                           placeholder="{{ __('admin.enterNameEn') }}" id="edit-form-name-en">
+                                           placeholder="{{ __('admin.enterNameEn') }}" id="edit-form-name-en" required>
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="form-group">
-                                    <label for="edit-form-name-ar">@lang('admin.nameAr')</label>
+                                    <label for="edit-form-name-ar">@lang('admin.nameAr') <span class="text-danger" aria-hidden="true">*</span></label>
                                     <input type="text" name="name_ar" class="form-control" id="edit-form-name-ar"
                                            value="{{ old('id') ? old('name_ar') : '' }}"
-                                           placeholder="{{ __('admin.enterNameAr') }}">
+                                           placeholder="{{ __('admin.enterNameAr') }}" required>
                                 </div>
                             </div>
                         </div>
@@ -247,8 +247,8 @@
                             <div class="col-6">
 
                                 <div class="form-group">
-                                    <label for="edit-form-cat-id">@lang('admin.category')</label>
-                                    <select id="edit-form-cat-id" class="custom-select form-control" name="cat_id">
+                                    <label for="edit-form-cat-id">@lang('admin.category') <span class="text-danger" aria-hidden="true">*</span></label>
+                                    <select id="edit-form-cat-id" class="custom-select form-control" name="cat_id" required>
                                         @foreach($cats as $cat)
                                             <option value="{{$cat->id}}" @if(old('id') && (string) old('cat_id') === (string) $cat->id) selected @endif>{{$cat->name('en')}}</option>
                                         @endforeach

@@ -6,48 +6,6 @@
 
 @section('styles')
     <style>
-        /* the exam search: one line on desktop, stacked on a phone */
-        .exam-search {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* the magnifier sits inside the box, on the side the text starts from */
-        .exam-search .search-box {
-            position: relative;
-            flex: 1 1 auto;
-        }
-
-        .exam-search .search-box .input {
-            width: 100%;
-        }
-
-        .exam-search .search-box .fa {
-            position: absolute;
-            top: 50%;
-            margin-top: -8px;
-            font-size: 16px;
-            color: #798696;
-            pointer-events: none;
-        }
-
-        [dir="rtl"] .exam-search .search-box .input {
-            padding-right: 42px;
-        }
-
-        [dir="rtl"] .exam-search .search-box .fa {
-            right: 16px;
-        }
-
-        [dir="ltr"] .exam-search .search-box .input {
-            padding-left: 42px;
-        }
-
-        [dir="ltr"] .exam-search .search-box .fa {
-            left: 16px;
-        }
-
         .results-group-title {
             color: #374050;
             font-size: 18px;
@@ -120,14 +78,6 @@
             color: #FF6700;
         }
 
-        /* the sidebar filter runs in the browser and needs no magnifier: the theme
-           keeps a spot for a search button inside this widget, so hide whatever
-           still carries one */
-        .widget.search-widget button,
-        .widget.search-widget .fa {
-            display: none;
-        }
-
         .search-empty {
             padding: 40px 15px;
             text-align: center;
@@ -189,25 +139,24 @@
                     <!-- search the skills of this category by name -->
                     <div class="row">
                         <div class="col-md-12 mb-5">
-                            <form class="exam-search" id="exam-search-form" role="search" method="get"
-                                  action="{{url("categories/show/{$cats->id}")}}">
-                                <div class="search-box">
-                                    <i class="fa fa-search" aria-hidden="true"></i>
-                                    <input class="input" type="text" name="q" id="exam-search-input"
-                                           value="{{$search}}" autocomplete="off"
-                                           aria-label="{{__('web.searchPlaceholder')}}"
-                                           placeholder="{{__('web.searchPlaceholder')}}">
-                                </div>
-                                <button type="submit" class="main-button" id="exam-search-btn">
-                                    <span class="search-label">{{__('web.searchBtn')}}</span>
-                                    <span class="search-busy"><i class="fa fa-spinner fa-spin"
-                                                                 aria-hidden="true"></i> {{__('web.searching')}}</span>
-                                </button>
-                            </form>
+                            <x-search :action="url('categories/show/'.$cats->id)" :value="$search"
+                                      :placeholder="__('web.searchPlaceholder')"
+                                      form-id="exam-search-form" input-id="exam-search-input"
+                                      button-id="exam-search-btn" />
                         </div>
                     </div>
 
-                    <div id="cat-results" aria-live="polite">
+                    {{-- a search that does not go through says so, politely:
+                         role=status with aria-live, so it is announced and not
+                         only shown --}}
+                    <p id="exam-search-error" class="search-error" role="status" aria-live="polite"
+                       data-msg-failed="{{ __('web.searchFailed') }}"></p>
+
+                    <div id="cat-results" aria-live="polite"
+                         data-search-ajax data-search-form="exam-search-form"
+                         data-search-input="exam-search-input"
+                         data-search-button="exam-search-btn"
+                         data-search-notice="exam-search-error">
                     @if($search !== '')
                         <h3 class="search-results-title">{{__('web.searchResults')}}: <span>{{$search}}</span></h3>
 
@@ -297,9 +246,9 @@
 
                     <!-- filter the categories list, no page reload -->
                     <div class="widget search-widget">
-                        <input class="input" type="text" id="category-filter" autocomplete="off"
-                               aria-label="{{__('web.filterCats')}}"
-                               placeholder="{{__('web.filterCats')}}">
+                        <x-search :placeholder="__('web.filterCats')" :submit="false"
+                                  form-id="category-filter-form"
+                                  input-id="category-filter" button-id="category-filter-btn" />
                     </div>
                     <!-- /search widget -->
 
@@ -310,7 +259,7 @@
                             @foreach($allCats as $oneCat)
                                 <a class="category" data-name="{{$oneCat->name()}}"
                                    href="{{url("categories/show/{$oneCat->id}")}}">{{$oneCat->name()}}
-                                    <span>{{$oneCat->skills()->count()}}</span></a>
+                                    <span>{{$oneCat->skills_count}}</span></a>
                             @endforeach
                         </div>
                         <p class="search-empty" id="category-empty" style="display: none">{{__('web.noCatMatch')}}</p>
@@ -355,7 +304,7 @@
             var items = list.getElementsByClassName('category');
             var empty = document.getElementById('category-empty');
 
-            input.addEventListener('input', function () {
+            function apply() {
                 var needle = normalise(input.value);
                 var shown = 0;
 
@@ -372,114 +321,25 @@
                 if (empty) {
                     empty.style.display = (shown === 0) ? '' : 'none';
                 }
-            });
+            }
+
+            // typing filters straight away; the button is the same action for
+            // anyone who expects one, and it sends nothing to the server
+            input.addEventListener('input', apply);
+
+            var filterForm = document.getElementById('category-filter-form');
+
+            if (filterForm) {
+                filterForm.addEventListener('submit', function (event) {
+                    event.preventDefault();
+                    apply();
+                });
+            }
         })();
 
-        /* Search on Enter or on the button only: one request per deliberate
-           search, and nothing at all while she types. The page is fetched again
-           with ?q= and only the results block is swapped in, so the cards come
-           from the same Blade markup the server renders. The address bar keeps
-           up, so a result can be shared or reloaded, and the button waits,
-           disabled, until the request lands. Without fetch the form still
-           submits the old way. */
-        (function () {
-            var form = document.getElementById('exam-search-form');
-            var input = document.getElementById('exam-search-input');
-            var results = document.getElementById('cat-results');
-            var button = document.getElementById('exam-search-btn');
-
-            if (!form || !input || !results || !window.fetch || !window.DOMParser) {
-                return;
-            }
-
-            var action = form.getAttribute('action');
-            var controller = null;
-            var seq = 0;                     // numbers the requests, so only the newest ends the wait
-            var shown = input.value.trim();  // the query whose results are on screen
-            var pending = null;              // the query on its way, if any
-
-            function busy(on) {
-                if (!button) {
-                    return;
-                }
-
-                button.disabled = on;
-                if (on) {
-                    button.classList.add('is-loading');
-                } else {
-                    button.classList.remove('is-loading');
-                }
-            }
-
-            function urlFor(query) {
-                return query === '' ? action : action + '?q=' + encodeURIComponent(query);
-            }
-
-            function load(query) {
-                if (query === shown || query === pending) {
-                    return;
-                }
-
-                // drop the request that is still on its way, so a slow answer for an
-                // old query cannot land on top of a newer one
-                if (controller) {
-                    controller.abort();
-                }
-
-                controller = window.AbortController ? new AbortController() : null;
-
-                var mine = ++seq;
-                pending = query;
-                busy(true);
-
-                var url = urlFor(query);
-                var options = {
-                    credentials: 'same-origin',
-                    headers: {'X-Requested-With': 'XMLHttpRequest'}
-                };
-
-                if (controller) {
-                    options.signal = controller.signal;
-                }
-
-                fetch(url, options)
-                    .then(function (response) {
-                        return response.text();
-                    })
-                    .then(function (html) {
-                        var fresh = new DOMParser().parseFromString(html, 'text/html')
-                            .getElementById('cat-results');
-
-                        if (!fresh) {
-                            return;
-                        }
-
-                        results.innerHTML = fresh.innerHTML;
-                        shown = query;
-
-                        if (window.history && window.history.replaceState) {
-                            window.history.replaceState(null, '', url);
-                        }
-                    })
-                    .catch(function () {
-                        // cancelled or offline: leave what is on screen alone
-                    })
-                    .then(function () {
-                        // an older request finishing late must not free the button
-                        if (mine === seq) {
-                            pending = null;
-                            busy(false);
-                        }
-                    });
-            }
-
-            // Enter in the box and the button both submit the form, so one
-            // deliberate search is one request and typing costs nothing
-            form.addEventListener('submit', function (event) {
-                event.preventDefault();
-                load(input.value.trim());
-            });
-        })();
     </script>
+
+    <script src="{{asset('web/js/search-ajax.js')}}"></script>
 @endsection
+
 
