@@ -45,16 +45,16 @@
                         @include('web.inc.messages')
                         <form method="post" action="{{url('/register')}}">
                             @csrf
-                            <label for="name" style="display:block;margin-bottom:6px">{{__('web.name')}}</label>
+                            <label for="name" style="display:block;margin-bottom:6px">{{__('web.name')}} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input id="name" class="input" type="text" name="name"
                                    value="{{ old('name') }}" placeholder="{{__('web.name')}}" required>
-                            <label for="email" style="display:block;margin-bottom:6px">{{__('web.email')}}</label>
+                            <label for="email" style="display:block;margin-bottom:6px">{{__('web.email')}} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input id="email" class="input" type="email" name="email"
                                    value="{{ old('email') }}" placeholder="{{__('web.email')}}" required>
-                            <label for="password" style="display:block;margin-bottom:6px">{{__('web.password')}}</label>
+                            <label for="password" style="display:block;margin-bottom:6px">{{__('web.password')}} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input id="password" class="input" type="password" name="password"
                                    placeholder="{{__('web.password')}}" required>
-                            <label for="password_confirmation" style="display:block;margin-bottom:6px">{{__('web.confpassword')}}</label>
+                            <label for="password_confirmation" style="display:block;margin-bottom:6px">{{__('web.confpassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input id="password_confirmation" class="input" type="password"
                                    name="password_confirmation" placeholder="{{__('web.confpassword')}}" required>
                             <button type="submit" class="main-button icon-button pull-right">@lang('web.signup')</button>

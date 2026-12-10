@@ -195,6 +195,7 @@
                                     <i class="fa fa-search" aria-hidden="true"></i>
                                     <input class="input" type="text" name="q" id="exam-search-input"
                                            value="{{$search}}" autocomplete="off"
+                                           aria-label="{{__('web.searchPlaceholder')}}"
                                            placeholder="{{__('web.searchPlaceholder')}}">
                                 </div>
                                 <button type="submit" class="main-button" id="exam-search-btn">
@@ -297,6 +298,7 @@
                     <!-- filter the categories list, no page reload -->
                     <div class="widget search-widget">
                         <input class="input" type="text" id="category-filter" autocomplete="off"
+                               aria-label="{{__('web.filterCats')}}"
                                placeholder="{{__('web.filterCats')}}">
                     </div>
                     <!-- /search widget -->

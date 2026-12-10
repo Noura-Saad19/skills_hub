@@ -13,6 +13,9 @@ class IsStudent
             return $next($request);
         }
 
-        return $request->expectsJson() ? response()->json(['message' => 'Forbidden.'], 403) : redirect(url('/'));
+        // A signed-in user without the role gets the same 404 as a page that does not
+        // exist, for a browser and for a JSON caller alike, so the student area cannot
+        // be mapped by trying URLs.
+        abort(404);
     }
 }
