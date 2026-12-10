@@ -100,6 +100,8 @@ return [
     'rowUpdated' => 'row updated successfully',
     'rowDeleted' => 'row deleted successfully',
     'cannotDelete' => "can't delete this row",
+    'deleteReason' => 'The reason the database gave: :reason',
+    'saveRejected' => 'Nothing was saved: the database refused the row. :reason',
 
 
     // forms and detail pages

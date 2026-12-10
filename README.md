@@ -221,6 +221,31 @@ at any width. `ImageInputFeedbackTest` holds the markup: the status line, the
 clear control, the thumbnail of the stored picture on an edit page, and the
 sentences coming from the lang files.
 
+## When a save is refused
+
+A refusal has to be visible, or it reads as "nothing happened". Every dashboard
+list that saves inside a dialog follows two rules:
+
+- A rejected create comes back with the dialog it belongs to opened again and the
+  reason inside it. The page marks that dialog with `data-open-on-load`, and
+  `public/admin/js/skills-hub.js` also opens any dialog holding an error alert, so
+  a page that forgets the attribute still shows the message and moves focus to it.
+- A delete that fails says why. The database's own reason is appended to the
+  message (`admin.deleteReason`) and the exception is reported, instead of the
+  generic "can't delete this row" that told nobody anything.
+
+Names are not unique: the migrations put no unique index on a skill, category or
+exam name, and the controllers do not add a rule, so the same name can exist
+twice and can be created again after a delete. A database built from an older
+export may still carry a unique index; when it does, the refusal is caught
+(`QueryException`) and shown in the page's language rather than answering 500.
+
+`DashboardRejectionTest` holds all of it: a rejected create reopening the dialog,
+the dialog staying shut when nothing was rejected, create then delete then create
+the same name again, a duplicate refused by a unique index reported instead of a
+500, a failed delete naming its reason, and a successful delete still reporting
+success.
+
 ## Contact replies
 
 An admin answering a message from `/dashboard/messages` types a title and a body. The title is the subject line of the email that goes out, and it also sits at the top of the message. It used to reach the body only, so every reply left with the default subject, which is the one line most mail clients show in a list.
@@ -346,6 +371,7 @@ php vendor/bin/phpunit
 What is covered:
 
 - **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, the local seeder (repeatability, no created accounts, and non-local refusal), and a result page still opening when the session holds a summary written by an older version of the review.
+- **Dashboard refusals**: a rejected create reopening its dialog with the reason, create then delete then create the same name, a duplicate refused by a unique index reported instead of a 500, and a failed delete naming its reason.
 - **Image field**: the add and edit dialogs carrying the chosen-file status line, the clear control, the stored picture on an edit page, and the sentences in both languages.
 - **Arabic text**: no Egyptian dialect word in the Arabic language files, no mention of a phone the app does not have, and the token card wording identical on the student and the admin profile.
 - **Unit**: the Arabic/English name normalisation used by the category search.

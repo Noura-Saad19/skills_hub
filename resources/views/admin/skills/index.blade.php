@@ -127,7 +127,7 @@
     <!-- /.content-wrapper -->
 
     {{--    Create Category--}}
-    <div class="modal fade" id="modal-lg" style="display: none;" aria-hidden="true">
+    <div class="modal fade" id="modal-lg" style="display: none;" aria-hidden="true" @if($errors->any() && !old('id')) data-open-on-load @endif>
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
                 <div class="modal-header">

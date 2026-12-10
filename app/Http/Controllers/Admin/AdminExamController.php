@@ -246,7 +246,10 @@ class AdminExamController extends Controller
             $exam->delete();
             $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
-            $msg = __('admin.cannotDelete');
+            report($e);
+            $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
+                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
+            ]);
         }
 
         $request->session()->flash('msg', $msg);

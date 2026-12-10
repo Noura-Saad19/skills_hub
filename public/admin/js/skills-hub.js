@@ -49,9 +49,27 @@
         });
     });
 
+    /* A rejected create or edit has to be visible. The page marks the dialog it
+       belongs to with data-open-on-load; when a page forgets to, the dialog that
+       holds the error alert is opened instead, so a rejection is never silent. */
     var reopened = document.querySelector('.modal[data-open-on-load]');
+
+    if (!reopened) {
+        Array.prototype.slice.call(document.querySelectorAll('.modal')).forEach(function (modal) {
+            if (!reopened && modal.querySelector('.alert-danger')) {
+                reopened = modal;
+            }
+        });
+    }
 
     if (reopened && window.jQuery) {
         window.jQuery(reopened).modal('show');
+
+        var alert = reopened.querySelector('.alert-danger');
+
+        if (alert) {
+            alert.setAttribute('tabindex', '-1');
+            alert.focus();
+        }
     }
 })();

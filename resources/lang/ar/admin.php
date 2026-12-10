@@ -101,6 +101,8 @@ return [
     'rowUpdated' => 'تم التحديث بنجاح',
     'rowDeleted' => 'تم الحذف بنجاح',
     'cannotDelete' => 'لا يمكن حذف هذا العنصر',
+    'deleteReason' => 'السبب من قاعدة البيانات: :reason',
+    'saveRejected' => 'لم يُحفظ العنصر: رفضت قاعدة البيانات إضافة الصف. :reason',
 
 
     // forms and detail pages
