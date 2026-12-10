@@ -71,6 +71,9 @@ return [
     'timeMins' => 'Time (mins.)',
     'date' => 'Date',
     'noExams' => 'You have not taken any exam yet.',
+    'examAlreadySubmitted' => 'You have already submitted this exam.',
+    'examAttemptClosed' => 'This attempt is closed. Ask an administrator to reopen it if you need to retry.',
+    'examTimeEnded' => 'Time ran out before you submitted. Ask an administrator to reopen the exam if you need to retry.',
     'examExpired' => 'The exam session ended before you submitted. Please start the exam again.',
 
     //exam result page

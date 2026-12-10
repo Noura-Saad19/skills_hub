@@ -19,7 +19,7 @@ class CanEnterDashboard
     public function handle(Request $request, Closure $next)
     {
 
-        $roleName = Auth::user()->role->name;
+        $roleName = Auth::user()?->role?->name;
         if ($roleName == 'superadmin' or $roleName == 'admin') {
             return $next($request);
 

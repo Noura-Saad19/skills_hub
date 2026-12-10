@@ -57,13 +57,19 @@
                                             <td>{{$exam->pivot->status}}</td>
                                             <td>
                                                 @if($exam->pivot->status == 'closed')
-                                                <a href="{{url("/dashboard/students/open-exam/{$students->id}/{$exam->id}")}}" class="btn btn-sm btn-success">
+                                                <form method="post" action="{{url("/dashboard/students/open-exam/{$students->id}/{$exam->id}")}}" style="display:inline-block">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-success">
                                                     <i class="fas fa-lock-open"></i>
-                                                </a>
+                                                </button>
+                                                </form>
                                                 @else
-                                                    <a href="{{url("/dashboard/students/close-exam/{$students->id}/{$exam->id}")}}" class="btn btn-sm btn-danger">
+                                                    <form method="post" action="{{url("/dashboard/students/close-exam/{$students->id}/{$exam->id}")}}" style="display:inline-block">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-danger">
                                                         <i class="fas fa-lock"></i>
-                                                    </a>
+                                                    </button>
+                                                </form>
                                                 @endif
                                             </td>
                                         </tr>

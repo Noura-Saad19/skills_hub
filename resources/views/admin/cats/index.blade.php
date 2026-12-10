@@ -76,14 +76,18 @@
                                                         data-id="{{$cat->id}}">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
-                                                <a href="{{url("dashboard/categories/delete/$cat->id")}}"
-                                                   class="btn btn-sm btn-danger">
+                                                <form method="post" action="{{url("dashboard/categories/delete/$cat->id")}}" style="display:inline-block">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-danger">
                                                     <i class="fas fa-trash"></i>
-                                                </a>
-                                                <a href="{{url("dashboard/categories/toggle/$cat->id")}}"
-                                                   class="btn btn-sm btn-secondary">
+                                                </button>
+                                                </form>
+                                                <form method="post" action="{{url("dashboard/categories/toggle/$cat->id")}}" style="display:inline-block">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-secondary">
                                                     <i class="fas fa-toggle-on"></i>
-                                                </a>
+                                                </button>
+                                                </form>
                                             </td>
                                         </tr>
                                     @empty
