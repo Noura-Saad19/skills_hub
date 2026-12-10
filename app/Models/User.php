@@ -23,8 +23,15 @@ class User extends Authenticatable implements MustVerifyEmail
         'name',
         'email',
         'password',
-        'role_id',
     ];
+
+    /*
+     * role_id is deliberately not fillable. It decides whether an account is a
+     * student, an admin or a super admin, so it must never be reachable from
+     * request input: a form field named role_id would otherwise be enough to
+     * promote whoever sends it. Every path that sets a role does it on purpose,
+     * through the relation: $user->role()->associate($role)->save().
+     */
 
     /**
      * The attributes that should be hidden for serialization.
