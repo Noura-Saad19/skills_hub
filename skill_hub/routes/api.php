@@ -18,7 +18,7 @@ Route::get('categories',[\App\Http\Controllers\Api\CatController::class,'index']
 Route::get('categories/show/{id}',[\App\Http\Controllers\Api\CatController::class,'show']);
 Route::get('skills/show/{id}',[\App\Http\Controllers\Api\SkillController::class,'show']);
 Route::get('exams/show/{id}',[\App\Http\Controllers\Api\ExamController::class,'show']);
-Route::post('/register',[\App\Http\Controllers\Api\AuthController::class,'register']);
+Route::post('/register',[\App\Http\Controllers\Api\AuthController::class,'register'])->middleware('throttle:10,1');
 
 Route::middleware('auth:sanctum')->group(function (){
     Route::get('exams/show-questions/{id}',[\App\Http\Controllers\Api\ExamController::class,'showQuestions']);
