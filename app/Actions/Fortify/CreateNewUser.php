@@ -33,7 +33,9 @@ class CreateNewUser implements CreatesNewUsers
             'password' => $this->passwordRules(),
         ])->validate();
 
-        $studentRole = Role::where('name', 'student')->first();
+        // an install that has run the migrations but not the seeder used to fail
+        // here with "Attempt to read property "id" on null" and a bare 500
+        $studentRole = Role::firstOrCreate(['name' => 'student']);
         return User::create([
             'name' => $input['name'],
             'email' => $input['email'],
