@@ -102,7 +102,7 @@ return[
     'searchExams' => 'ابحث في اختبارات هذا التصنيف بالاسم',
     'searchPlaceholder' => 'ابحث في مهارات هذا التصنيف بالاسم',
     'searchBtn' => 'بحث',
-    'filterBtn' => 'تصفية',
+    'clearSearch' => 'مسح',
     'searchSkillPlaceholder' => 'ابحث في اختبارات هذه المهارة',
     'searching' => 'جارٍ البحث...',
     'searchResults' => 'نتائج البحث عن',
