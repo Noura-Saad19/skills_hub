@@ -120,12 +120,6 @@
             color: #FF6700;
         }
 
-        .exam-skill {
-            color: #798696;
-            font-size: 13px;
-            margin: -6px 0 12px;
-        }
-
         /* the sidebar filter runs in the browser and needs no magnifier: the theme
            keeps a spot for a search button inside this widget, so hide whatever
            still carries one */
@@ -147,7 +141,6 @@
         // safe on its own, before the controller that fills them is applied
         $search = $search ?? '';
         $skillResults = $skillResults ?? collect();
-        $exams = $exams ?? collect();
     @endphp
 
     <!-- Hero-area -->
@@ -193,7 +186,7 @@
                         </div>
                     </div>
 
-                    <!-- search the skills and the exams of this category by name -->
+                    <!-- search the skills of this category by name -->
                     <div class="row">
                         <div class="col-md-12 mb-5">
                             <form class="exam-search" id="exam-search-form" role="search" method="get"
@@ -245,39 +238,10 @@
                             </div>
                         @endif
 
-                        @if($exams->count())
-                            <h4 class="results-group-title">{{__('web.matchedExams')}}
-                                <span>({{$exams->count()}})</span></h4>
-
-                        <div class="row">
-                            @foreach($exams as $exam)
-                                <!-- matching exam -->
-                                <div class="col-md-4">
-                                    <div class="single-blog">
-                                        <div class="blog-img">
-                                            <a href="{{url("exams/show/{$exam->id}")}}">
-                                                <img src="{{asset("uploads/$exam->img")}}" alt="">
-                                            </a>
-                                        </div>
-                                        <h4><a href="{{url("exams/show/{$exam->id}")}}">{{$exam->name()}}</a></h4>
-                                        <p class="exam-skill">{{$exam->skill->name()}}</p>
-                                        <div class="blog-meta">
-                                            <span>{{ \Carbon\Carbon::parse($exam->created_at)->locale(app()->getLocale())->translatedFormat('d M, Y') }}</span>
-                                            <div class="pull-right">
-                                                <span class="blog-meta-comments"><a href="#"><i class="fa fa-users"></i> {{$exam->users()->count()}}</a></span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <!-- /matching exam -->
-                            @endforeach
-                        </div>
-                        @endif
-
-                        @if(!$skillResults->count() && !$exams->count())
+                        @if(!$skillResults->count())
                             <div class="row">
                                 <div class="col-md-12">
-                                    <p class="search-empty">{{__('web.noSearchResults')}}</p>
+                                    <p class="search-empty">{{__('web.noSearchResultsSkills')}}</p>
                                 </div>
                             </div>
                         @endif
@@ -409,12 +373,13 @@
             });
         })();
 
-        /* Search as you type: the page is fetched again with ?q= and only the
-           results block is swapped in, so the cards come from the same Blade
-           markup the server renders. The address bar keeps up, so a result can
-           be shared or reloaded. Enter and the button run the same path, and the
-           button waits, disabled, until the newest request lands. Without fetch
-           the form still submits the old way. */
+        /* Search on Enter or on the button only: one request per deliberate
+           search, and nothing at all while she types. The page is fetched again
+           with ?q= and only the results block is swapped in, so the cards come
+           from the same Blade markup the server renders. The address bar keeps
+           up, so a result can be shared or reloaded, and the button waits,
+           disabled, until the request lands. Without fetch the form still
+           submits the old way. */
         (function () {
             var form = document.getElementById('exam-search-form');
             var input = document.getElementById('exam-search-input');
@@ -426,7 +391,6 @@
             }
 
             var action = form.getAttribute('action');
-            var timer = null;
             var controller = null;
             var seq = 0;                     // numbers the requests, so only the newest ends the wait
             var shown = input.value.trim();  // the query whose results are on screen
@@ -507,18 +471,10 @@
                     });
             }
 
-            input.addEventListener('input', function () {
-                clearTimeout(timer);
-                timer = setTimeout(function () {
-                    load(input.value.trim());
-                }, 300);
-            });
-
-            // Enter and the button: one request, and the waiting timer is dropped so
-            // the two cannot both fire
+            // Enter in the box and the button both submit the form, so one
+            // deliberate search is one request and typing costs nothing
             form.addEventListener('submit', function (event) {
                 event.preventDefault();
-                clearTimeout(timer);
                 load(input.value.trim());
             });
         })();

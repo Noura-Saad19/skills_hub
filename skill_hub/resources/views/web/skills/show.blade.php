@@ -234,7 +234,7 @@
                         @empty
                             @if($search !== '')
                                 <div class="col-md-12">
-                                    <p class="search-empty">{{__('web.noSearchResults')}}</p>
+                                    <p class="search-empty">{{__('web.noSearchResultsExams')}}</p>
                                 </div>
                             @endif
                         @endforelse
@@ -260,12 +260,13 @@
 
 @section('scripts')
     <script>
-        /* Search as you type: the page is fetched again with ?q= and only the
-           results block is swapped in, so the cards come from the same Blade
-           markup the server renders. The address bar keeps up, so a result can
-           be shared or reloaded. Enter and the button run the same path, and the
-           button waits, disabled, until the newest request lands. Without fetch
-           the form still submits the old way. */
+        /* Search on Enter or on the button only: one request per deliberate
+           search, and nothing at all while she types. The page is fetched again
+           with ?q= and only the results block is swapped in, so the cards come
+           from the same Blade markup the server renders. The address bar keeps
+           up, so a result can be shared or reloaded, and the button waits,
+           disabled, until the request lands. Without fetch the form still
+           submits the old way. */
         (function () {
             var form = document.getElementById('exam-search-form');
             var input = document.getElementById('exam-search-input');
@@ -277,7 +278,6 @@
             }
 
             var action = form.getAttribute('action');
-            var timer = null;
             var controller = null;
             var seq = 0;                     // numbers the requests, so only the newest ends the wait
             var shown = input.value.trim();  // the query whose results are on screen
@@ -358,18 +358,10 @@
                     });
             }
 
-            input.addEventListener('input', function () {
-                clearTimeout(timer);
-                timer = setTimeout(function () {
-                    load(input.value.trim());
-                }, 300);
-            });
-
-            // Enter and the button: one request, and the waiting timer is dropped so
-            // the two cannot both fire
+            // Enter in the box and the button both submit the form, so one
+            // deliberate search is one request and typing costs nothing
             form.addEventListener('submit', function (event) {
                 event.preventDefault();
-                clearTimeout(timer);
                 load(input.value.trim());
             });
         })();

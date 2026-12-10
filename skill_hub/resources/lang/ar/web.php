@@ -92,12 +92,14 @@ return[
     //search
     'filterCats' => 'تصفية التصنيفات بالاسم',
     'searchExams' => 'ابحث في اختبارات هذا التصنيف بالاسم',
-    'searchPlaceholder' => 'ابحث في مهارات واختبارات هذا التصنيف',
+    'searchPlaceholder' => 'ابحث في مهارات هذا التصنيف بالاسم',
     'searchBtn' => 'بحث',
     'searchSkillPlaceholder' => 'ابحث في اختبارات هذه المهارة',
     'searching' => 'جارٍ البحث...',
     'searchResults' => 'نتائج البحث عن',
     'noSearchResults' => 'لا توجد مهارات أو اختبارات مطابقة لهذا البحث.',
+    'noSearchResultsSkills' => 'لا توجد مهارات مطابقة لهذا البحث.',
+    'noSearchResultsExams' => 'لا توجد اختبارات مطابقة لهذا البحث.',
     'matchedSkills' => 'المهارات المطابقة',
     'matchedExams' => 'الاختبارات المطابقة',
     'noCatMatch' => 'لا توجد تصنيفات مطابقة.',
@@ -126,7 +128,6 @@ return[
     'rowDeleted' => 'تم حذف السجل بنجاح',
     'rowNotDeleted' => 'لا يمكن حذف هذا السجل',
     'examFinished' => 'أنهيت الاختبار بنجاح بنتيجة :score%',
-
 
 
     //footer
