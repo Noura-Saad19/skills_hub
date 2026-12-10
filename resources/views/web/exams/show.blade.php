@@ -57,6 +57,29 @@
                     </div>
                     <!-- /blog post -->
 
+                    @php
+                        // one line per real state, and never advice the page itself
+                        // will refuse: the reopen line appears only when the button does not
+                        $attemptMessages = [
+                            'open' => __('web.examStateOpen'),
+                            'submitted' => __('web.examAlreadySubmitted'),
+                            'closed' => __('web.examAttemptClosed'),
+                            'expired' => __('web.examTimeEnded'),
+                        ];
+                        $attemptRunning = $attemptState === 'open';
+                    @endphp
+
+                    @if(isset($attemptMessages[$attemptState]))
+                        <div class="alert {{ $attemptRunning ? 'alert-info' : 'alert-warning' }}" role="status">
+                            <p>{{ $attemptMessages[$attemptState] }}</p>
+                            @if($canViewStartBtn && !$attemptRunning)
+                                <p>{{ __('web.examRetryAvailable') }}</p>
+                            @elseif(!$canViewStartBtn)
+                                <p>{{ __('web.examAskAdminToReopen') }}</p>
+                            @endif
+                        </div>
+                    @endif
+
                     <div>
 
                         @if($canViewStartBtn)
@@ -64,7 +87,7 @@
                                 @csrf
 
                                 <button type="submit"
-                                    class="main-button icon-button pull-left">{{__('web.startExamBtn')}}</button>
+                                    class="main-button icon-button pull-left">{{ $attemptRunning ? __('web.continueExamBtn') : __('web.startExamBtn') }}</button>
                             </form>
                         @endif
 
@@ -80,6 +103,7 @@
                         <li class="list-group-item">{{__('web.skill')}} {{$exam->skill->name()}}</li>
                         <li class="list-group-item">{{__('web.questions')}}: {{$exam->question_no}}</li>
                         <li class="list-group-item">{{__('web.duration')}}: {{$exam->duration_mins}}</li>
+                        <li class="list-group-item">{{__('web.attemptsAllowed')}}: {{$exam->attempts_allowed}}</li>
                         <li class="list-group-item">{{__('web.difficulty')}}:
                             @for($i = 1; $i <= $exam->difficulty; $i++)
                                 <i class="fa fa-star"></i>

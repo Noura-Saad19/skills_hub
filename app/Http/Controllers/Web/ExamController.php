@@ -17,24 +17,26 @@ class ExamController extends Controller
             return redirect(url("exams/questions/$id"));
         }
 
-        $message = [
-            'submitted' => 'web.examAlreadySubmitted',
-            'closed' => 'web.examAttemptClosed',
-            'expired' => 'web.examTimeEnded',
-        ][$state['state']] ?? 'web.examAttemptClosed';
-
-        return redirect(url("exams/show/$id"))->withErrors([__($message)]);
+        // the exam page reads the attempt itself and says why it cannot start,
+        // so a refused start carries no message of its own: one page, one answer
+        return redirect(url("exams/show/$id"));
     }
 
-    public function show($id, Request $request)
+    public function show($id, Request $request, ExamAttempts $attempts)
     {
         $exam = Exam::published()->findOrFail($id);
-        $row = $request->user()?->role?->name === 'student'
-            ? $request->user()->exams()->where('exam_id', $id)->first()
-            : null;
+        $student = $request->user()?->role?->name === 'student' ? $request->user() : null;
+        // the page decides the real state before it draws anything: an attempt
+        // that ran out of time is closed here, so the message and the button
+        // cannot disagree
+        $state = $student === null
+            ? ['state' => 'ready', 'can_start' => true]
+            : $attempts->page($student, $exam);
+
         return view('web.exams.show', [
             'exam' => $exam,
-            'canViewStartBtn' => $row === null || $row->pivot->status === 'opened',
+            'attemptState' => $state['state'],
+            'canViewStartBtn' => $state['can_start'],
         ]);
     }
 
@@ -43,9 +45,48 @@ class ExamController extends Controller
         $exam = Exam::published()->findOrFail($id);
         $state = $attempts->inspect($request->user(), $exam);
         if ($state['state'] !== 'open') {
-            return redirect(url("exams/show/$id"))->withErrors([__('web.examExpired')]);
+            return redirect(url("exams/show/$id"));
         }
-        return view('web.exams.questions', ['exam' => $exam, 'remainingSeconds' => $state['remaining']]);
+        return view('web.exams.questions', [
+            'exam' => $exam,
+            'remainingSeconds' => $state['remaining'],
+            // what the student picked before they left the page, if anything
+            'savedAnswers' => $attempts->savedAnswers($request->user(), $exam),
+        ]);
+    }
+
+    /**
+     * Keep one answer as soon as it is picked.
+     *
+     * The questions page sends this in the background for every choice, so a
+     * dropped connection or a closed tab does not throw the work away. It only
+     * records the choice: nothing is graded here, and the submitted form is
+     * still what the score comes from.
+     */
+    public function saveAnswer($id, Request $request, ExamAttempts $attempts)
+    {
+        $exam = Exam::published()->findOrFail($id);
+        $data = $request->validate([
+            'question_id' => 'required|integer',
+            'choice' => 'required|integer|in:1,2,3,4',
+        ]);
+        abort_unless($exam->questions()->whereKey($data['question_id'])->exists(), 404);
+
+        $result = $attempts->saveAnswers(
+            $request->user(),
+            $exam,
+            [(int) $data['question_id'] => (int) $data['choice']]
+        );
+
+        if ($result['state'] !== 'open') {
+            return response()->json([
+                'ok' => false,
+                'saved' => 0,
+                'message' => $result['state'] === 'expired' ? __('web.examTimeEnded') : __('web.examAttemptClosed'),
+            ], 409);
+        }
+
+        return response()->json(['ok' => true, 'saved' => $result['saved']]);
     }
 
     public function submit($id, Request $request, ExamAttempts $attempts)
@@ -54,7 +95,7 @@ class ExamController extends Controller
         $data = $request->validate(['answers' => 'required|array|max:255', 'answers.*' => 'required|in:1,2,3,4']);
         $result = $attempts->grade($request->user(), $exam, $data['answers'], true);
         if ($result['state'] !== 'submitted') {
-            return redirect(url("exams/show/$id"))->withErrors([__('web.examExpired')]);
+            return redirect(url("exams/show/$id"));
         }
         if (isset($result['total'])) {
             $request->session()->put('exam_summary.'.$request->user()->id.'.'.$id, $result);
@@ -68,7 +109,7 @@ class ExamController extends Controller
         $state = $attempts->inspect($request->user(), $exam);
         if ($state['state'] !== 'submitted') {
             $request->session()->forget('exam_summary.'.$request->user()->id.'.'.$id);
-            return redirect(url("exams/show/$id"))->withErrors([__('web.examNotSubmitted')]);
+            return redirect(url("exams/show/$id"));
         }
         $summary = $request->session()->get('exam_summary.'.$request->user()->id.'.'.$id, []);
         $summary = is_array($summary) ? $summary : [];

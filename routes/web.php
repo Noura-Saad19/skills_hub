@@ -28,6 +28,7 @@ Route::middleware('lang')->group(function () {
     // translated messages.
     Route::post('/exams/start/{id}', [\App\Http\Controllers\Web\ExamController::class, 'start'])->middleware(['auth', 'verified', 'student']);
     Route::post('/exams/submit/{id}', [\App\Http\Controllers\Web\ExamController::class, 'submit'])->middleware(['auth', 'verified', 'student']);
+    Route::post('/exams/answer/{id}', [\App\Http\Controllers\Web\ExamController::class, 'saveAnswer'])->middleware(['auth', 'verified', 'student']);
     Route::get('/exams/result/{id}', [\App\Http\Controllers\Web\ExamController::class, 'result'])->middleware(['auth', 'verified', 'student']);
 
     Route::get('/contact', [\App\Http\Controllers\Web\ContactController::class, 'index']);

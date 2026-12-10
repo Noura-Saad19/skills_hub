@@ -69,6 +69,11 @@
                                         </td>
                                     </tr>
                                     <tr>
+                                        <th>@lang('admin.attemptsAllowed')</th>
+                                        <td>{{$exams->attempts_allowed}}
+                                        </td>
+                                    </tr>
+                                    <tr>
                                         <th>@lang('admin.active')</th>
                                         <td>
                                             @if($exams->active)
