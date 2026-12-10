@@ -35,16 +35,16 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.name') <span class="text-danger" aria-hidden="true">*</span></label>
-                                                <input class="form-control" type="text" name="name"
+                                                <label for="admin-name">@lang('admin.name') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="admin-name" class="form-control" type="text" name="name"
                                                        value="{{ old('name') }}" required>
 
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.email') <span class="text-danger" aria-hidden="true">*</span></label>
-                                                <input class="form-control" type="email" name="email"
+                                                <label for="admin-email">@lang('admin.email') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="admin-email" class="form-control" type="email" name="email"
                                                        value="{{ old('email') }}" required>
 
                                             </div>
@@ -53,22 +53,22 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.password') <span class="text-danger" aria-hidden="true">*</span></label>
-                                                <input class="form-control" type="password" name="password" required>
+                                                <label for="admin-password">@lang('admin.password') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="admin-password" class="form-control" type="password" name="password" required>
 
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.confirmNewPassword')</label>
-                                                <input class="form-control" type="password" name="password_confirmation">
+                                                <label for="admin-password-confirmation">@lang('admin.confirmNewPassword')</label>
+                                                <input id="admin-password-confirmation" class="form-control" type="password" name="password_confirmation">
 
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.role') <span class="text-danger" aria-hidden="true">*</span></label>
-                                                <select class="custom-select form-control" name="role_id" required>
+                                                <label for="admin-role">@lang('admin.role') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <select id="admin-role" class="custom-select form-control" name="role_id" required>
                                                     @foreach($roles as $role)
                                                         <option value="{{$role->id}}" @if((string) old('role_id') === (string) $role->id) selected @endif>{{$role->name}}</option>
                                                     @endforeach
