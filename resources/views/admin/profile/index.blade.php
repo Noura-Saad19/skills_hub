@@ -113,10 +113,10 @@
                                     @if(!empty($needsCurrentPassword))
                                         {{-- a session older than the recheck window has to confirm the current password --}}
                                         <div class="form-group">
-                                            <label for="current_password">@lang('admin.currentPassword')</label>
+                                            <label for="current_password">@lang('admin.currentPassword') <span class="text-danger" aria-hidden="true">*</span></label>
                                             <div class="password-field">
                                                 <input class="form-control" type="password" id="current_password"
-                                                       name="current_password" autocomplete="new-password">
+                                                       name="current_password" autocomplete="new-password" required>
                                                 <button type="button" class="password-toggle"
                                                         data-target="current_password"
                                                         data-show-label="@lang('admin.showPassword')"
@@ -144,10 +144,10 @@
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label for="confirm_password">@lang('admin.confirmNewPassword')</label>
+                                        <label for="confirm_password">@lang('admin.confirmNewPassword') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <div class="password-field">
                                             <input class="form-control" type="password" id="confirm_password"
-                                                   name="password_confirmation" autocomplete="new-password">
+                                                   name="password_confirmation" autocomplete="new-password" required>
                                             <button type="button" class="password-toggle"
                                                     data-target="confirm_password"
                                                     data-show-label="@lang('admin.showPassword')"
