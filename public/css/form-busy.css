@@ -50,3 +50,11 @@
 		animation: none;
 	}
 }
+
+/* a control that cannot be used while a save is in flight: it keeps its place
+   so the page does not jump, and reads as unavailable */
+.is-busy-blocked {
+	opacity: 0.6;
+	cursor: not-allowed;
+	pointer-events: none;
+}

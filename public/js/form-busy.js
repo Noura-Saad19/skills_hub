@@ -233,8 +233,64 @@
         // the dialog, if there is one, holds until the request ends or the
         // timer above gives up on it, so a hung request never traps her
         lockModal(entry);
+        blockNavigation(entry);
 
         waiting.push(entry);
+    }
+
+    /* A full-page form has a way out beside its save button: the back link. It
+       must not work while the request is in flight, or the save lands on a page
+       she has already left. */
+    function blockNavigation(entry) {
+        entry.blocked = Array.prototype.slice.call(document.querySelectorAll('[data-busy-block]')).map(function (element) {
+            var state = {
+                element: element,
+                wasDisabled: element.disabled,
+                wasAria: element.getAttribute('aria-disabled'),
+                wasTabindex: element.getAttribute('tabindex'),
+                block: function (event) {
+                    event.preventDefault();
+                    event.stopPropagation();
+                }
+            };
+
+            element.classList.add('is-busy-blocked');
+            element.setAttribute('aria-disabled', 'true');
+            element.setAttribute('tabindex', '-1');
+
+            if ('disabled' in element) {
+                element.disabled = true;
+            }
+
+            element.addEventListener('click', state.block, true);
+
+            return state;
+        });
+    }
+
+    function unblockNavigation(entry) {
+        (entry.blocked || []).forEach(function (state) {
+            state.element.classList.remove('is-busy-blocked');
+            state.element.removeEventListener('click', state.block, true);
+
+            if (state.wasAria === null) {
+                state.element.removeAttribute('aria-disabled');
+            } else {
+                state.element.setAttribute('aria-disabled', state.wasAria);
+            }
+
+            if (state.wasTabindex === null) {
+                state.element.removeAttribute('tabindex');
+            } else {
+                state.element.setAttribute('tabindex', state.wasTabindex);
+            }
+
+            if ('disabled' in state.element) {
+                state.element.disabled = state.wasDisabled;
+            }
+        });
+
+        entry.blocked = [];
     }
 
     function stop(form) {
@@ -261,6 +317,7 @@
         form.removeAttribute('aria-busy');
 
         unlockModal(entry);
+        unblockNavigation(entry);
 
         var line = form.querySelector('.form-busy-status');
         var hadFocus = line && document.activeElement === line;
