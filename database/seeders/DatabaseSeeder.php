@@ -6,21 +6,8 @@ use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    /**
-     * Seed the application's database.
-     *
-     * @return void
-     */
-    public function run()
+    public function run(): void
     {
-        $this->call([
-            RoleSeeder::class,
-            UserSeeder::class,
-            SettingSeeder::class,
-            CatSeeder::class,
-            DemoSeeder::class,
-        ]);
-        // \App\Models\Use
-        //r::factory(10)->create();
+        $this->call(LocalDemoSeeder::class);
     }
 }
