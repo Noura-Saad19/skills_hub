@@ -288,6 +288,55 @@ What is covered:
 
 All fixtures are synthetic and do not use the SQL export or real accounts.
 
+## API tokens and account access
+
+### A token has a date
+
+An API token used to work until someone deleted it, which is a long life for
+something that travels in a header and sits on a phone. Tokens now expire thirty
+days after they are issued (`config/sanctum.php`, overridable with
+`SANCTUM_EXPIRATION` in minutes; set it to `null` to turn expiry off entirely).
+After that the token stops authenticating and the client has to sign in again.
+
+Expiry needs a way to get a new token, so the API has a login of its own:
+`POST /api/login` with `email` and `password` answers `{"token": "..."}`, limited
+to ten attempts a minute per address. A wrong password and an address with no
+account answer the same way, so the endpoint cannot be used to find out who has
+an account here, and the password hash is checked in both cases so the two take
+the same time.
+
+### Cutting every token off at once
+
+Both profile pages (the student's and the admin's) carry an *App access* card
+that says how many tokens the account holds and a **Revoke all tokens** button,
+which asks for confirmation and then deletes every token for the signed-in
+account (`app/Http/Controllers/Web/ApiTokenController.php`, route
+`POST /profile/tokens/revoke`). It answers with how many were revoked, or says
+there were none.
+
+It revokes API tokens only. Browser sessions on this install are files rather
+than rows, so there is nothing to delete for them: the browser you are using
+stays signed in, and so do other browsers. The card says so in both languages
+instead of implying more.
+
+### A role is never taken from request input
+
+`role_id` is no longer in `User::$fillable`. It decides whether an account is a
+student, an admin or a super admin, so it must not be reachable from a form: with
+it fillable, one `User::create($request->all())` anywhere would let whoever sends
+the request promote themselves by adding a field. Every path that sets a role now
+attaches it on purpose through the relation,
+`$user->role()->associate($role)->save()`: sign-up and the API sign-up through
+`CreateNewUser`, and the admin create, promote and demote paths in
+`AdminController`. `RoleAssignmentTest` posts a `role_id` on both sign-up paths
+and on the admin create form and proves it is ignored, and checks that each real
+assignment still lands.
+
+Worth knowing for anyone changing this later: `role_id` is a required foreign
+key, so removing it from `$fillable` without touching the code that sets it does
+not quietly create role-less accounts, it makes every sign-up fail at the insert.
+The code and the model have to change together.
+
 ## Local use only
 
 The repository uses Laravel 8, which no longer receives security fixes. Running the local tests does not make it suitable for public hosting. Use the synthetic seeder rather than any earlier copy of `skillshub.sql`; the export is not part of the current tree and earlier copies are sensitive.
