@@ -1,0 +1,15 @@
+# Nothing in this folder is a program. It holds uploaded images, which are
+# renamed to their real type when they arrive, but a server that is willing to
+# run a .php file it finds here should not be given the chance: deny execution
+# and keep the folder unlistable.
+<FilesMatch "\.(php|phtml|phar|php[0-9]|cgi|pl|py|sh|htaccess)$">
+    <IfModule mod_authz_core.c>
+        Require all denied
+    </IfModule>
+    <IfModule !mod_authz_core.c>
+        Order allow,deny
+        Deny from all
+    </IfModule>
+</FilesMatch>
+
+Options -Indexes

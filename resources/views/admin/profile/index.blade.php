@@ -113,10 +113,10 @@
                                     @if(!empty($needsCurrentPassword))
                                         {{-- a session older than the recheck window has to confirm the current password --}}
                                         <div class="form-group">
-                                            <label for="current_password">@lang('admin.currentPassword')</label>
+                                            <label for="current_password">@lang('admin.currentPassword') <span class="text-danger" aria-hidden="true">*</span></label>
                                             <div class="password-field">
                                                 <input class="form-control" type="password" id="current_password"
-                                                       name="current_password" autocomplete="new-password">
+                                                       name="current_password" autocomplete="new-password" required>
                                                 <button type="button" class="password-toggle"
                                                         data-target="current_password"
                                                         data-show-label="@lang('admin.showPassword')"
@@ -144,10 +144,10 @@
                                         </div>
                                     </div>
                                     <div class="form-group">
-                                        <label for="confirm_password">@lang('admin.confirmNewPassword')</label>
+                                        <label for="confirm_password">@lang('admin.confirmNewPassword') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <div class="password-field">
                                             <input class="form-control" type="password" id="confirm_password"
-                                                   name="password_confirmation" autocomplete="new-password">
+                                                   name="password_confirmation" autocomplete="new-password" required>
                                             <button type="button" class="password-toggle"
                                                     data-target="confirm_password"
                                                     data-show-label="@lang('admin.showPassword')"
@@ -161,6 +161,28 @@
                                     <button type="submit" class="btn btn-success">@lang('admin.changePassword')</button>
                                 </div>
                             </form>
+                        </div>
+                    </div>
+
+                    {{-- the API tokens this account holds. A token is a password
+                         that never changes, so there has to be one control that
+                         cuts all of them off from here --}}
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title m-0">@lang('admin.apiTokens')</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-3">
+                                    <strong>{{ trans_choice('admin.apiTokensCount', $tokenCount, ['count' => $tokenCount]) }}</strong>
+                                    @lang('admin.apiTokensHint')
+                                </p>
+                                <form method="post" action="{{url('profile/tokens/revoke')}}"
+                                      onsubmit="return confirm(@json(__('admin.apiTokensConfirm')))">
+                                    @csrf
+                                    <button type="submit" class="btn btn-danger">@lang('admin.apiTokensRevoke')</button>
+                                </form>
+                            </div>
                         </div>
                     </div>
                 </div>

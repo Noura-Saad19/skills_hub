@@ -117,13 +117,15 @@ class FormMarkerAndMessageTest extends TestCase
     {
         $admin = $this->makeUser('admin');
 
+        // two per form: the add dialog and the edit dialog both need them
         $cats = $this->actingAs($admin)->get('/dashboard/categories');
         $cats->assertOk();
-        $this->assertSame(2, substr_count($cats->getContent(), self::MARKER));
+        $this->assertSame(4, substr_count($cats->getContent(), self::MARKER));
 
         $superadmin = $this->makeUser('superadmin');
         $create = $this->actingAs($superadmin)->get('/dashboard/admins/create');
         $create->assertOk();
-        $this->assertSame(4, substr_count($create->getContent(), self::MARKER));
+        // the confirmation field is required too: an empty one is rejected
+        $this->assertSame(5, substr_count($create->getContent(), self::MARKER));
     }
 }
