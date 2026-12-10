@@ -1,0 +1,50 @@
+/*
+ * Button states for .main-button - path: public/web/css/buttons.css
+ *
+ * The theme styles .main-button as an orange pill with a white label and flips
+ * it to a white pill with an orange label on hover and focus. Bootstrap styles
+ * .btn-danger as a red pill with a white label. The cancel button carries both
+ * classes, so the two rule sets land on top of each other: the red fill wins,
+ * the orange label wins, and the button becomes orange on red while it is being
+ * pressed.
+ *
+ * style.css makes that worse with one line of its own:
+ *     .btn-danger { background-color: #dd4b39 !important; }
+ * so the fill cannot be changed without !important. These rules are the single
+ * place that settles every state of a danger button, and they use !important for
+ * the same reason the theme does.
+ */
+
+/* resting: red pill, white label */
+.main-button.btn-danger {
+    background-color: #D9534F !important;
+    border-color: #D9534F !important;
+    color: #FFF;
+}
+
+/* hover and keyboard focus: the inverted look the theme uses for its own buttons */
+.main-button.btn-danger:hover,
+.main-button.btn-danger:focus {
+    background-color: #FFF !important;
+    border-color: #D9534F !important;
+    color: #D9534F;
+}
+
+/* pressed: solid again, white label, and darker than the resting red so the
+   press is visible */
+.main-button.btn-danger:active,
+.main-button.btn-danger.active,
+.main-button.btn-danger:active:hover,
+.main-button.btn-danger:active:focus {
+    background-color: #B52B27 !important;
+    border-color: #B52B27 !important;
+    color: #FFF;
+}
+
+/* the plain orange button keeps the readable white/orange pair while pressed */
+.main-button:active,
+.main-button.active {
+    background-color: #FFF;
+    border-color: #FF6700;
+    color: #FF6700;
+}

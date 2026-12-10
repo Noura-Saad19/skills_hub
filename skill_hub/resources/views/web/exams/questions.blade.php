@@ -1,7 +1,7 @@
 @extends('web.layout')
 
 @section('title')
-    Exam Questions - {{$exam->name()}}
+    {{ __('admin.examQuestions') }} - {{$exam->name()}}
 @endsection
 
 
@@ -21,14 +21,14 @@
             <div class="row">
                 <div class="col-md-10 col-md-offset-1 text-center">
                     <ul class="hero-area-tree">
-                        <li><a href="index.html">{{__('web.home')}}</a></li>
-                        <li><a href="category.html">{{$exam->skill->cat->name()}}</a></li>
-                        <li><a href="category.html">{{$exam->skill->name()}}</a></li>
+                        <li><a href="{{url('/')}}">{{__('web.home')}}</a></li>
+                        <li><a href="{{url("categories/show/{$exam->skill->cat->id}")}}">{{$exam->skill->cat->name()}}</a></li>
+                        <li><a href="{{url("skills/show/{$exam->skill->id}")}}">{{$exam->skill->name()}}</a></li>
                         <li>{{$exam->name()}}</li>
                     </ul>
                     <h1 class="white-text">{{$exam->name()}}</h1>
                     <ul class="blog-post-meta">
-                        <li>{{ \Carbon\Carbon::parse($exam->created_at)->format('d M, Y')  }}</li>
+                        <li>{{ \Carbon\Carbon::parse($exam->created_at)->locale(app()->getLocale())->translatedFormat('d M, Y')  }}</li>
                         <li class="blog-meta-comments"><a href="#"><i
                                     class="fa fa-users"></i>{{$exam->users()->count()}}</a></li>
                     </ul>
@@ -57,50 +57,49 @@
 
                     <!-- blog post -->
                     <div class="blog-post mb-5">
-                        <p>
                         @foreach($exam->questions as $index => $ques )
                             <div class="panel panel-default">
                                 <div class="panel-heading">
-                                    <h3 class="panel-title">{{$index+1}} - {{$ques->title}} </h3>
+                                    <h3 class="panel-title">{{$index+1}} - <span dir="auto">{{$ques->title}}</span></h3>
                                 </div>
                                 <div class="panel-body">
                                     <div class="radio">
                                         <label>
                                             <input type="radio" name="answers[{{$ques->id}}]" id="optionsRadios1"
                                                    value="1" form="exam-submit-form">
-                                            {{$ques->option_1}}
-
+                                            <span dir="auto">{{$ques->option_1}}</span>
                                         </label>
                                     </div>
                                     <div class="radio">
                                         <label>
                                             <input type="radio" name="answers[{{$ques->id}}]" id="optionsRadios2"
                                                    value="2" form="exam-submit-form">
-                                            {{$ques->option_2}}                                    </label>
+                                            <span dir="auto">{{$ques->option_2}}</span>
+                                        </label>
                                     </div>
                                     <div class="radio">
                                         <label>
                                             <input type="radio" name="answers[{{$ques->id}}]" id="optionsRadios3"
                                                    value="3" form="exam-submit-form">
-                                            {{$ques->option_3}}                                    </label>
+                                            <span dir="auto">{{$ques->option_3}}</span>
+                                        </label>
                                     </div>
                                     <div class="radio">
                                         <label>
-                                            <input type="radio" name="answers[{{$ques->id}}]" id="optionsRadios3"
+                                            <input type="radio" name="answers[{{$ques->id}}]" id="optionsRadios4"
                                                    value="4" form="exam-submit-form">
-                                            {{$ques->option_4}}                                    </label>
+                                            <span dir="auto">{{$ques->option_4}}</span>
+                                        </label>
                                     </div>
                                 </div>
                             </div>
-                            @endforeach
-
-                            </p>
+                        @endforeach
                     </div>
                     <!-- /blog post -->
 
                     <div>
-                        <button  type="submit" form="exam-submit-form" class="main-button icon-button pull-left">Submit</button>
-                        <button class="main-button icon-button btn-danger pull-left ml-sm">Cancel</button>
+                        <button type="submit" form="exam-submit-form" class="main-button icon-button pull-left">{{__('web.submitBtn')}}</button>
+                        <button class="main-button icon-button btn-danger pull-left" style="margin-inline-start:10px">{{__('web.cancelBtn')}}</button>
                     </div>
                 </div>
                 <!-- /main blog -->

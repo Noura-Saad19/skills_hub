@@ -9,12 +9,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">Add New Admins</h1>
+                        <h1 class="m-0 text-dark">@lang('admin.addNewAdmins')</h1>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{url('dashboard/admins')}}">Home</a></li>
-                            <li class="breadcrumb-item active">Admins</li>
+                            <li class="breadcrumb-item"><a href="{{url('dashboard/admins')}}">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item active">@lang('admin.admins')</li>
                         </ol>
                     </div><!-- /.col -->
                 </div><!-- /.row -->
@@ -35,14 +35,14 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Name</label>
+                                                <label>@lang('admin.name')</label>
                                                 <input class="form-control" type="text" name="name">
 
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Email</label>
+                                                <label>@lang('admin.email')</label>
                                                 <input class="form-control" type="email" name="email">
 
                                             </div>
@@ -51,21 +51,21 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Password</label>
+                                                <label>@lang('admin.password')</label>
                                                 <input class="form-control" type="password" name="password">
 
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Confirm Password</label>
+                                                <label>@lang('admin.confirmNewPassword')</label>
                                                 <input class="form-control" type="password" name="password_confirmation">
 
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Role</label>
+                                                <label>@lang('admin.role')</label>
                                                 <select class="custom-select form-control" name="role_id">
                                                     @foreach($roles as $role)
                                                         <option value="{{$role->id}}">{{$role->name}}</option>
@@ -76,8 +76,8 @@
 
                                     </div>
                                     <div>
-                                        <button type="submit" class="btn btn-success">Submit</button>
-                                        <a href="{{url()->previous()}}" class="btn btn-primary">Back</a>
+                                        <button type="submit" class="btn btn-success">@lang('admin.submit')</button>
+                                        <a href="{{url()->previous()}}" class="btn btn-primary">@lang('admin.back')</a>
                                     </div>
                                 </div>
                             </form>

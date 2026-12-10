@@ -31,13 +31,12 @@
             @endif
             <li><a href="{{url('login')}}" id="logout-link">@lang('web.logout')</a></li>
         @endauth
-        @if(\Illuminate\Support\Facades\App::getLocale()=="ar")
-            <li><a href="{{url('lang/set/en')}}">EN</a></li>
-
-        @else
-            <li><a href="{{url('lang/set/ar')}}">ع</a></li>
-
-        @endif
+        <li>
+            <a href="{{url('lang/set/' . (app()->getLocale() == 'ar' ? 'en' : 'ar'))}}"
+               title="{{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}">
+                <i class="fa fa-globe"></i> {{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}
+            </a>
+        </li>
 
     </ul>
 </nav>

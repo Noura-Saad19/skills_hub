@@ -1,7 +1,7 @@
 @extends('web.layout')
 
 @section('title')
-    Homepage
+    @lang('web.homeTitle')
 @endsection
 
 @section('main')
@@ -54,10 +54,9 @@
                                 <img src="{{asset('uploads/exams/exam1.jpg')}}" alt="">
                                 <i class="course-link-icon fa fa-link"></i>
                             </a>
-                            <a class="course-title" href="#">Beginner to Pro in Excel: Financial Modeling and
-                                Valuation</a>
+                            <a class="course-title" href="#">@lang('web.demoTitle1')</a>
                             <div class="course-details">
-                                <span class="course-category">Design</span>
+                                <span class="course-category">@lang('web.demoCat1')</span>
                             </div>
                         </div>
                     </div>
@@ -70,9 +69,9 @@
                                 <img src="{{asset('uploads/exams/exam2.jpg')}}" alt="">
                                 <i class="course-link-icon fa fa-link"></i>
                             </a>
-                            <a class="course-title" href="#">Introduction to CSS </a>
+                            <a class="course-title" href="#">@lang('web.demoTitle2')</a>
                             <div class="course-details">
-                                <span class="course-category">Programming</span>
+                                <span class="course-category">@lang('web.demoCat2')</span>
                             </div>
                         </div>
                     </div>
@@ -85,9 +84,9 @@
                                 <img src="{{asset('uploads/exams/exam3.jpg')}}" alt="">
                                 <i class="course-link-icon fa fa-link"></i>
                             </a>
-                            <a class="course-title" href="#">The Ultimate Drawing Course | From Beginner To Advanced</a>
+                            <a class="course-title" href="#">@lang('web.demoTitle3')</a>
                             <div class="course-details">
-                                <span class="course-category">Drawing</span>
+                                <span class="course-category">@lang('web.demoCat3')</span>
                             </div>
                         </div>
                     </div>
@@ -99,9 +98,9 @@
                                 <img src="{{asset('uploads/exams/exam4.jpg')}}" alt="">
                                 <i class="course-link-icon fa fa-link"></i>
                             </a>
-                            <a class="course-title" href="#">The Complete Web Development Course</a>
+                            <a class="course-title" href="#">@lang('web.demoTitle4')</a>
                             <div class="course-details">
-                                <span class="course-category">Web Development</span>
+                                <span class="course-category">@lang('web.demoCat4')</span>
                             </div>
                         </div>
                     </div>
@@ -120,9 +119,9 @@
                                 <img src="{{asset('uploads/exams/exam5.jpg')}}" alt="">
                                 <i class="course-link-icon fa fa-link"></i>
                             </a>
-                            <a class="course-title" href="#">PHP Tips, Tricks, and Techniques</a>
+                            <a class="course-title" href="#">@lang('web.demoTitle5')</a>
                             <div class="course-details">
-                                <span class="course-category">Web Development</span>
+                                <span class="course-category">@lang('web.demoCat5')</span>
                             </div>
                         </div>
                     </div>
@@ -135,9 +134,9 @@
                                 <img src="{{asset('uploads/exams/exam6.jpg')}}" alt="">
                                 <i class="course-link-icon fa fa-link"></i>
                             </a>
-                            <a class="course-title" href="#">All You Need To Know About Programming</a>
+                            <a class="course-title" href="#">@lang('web.demoTitle6')</a>
                             <div class="course-details">
-                                <span class="course-category">Programming</span>
+                                <span class="course-category">@lang('web.demoCat6')</span>
                             </div>
                         </div>
                     </div>
@@ -150,9 +149,9 @@
                                 <img src="{{asset('uploads/exams/exam7.jpg')}}" alt="">
                                 <i class="course-link-icon fa fa-link"></i>
                             </a>
-                            <a class="course-title" href="#">How to Get Started in Photography</a>
+                            <a class="course-title" href="#">@lang('web.demoTitle7')</a>
                             <div class="course-details">
-                                <span class="course-category">Photography</span>
+                                <span class="course-category">@lang('web.demoCat7')</span>
                             </div>
                         </div>
                     </div>
@@ -166,9 +165,9 @@
                                 <img src="{{asset('uploads/exams/exam8.jpg')}}" alt="">
                                 <i class="course-link-icon fa fa-link"></i>
                             </a>
-                            <a class="course-title" href="#">Typography From A to Z</a>
+                            <a class="course-title" href="#">@lang('web.demoTitle8')</a>
                             <div class="course-details">
-                                <span class="course-category">Typography</span>
+                                <span class="course-category">@lang('web.demoCat8')</span>
                             </div>
                         </div>
                     </div>
@@ -208,7 +207,7 @@
                 <div class="col-md-8 col-md-offset-2 text-center">
                     <h2 class="white-text">@lang('web.contactBtn1')</h2>
                     <p class="lead white-text">@lang('web.contactDesc')</p>
-                    <a class="main-button icon-button" href="contact.html">@lang('web.contactBtn')</a>
+                    <a class="main-button icon-button" href="{{url('contact')}}">@lang('web.contactBtn')</a>
                 </div>
 
             </div>
