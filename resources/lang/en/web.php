@@ -139,6 +139,11 @@ return [
     'requiredField' => 'Please fill out this field.',
     'invalidEmail' => 'Please enter a valid email address.',
 
+    //exam countdown labels (the timer plugin prints its own English labels otherwise)
+    'timerHours' => 'Hours',
+    'timerMinutes' => 'Minutes',
+    'timerSeconds' => 'Seconds',
+
     //footer
     'footerCopyright' => '© Copyright 2021. All Rights Reserved. | Made with :heart by :brand',
 ];
