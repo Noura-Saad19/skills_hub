@@ -222,6 +222,27 @@ again, so a visible answer key would let anyone walk out with the exam.
 `ExamResultAnswerKeyTest` asserts the correct option's text is absent from a
 wrong answer's page.
 
+### A saved result outlives the code that wrote it
+
+The score and the review reach the result page through the session rather than
+being recomputed, so a page opened right after submitting shows what was
+submitted. That summary also outlives a deploy: a student who submitted before
+an update and opens the result afterwards still carries the summary the older
+code wrote. The review item used to be kept as the question title, the option
+list, the chosen number and the right number. It is now the title, the chosen
+option's text and a right or wrong flag. An older summary reached the page,
+which read a key the new shape never writes, and the result answered with a 500
+instead of the score.
+
+`ExamController::result()` now checks the shape of what it takes out of the
+session before the page reads it. An item has to carry the title, the chosen
+text (or `null` for a question left unanswered) and the verdict. A summary that
+does not is dropped whole, and the page shows the score and the time alone,
+which is what a brand new session shows anyway. `ExamResultSessionShapeTest`
+covers an old shape, a missing verdict, a summary that is not an array, a
+current review that is still shown, a fresh session, and a summary belonging to
+another attempt.
+
 ### One search control
 
 Every search box is the same component,
@@ -296,7 +317,7 @@ php vendor/bin/phpunit
 
 What is covered:
 
-- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, and the local seeder (repeatability, no created accounts, and non-local refusal).
+- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, and the local seeder (repeatability, no created accounts, and non-local refusal), and a result page still opening when the session holds a summary written by an older version of the review.
 - **Unit**: the Arabic/English name normalisation used by the category search.
 
 All fixtures are synthetic and do not use the SQL export or real accounts.
