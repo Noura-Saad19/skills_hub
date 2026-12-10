@@ -383,7 +383,9 @@ answered with the option the student chose.
 The clock and the attempt are printed as sentences (`الوقت: 3 من 10 دقائق`,
 `المحاولة 1 من 2`) rather than a fraction with a label under it. The minute word
 follows the number the way Arabic needs it, through `trans_choice`: 1 دقيقة,
-2 دقيقتين, 3 to 10 دقائق, 11 and more دقيقة. The profile's time cell carries the
+2 دقيقتين, 3 to 10 دقائق, 11 and more دقيقة. One and two carry the number in the
+word itself, so no numeral is printed with them: the page says «0 من دقيقتين»,
+not «0 من 2 دقيقتين», and the profile cell says «دقيقتان». The profile's time cell carries the
 same unit for its own number, and the count labels under the score cards agree
 with their number too (1 إجابة صحيحة, 2 إجابات صحيحة).
 

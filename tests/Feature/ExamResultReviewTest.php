@@ -192,6 +192,10 @@ class ExamResultReviewTest extends TestCase
             ->assertOk()
             ->assertSee(trans_choice('web.correct', 0, [], 'ar'))
             ->assertSee(trans_choice('web.unanswered', 1, [], 'ar'));
+
+        // and the dual, which carries its own number
+        $this->assertSame('إجابتان صحيحتان', trans_choice('web.correct', 2, [], 'ar'));
+        $this->assertSame('سؤالان بدون إجابة', trans_choice('web.unanswered', 2, [], 'ar'));
     }
 
     public function test_the_time_sentence_agrees_with_the_minutes_it_counts(): void
@@ -199,18 +203,28 @@ class ExamResultReviewTest extends TestCase
         $student = $this->makeUser('student');
         $this->from('/')->get('/lang/set/ar')->assertRedirect();
 
-        // the noun follows the minutes the exam allows: 1 دقيقة, 2 دقيقتين, 3-10 دقائق, 11+ دقيقة
-        $forms = [1 => 'دقيقة', 2 => 'دقيقتين', 5 => 'دقائق', 11 => 'دقيقة'];
+        // the noun follows the minutes the exam allows. One and two carry the
+        // number in the word itself, so no numeral is printed with them.
+        $forms = [
+            1 => 'الوقت: 0 من دقيقة',
+            2 => 'الوقت: 0 من دقيقتين',
+            5 => 'الوقت: 0 من 5 دقائق',
+            11 => 'الوقت: 0 من 11 دقيقة',
+        ];
 
-        foreach ($forms as $allowed => $noun) {
+        foreach ($forms as $allowed => $sentence) {
             $this->exam->update(['duration_mins' => $allowed, 'attempts_allowed' => 1]);
             DB::table('exam_user')->where('user_id', $student->id)->delete();
 
             $this->actingAs($student)->post('/exams/start/'.$this->exam->id);
             $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 1]]);
 
-            $sentence = trans_choice('web.timeValue', $allowed, ['used' => 0, 'allowed' => $allowed], 'ar');
-            $this->assertStringContainsString('0 من '.$allowed.' '.$noun, $sentence, 'the Arabic form is wrong for '.$allowed);
+            $this->assertSame($sentence, trans_choice('web.timeValue', $allowed, ['used' => 0, 'allowed' => $allowed], 'ar'));
+
+            if ($allowed < 3) {
+                // the numeral must not be printed next to a word that already says it
+                $this->assertStringNotContainsString($allowed.' دقيق', $sentence);
+            }
 
             $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
                 ->assertOk()
@@ -225,13 +239,18 @@ class ExamResultReviewTest extends TestCase
         $this->actingAs($student)->post('/exams/start/'.$this->exam->id);
         $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 1]]);
 
-        $forms = [0 => 'دقيقة', 1 => 'دقيقة', 2 => 'دقيقتين', 5 => 'دقائق', 11 => 'دقيقة'];
+        // the cell stands alone, so two takes the nominative dual and one takes
+        // the bare singular: neither prints its numeral
+        $forms = [0 => '0 دقيقة', 1 => 'دقيقة', 2 => 'دقيقتان', 5 => '5 دقائق', 11 => '11 دقيقة'];
 
-        foreach ($forms as $minutes => $noun) {
+        foreach ($forms as $minutes => $cell) {
             DB::table('exam_user')->where('user_id', $student->id)->update(['time_mins' => $minutes]);
 
-            $cell = trans_choice('web.timeUnit', $minutes, ['count' => $minutes], 'ar');
-            $this->assertStringContainsString($minutes.' '.$noun, $cell, 'the Arabic form is wrong for '.$minutes);
+            $this->assertSame($cell, trans_choice('web.timeUnit', $minutes, ['count' => $minutes], 'ar'));
+
+            if ($minutes > 0 && $minutes < 3) {
+                $this->assertStringNotContainsString($minutes.' دقيق', $cell);
+            }
 
             // a fresh user instance, so the profile reads the exams again instead of
             // the relation an earlier visit left loaded
