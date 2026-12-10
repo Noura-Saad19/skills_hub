@@ -2,7 +2,7 @@
 
 An online skill-assessment website built with Laravel. Students sign up, verify their email, browse categories and skills, and take timed multiple-choice exams. Admins manage the content from a dashboard.
 
-> **Local development only.** Do not expose this revision on the internet. Laravel 8 is out of security support, and the release blockers are listed below.
+> **Laravel 8, local use only.** Laravel 8 no longer receives security fixes, so this version is for local review and development, not public hosting. The setup below runs it on your own machine with synthetic sample data.
 
 ## Features
 
