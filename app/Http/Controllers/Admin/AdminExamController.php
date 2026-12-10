@@ -237,7 +237,7 @@ class AdminExamController extends Controller
     public function delete(Exam $exam, Request $request)
     {
 
-        //lw el emt7an da5loh nas msh hynf53 nmsh el emt7an
+        // an exam that students have already sat must not be deleted
         try {
             // the image went with the exam: this block used to be commented out,
             // so deleting an exam left its picture behind for good
