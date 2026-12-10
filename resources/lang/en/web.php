@@ -135,11 +135,6 @@ return [
     'rowNotDeleted' => 'This row cannot be deleted',
     'examFinished' => 'You finished the exam successfully with a score of :score%',
 
-    //404 page
-    'notFoundTitle' => 'Page not found',
-    'notFoundText' => 'The page you were looking for does not exist or has moved.',
-    'notFoundHome' => 'Back to home',
-
     //footer
     'footerCopyright' => '© Copyright 2021. All Rights Reserved. | Made with :heart by :brand',
 ];
