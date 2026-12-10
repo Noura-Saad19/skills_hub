@@ -89,9 +89,9 @@ return[
 
     //exam result page
     'resultTitle' => 'نتيجة الاختبار',
-    'correct' => '{0} إجابات صحيحة|{1} إجابة صحيحة|[2,*] إجابات صحيحة',
-    'wrong' => '{0} إجابات خاطئة|{1} إجابة خاطئة|[2,*] إجابات خاطئة',
-    'unanswered' => '{0} أسئلة بدون إجابة|{1} سؤال بدون إجابة|[2,*] أسئلة بدون إجابة',
+    'correct' => '{0} إجابات صحيحة|{1} إجابة صحيحة|[2,2] إجابتان صحيحتان|[3,*] إجابات صحيحة',
+    'wrong' => '{0} إجابات خاطئة|{1} إجابة خاطئة|[2,2] إجابتان خاطئتان|[3,*] إجابات خاطئة',
+    'unanswered' => '{0} أسئلة بدون إجابة|{1} سؤال بدون إجابة|[2,2] سؤالان بدون إجابة|[3,*] أسئلة بدون إجابة',
     'backToProfile' => 'الملف الشخصي',
     'backToExams' => 'اختبارات المهارة',
 
@@ -106,9 +106,10 @@ return[
     'resultPassed' => 'ناجح',
     'resultFailed' => 'راسب',
     'passingScore' => 'درجة النجاح',
-    // the noun after the number agrees with it: 1 دقيقة, 2 دقيقتين, 3-10 دقائق, 11+ دقيقة
-    'timeValue' => '{0} الوقت: :used من :allowed دقيقة|{1} الوقت: :used من :allowed دقيقة|[2,2] الوقت: :used من :allowed دقيقتين|[3,10] الوقت: :used من :allowed دقائق|[11,*] الوقت: :used من :allowed دقيقة',
-    'timeUnit' => '{0} :count دقيقة|{1} :count دقيقة|[2,2] :count دقيقتين|[3,10] :count دقائق|[11,*] :count دقيقة',
+    // one and two carry their number in the word itself, so no numeral goes with
+    // them: 1 دقيقة, 2 دقيقتين (دقيقتان standing alone), 3-10 دقائق, 11+ دقيقة
+    'timeValue' => '{0} الوقت: :used من دقيقة|{1} الوقت: :used من دقيقة|[2,2] الوقت: :used من دقيقتين|[3,10] الوقت: :used من :allowed دقائق|[11,*] الوقت: :used من :allowed دقيقة',
+    'timeUnit' => '{0} :count دقيقة|{1} دقيقة|[2,2] دقيقتان|[3,10] :count دقائق|[11,*] :count دقيقة',
     'attemptValue' => 'المحاولة :used من :allowed',
     'keyAfterLastAttempt' => 'تظهر الإجابة الصحيحة بعد استهلاك المحاولات المتاحة.',
 
