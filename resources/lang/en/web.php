@@ -73,6 +73,7 @@ return [
     'timeMins' => 'Time (mins.)',
     'date' => 'Date',
     'noExams' => 'You have not taken any exam yet.',
+    'resultLink' => 'View result',
     'examAlreadySubmitted' => 'You have already submitted this exam.',
     'examAttemptClosed' => 'This attempt is closed. Ask an administrator to reopen it if you need to retry.',
     'examTimeEnded' => 'Time ran out before you submitted. Ask an administrator to reopen the exam if you need to retry.',
@@ -91,6 +92,8 @@ return [
     'reviewTitle' => 'Question review',
     'yourAnswer' => 'Your answer',
     'correctAnswer' => 'Correct answer',
+    'answerCorrect' => 'Correct',
+    'answerWrong' => 'Wrong',
     'notAnswered' => 'Not answered',
 
     //back buttons
@@ -102,6 +105,9 @@ return [
     'searchExams' => 'Search this category exams by name',
     'searchPlaceholder' => 'Search the skills of this category by name',
     'searchBtn' => 'Search',
+    'clearSearch' => 'Clear',
+    'busy' => 'Working, please wait...',
+    'searchFailed' => 'The search did not go through. Check your connection and try again.',
     'searchSkillPlaceholder' => 'Search the exams of this skill',
     'searching' => 'Searching...',
     'searchResults' => 'Results for',
@@ -153,4 +159,13 @@ return [
 
     //footer
     'footerCopyright' => '© Copyright 2021. All Rights Reserved. | Made with :heart by :brand',
+
+    // app access: the API tokens an account has handed out
+    'apiTokens' => 'App access',
+    'apiTokensCount' => '{0} No active tokens|{1} :count active token|[2,*] :count active tokens',
+    'apiTokensHint' => 'A token lets an app stay signed in without your password. Revoking them signs every app and device out; your browser here stays signed in.',
+    'apiTokensRevoke' => 'Revoke all tokens',
+    'apiTokensConfirm' => 'Revoke every token? Every app signed in with one will have to sign in again.',
+    'apiTokensNoneToRevoke' => 'There were no active tokens to revoke.',
+    'apiTokensRevoked' => '{1} One token revoked|[2,*] :count tokens revoked',
 ];

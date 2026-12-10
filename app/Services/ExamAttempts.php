@@ -51,12 +51,14 @@ class ExamAttempts
                     $points += $chosen === $right ? 1 : 0;
                 }
                 if ($withWebReview) {
+                    // the review carries the question, the option the student picked
+                    // and whether it was right. It carries no option list and no key:
+                    // an exam can be reopened, so anything here travels to whoever the
+                    // student shows the page to.
                     $review[] = [
                         'title' => $question->title,
-                        'options' => [1 => $question->option_1, 2 => $question->option_2,
-                            3 => $question->option_3, 4 => $question->option_4],
-                        'chosen' => $chosen,
-                        'right' => $right,
+                        'chosen' => $chosen === null ? null : (string) $question->{'option_'.$chosen},
+                        'correct' => $chosen !== null && $chosen === $right,
                     ];
                 }
             }
