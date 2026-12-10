@@ -70,6 +70,7 @@ return[
     'timeMins' => 'الوقت (بالدقائق)',
     'date' => 'التاريخ',
     'noExams' => 'لم تدخل أي اختبار حتى الآن.',
+    'resultLink' => 'عرض النتيجة',
     'examAlreadySubmitted' => 'لقد سلّمت هذا الاختبار بالفعل.',
     'examAttemptClosed' => 'هذه المحاولة مغلقة. إذا أردت إعادة المحاولة، فاطلب من المسؤول إعادة فتحها.',
     'examTimeEnded' => 'انتهى وقت الاختبار قبل التسليم. إذا أردت إعادة المحاولة، فاطلب من المسؤول إعادة فتحه.',
@@ -88,6 +89,8 @@ return[
     'reviewTitle' => 'مراجعة الأسئلة',
     'yourAnswer' => 'إجابتك',
     'correctAnswer' => 'الإجابة الصحيحة',
+    'answerCorrect' => 'صحيحة',
+    'answerWrong' => 'خاطئة',
     'notAnswered' => 'لم تُجب',
 
     //back buttons
