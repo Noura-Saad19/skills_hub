@@ -125,7 +125,8 @@ class ExamResultReviewTest extends TestCase
         $response->assertSee('50%');
         // and the fraction it was worked out from
         $response->assertSee('1 / 2');
-        $response->assertSee(__('web.correct'));
+        // one right answer of two, so the label under the fraction is the singular
+        $response->assertSee(trans_choice('web.correct', 1));
     }
 
     public function test_the_verdict_follows_the_exams_own_passing_mark(): void
@@ -162,10 +163,83 @@ class ExamResultReviewTest extends TestCase
             ->assertOk()
             // three minutes of the ten the exam allows, and the first of two attempts,
             // each said as a sentence rather than a fraction under a label
-            ->assertSee(__('web.timeValue', ['used' => 3, 'allowed' => 10]))
+            ->assertSee(trans_choice('web.timeValue', 10, ['used' => 3, 'allowed' => 10]))
             ->assertSee(__('web.attemptValue', ['used' => 1, 'allowed' => 2]))
             // no fraction under a label: the clock card is the sentence above
             ->assertDontSee('3 / 10');
+    }
+
+    public function test_the_count_labels_agree_with_their_number(): void
+    {
+        $this->exam->update(['attempts_allowed' => 2]);
+        $student = $this->makeUser('student');
+        $this->from('/')->get('/lang/set/ar')->assertRedirect();
+
+        // one right, one wrong, nothing skipped
+        $this->actingAs($student)->post('/exams/start/'.$this->exam->id);
+        $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, [
+            'answers' => [$this->questionOne->id => 1, $this->questionTwo->id => 1],
+        ]);
+        $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
+            ->assertOk()
+            ->assertSee(trans_choice('web.correct', 1, [], 'ar'))
+            ->assertSee(trans_choice('web.wrong', 1, [], 'ar'));
+
+        // nothing right, one wrong, one left alone
+        $this->actingAs($student)->post('/exams/start/'.$this->exam->id);
+        $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 2]]);
+        $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
+            ->assertOk()
+            ->assertSee(trans_choice('web.correct', 0, [], 'ar'))
+            ->assertSee(trans_choice('web.unanswered', 1, [], 'ar'));
+    }
+
+    public function test_the_time_sentence_agrees_with_the_minutes_it_counts(): void
+    {
+        $student = $this->makeUser('student');
+        $this->from('/')->get('/lang/set/ar')->assertRedirect();
+
+        // the noun follows the minutes the exam allows: 1 دقيقة, 2 دقيقتين, 3-10 دقائق, 11+ دقيقة
+        $forms = [1 => 'دقيقة', 2 => 'دقيقتين', 5 => 'دقائق', 11 => 'دقيقة'];
+
+        foreach ($forms as $allowed => $noun) {
+            $this->exam->update(['duration_mins' => $allowed, 'attempts_allowed' => 1]);
+            DB::table('exam_user')->where('user_id', $student->id)->delete();
+
+            $this->actingAs($student)->post('/exams/start/'.$this->exam->id);
+            $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 1]]);
+
+            $sentence = trans_choice('web.timeValue', $allowed, ['used' => 0, 'allowed' => $allowed], 'ar');
+            $this->assertStringContainsString('0 من '.$allowed.' '.$noun, $sentence, 'the Arabic form is wrong for '.$allowed);
+
+            $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
+                ->assertOk()
+                ->assertSee($sentence);
+        }
+    }
+
+    public function test_the_profile_time_cell_agrees_with_its_own_number(): void
+    {
+        $student = $this->makeUser('student');
+        $this->from('/')->get('/lang/set/ar')->assertRedirect();
+        $this->actingAs($student)->post('/exams/start/'.$this->exam->id);
+        $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 1]]);
+
+        $forms = [0 => 'دقيقة', 1 => 'دقيقة', 2 => 'دقيقتين', 5 => 'دقائق', 11 => 'دقيقة'];
+
+        foreach ($forms as $minutes => $noun) {
+            DB::table('exam_user')->where('user_id', $student->id)->update(['time_mins' => $minutes]);
+
+            $cell = trans_choice('web.timeUnit', $minutes, ['count' => $minutes], 'ar');
+            $this->assertStringContainsString($minutes.' '.$noun, $cell, 'the Arabic form is wrong for '.$minutes);
+
+            // a fresh user instance, so the profile reads the exams again instead of
+            // the relation an earlier visit left loaded
+            $this->actingAs($student->fresh())->get('/profile')
+                ->assertOk()
+                ->assertSee(__('web.timeMins', [], 'ar'))
+                ->assertSee($cell);
+        }
     }
 
     public function test_a_stored_review_that_cannot_be_read_does_not_break_the_page(): void

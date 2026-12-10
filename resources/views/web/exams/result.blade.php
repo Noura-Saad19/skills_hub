@@ -248,18 +248,18 @@
                             @if($result['correct'] !== null)
                                 <div class="result-stat result-ok">
                                     <span class="result-value" dir="ltr">{{$result['correct']}} / {{$result['total']}}</span>
-                                    <span class="result-label">{{__('web.correct')}}</span>
+                                    <span class="result-label">{{trans_choice('web.correct', $result['correct'])}}</span>
                                 </div>
 
                                 <div class="result-stat result-bad">
                                     <span class="result-value">{{$result['wrong']}}</span>
-                                    <span class="result-label">{{__('web.wrong')}}</span>
+                                    <span class="result-label">{{trans_choice('web.wrong', $result['wrong'])}}</span>
                                 </div>
 
                                 @if($result['unanswered'] > 0)
                                     <div class="result-stat">
                                         <span class="result-value">{{$result['unanswered']}}</span>
-                                        <span class="result-label">{{__('web.unanswered')}}</span>
+                                        <span class="result-label">{{trans_choice('web.unanswered', $result['unanswered'])}}</span>
                                     </div>
                                 @endif
                             @endif
@@ -268,7 +268,7 @@
                                  are said the way a person says them, not as a fraction
                                  with a label under it --}}
                             <div class="result-stat result-stat-sentence">
-                                <span class="result-value result-value-sentence">{{__('web.timeValue', ['used' => $result['time_mins'], 'allowed' => $exam->duration_mins])}}</span>
+                                <span class="result-value result-value-sentence">{{trans_choice('web.timeValue', $exam->duration_mins, ['used' => $result['time_mins'], 'allowed' => $exam->duration_mins])}}</span>
                             </div>
 
                             <div class="result-stat result-stat-sentence">
