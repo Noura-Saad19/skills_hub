@@ -41,12 +41,14 @@ class AdminController extends Controller{
             'role_id' => ['required', Rule::exists('roles', 'id')->whereIn('name', ['admin', 'superadmin'])],
         ]);
 
-        $user = User::create([
+        // role_id is validated above and attached here, never mass assigned
+        $user = new User([
             'name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
-            'role_id' => $request->role_id,
         ]);
+        $user->role()->associate(Role::findOrFail($request->role_id));
+        $user->save();
         event(new Registered($user));
         return redirect(url("dashboard/admins"));
 
@@ -55,18 +57,16 @@ class AdminController extends Controller{
     public function promote($id)
     {
         $admin = User::whereHas('role', fn ($role) => $role->where('name', 'admin'))->findOrFail($id);
-        $admin->update([
-            'role_id' => Role::firstOrCreate(['name' => 'superadmin'])->id,
-        ]);
+        $admin->role()->associate(Role::firstOrCreate(['name' => 'superadmin']));
+        $admin->save();
         return back();
     }
 
     public function demote($id, Request $request){
         $admin = User::whereHas('role', fn ($role) => $role->where('name', 'superadmin'))->findOrFail($id);
         abort_if($request->user()->is($admin), 403);
-        $admin->update([
-            'role_id' => Role::firstOrCreate(['name' => 'admin'])->id,
-        ]);
+        $admin->role()->associate(Role::firstOrCreate(['name' => 'admin']));
+        $admin->save();
         return back();
     }
 

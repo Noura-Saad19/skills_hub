@@ -67,18 +67,22 @@
         }
 
         /* widths live on the header row, so the stacked mobile rows are not
-           squeezed to 18% of the screen */
+           squeezed to a share of the screen */
         .profile-table th.cell-exam {
-            width: 46%;
+            width: 38%;
         }
 
         .profile-table th.cell-score,
         .profile-table th.cell-time {
-            width: 18%;
+            width: 14%;
         }
 
         .profile-table th.cell-date {
             width: 18%;
+        }
+
+        .profile-table th.cell-action {
+            width: 16%;
         }
 
         /* the value colours belong to the data cells only, so the header row
@@ -95,6 +99,50 @@
         .profile-table .cell-empty {
             color: #A7B0BC;
             font-weight: 400;
+        }
+
+        /* the tokens card: the same frame as the results card, with room for a
+           sentence and one button */
+        .token-card {
+            margin-top: 24px;
+            padding: 24px;
+        }
+
+        .token-card__title {
+            margin: 0 0 8px;
+            color: #374050;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .token-card__hint {
+            margin: 0 0 16px;
+            color: #798696;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .token-card__count {
+            color: #374050;
+            font-weight: 700;
+         }
+        /* the way into a finished attempt, in the theme's primary colour */
+        .profile-table .result-link {
+            display: inline-block;
+            padding: 6px 14px;
+            border: 1px solid #FF6700;
+            border-radius: 4px;
+            color: #FF6700;
+            font-size: 13px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .profile-table .result-link:hover,
+        .profile-table .result-link:focus {
+            background: #FF6700;
+            color: #FFF;
+            text-decoration: none;
         }
 
         /* empty state: one centred block in the card, never a stray line in a cell */
@@ -146,6 +194,10 @@
                 font-weight: 600;
             }
 
+            .profile-table td.cell-action {
+                margin-top: 8px;
+            }
+
             .profile-table td[data-label]:before {
                 content: attr(data-label) ": ";
                 color: #798696;
@@ -190,6 +242,15 @@
 
         <!-- container -->
         <div class="container">
+
+            {{-- the revoke button answers here: a flash set by the controller had
+                 nowhere to show on this page before --}}
+            <div class="row">
+                <div class="col-md-10 col-md-offset-1">
+                    @include('web.inc.messages')
+                </div>
+            </div>
+
             <!-- row -->
             <div class="row">
                 <div class="col-md-10 col-md-offset-1">
@@ -203,6 +264,7 @@
                                     <th class="cell-score">{{__('web.score')}}</th>
                                     <th class="cell-time">{{__('web.timeMins')}}</th>
                                     <th class="cell-date">{{__('web.date')}}</th>
+                                    <th class="cell-action">{{__('web.resultLink')}}</th>
                                 </tr>
                                 </thead>
 
@@ -231,15 +293,38 @@
                                                 <span class="cell-empty">-</span>
                                             @endif
                                         </td>
+                                        <td class="cell-action">
+                                            @if($exam->pivot->status === 'closed' && $exam->pivot->score !== null)
+                                                <a class="result-link" href="{{url('exams/result/'.$exam->id)}}">{{__('web.resultLink')}}</a>
+                                            @else
+                                                <span class="cell-empty">-</span>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="4" class="table-empty">{{__('web.noExams')}}</td>
+                                        <td colspan="5" class="table-empty">{{__('web.noExams')}}</td>
                                     </tr>
                                 @endforelse
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+
+                    {{-- every API token this account holds, cut off at once: a
+                         token is a password that never changes, so the way out
+                         cannot depend on the device that holds it --}}
+                    <div class="profile-card token-card">
+                        <h3 class="token-card__title">{{__('web.apiTokens')}}</h3>
+                        <p class="token-card__hint">
+                            <span class="token-card__count">{{ trans_choice('web.apiTokensCount', $tokenCount, ['count' => $tokenCount]) }}</span>
+                            {{__('web.apiTokensHint')}}
+                        </p>
+                        <form method="post" action="{{url('profile/tokens/revoke')}}"
+                              onsubmit="return confirm(@json(__('web.apiTokensConfirm')))">
+                            @csrf
+                            <button type="submit" class="main-button">{{__('web.apiTokensRevoke')}}</button>
+                        </form>
                     </div>
 
                 </div>

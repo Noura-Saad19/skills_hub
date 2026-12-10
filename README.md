@@ -205,6 +205,86 @@ Deleting a picture is permanent. There is no trash folder and no restore.
 ## Contact replies
 
 An admin answering a message from `/dashboard/messages` types a title and a body. The title is the subject line of the email that goes out, and it also sits at the top of the message. It used to reach the body only, so every reply left with the default subject, which is the one line most mail clients show in a list.
+## Result pages, search and waiting states
+
+Three rules are the same everywhere in the app, so no page can drift away from
+them.
+
+### What a result page shows
+
+A finished attempt opens from the profile's "View result" column; the link only
+appears once the attempt is closed and scored. The page shows the score, each
+question marked Correct, Wrong or Not answered, and the option the student
+chose. The correct option is never printed, and it is not in the data the page
+reads either: `ExamAttempts::grade()` keeps only the question title, the chosen
+text and a right or wrong flag. The reason is the retake: an exam can be taken
+again, so a visible answer key would let anyone walk out with the exam.
+`ExamResultAnswerKeyTest` asserts the correct option's text is absent from a
+wrong answer's page.
+
+### One search control
+
+Every search box is the same component,
+`resources/views/components/search.blade.php`: the magnifier inside the field on
+the side the text starts from, the same height and radius, and a button that
+sends it. The public pages use it for the category and skill searches, and the button
+sends those. The category sidebar uses the same field with the same magnifier,
+but no button: it filters the list as you type, and a button on something that
+needs no press only invites one. What it carries instead is a clear button,
+shown once there is something to clear. The admin panel has no search boxes, so
+there was nothing to convert there.
+
+That filter works in the browser because the sidebar lists every active
+category, with no pagination, so nothing it should find is missing from the
+page. Two things keep it cheap: the sidebar selects only the id and the name,
+and the skill count beside each one comes from `withCount`, so the page runs the
+same number of queries whether there are two categories or two hundred. It
+stops being the right choice if that list is ever paginated, or if it grows past
+a few thousand rows, where the page itself is the cost; at that point the filter
+belongs on the server with a query of its own.
+
+### Search that does not go through says so
+
+The category and skill searches fetch the page again and swap in only the results
+block. That script used to be written out inline on both pages, in two copies
+that could drift apart; it is now `public/web/js/search-ajax.js`, and a results
+block joins it with `data-search-ajax` plus the ids of its form, input, button and
+notice.
+
+A search that fails used to leave the page exactly as it was, which reads as
+"nothing matched" when it really means "the request never landed". A dropped
+connection, an error status, or a page that comes back without the results block
+now fills a notice above the results: `role="status"` with `aria-live="polite"`,
+so it is announced and not only shown, and it is cleared as soon as a search
+succeeds. A request dropped because a newer one started is not a failure and says
+nothing.
+
+### A waiting state on every save and search
+
+`public/js/form-busy.js` is loaded by both layouts and owns that state in one
+place, with its few rules in `public/css/form-busy.css`. On submit the form's
+buttons are disabled and a spinner appears, so the save is visibly happening and
+a second click cannot send it twice; a button that already holds the theme's
+waiting label switches to that instead. The wait is announced as well: the form
+carries `aria-busy`, a polite status line inside it holds the waiting text from
+`data-msg-busy` on the page, and focus moves there when the button that had it is
+the one being disabled, then back again on release. The state is undone when the
+request actually ends: a validation error comes back as a fresh page, a back or
+forward cache restore re-runs the page, and a form that runs its own request
+calls `FormBusy.stop(form)`. A connection that drops releases it too, so a failed
+send can be retried instead of leaving a dead button. The timer is only a last
+resort for a request that never returns, and sits at two minutes for that reason.
+The spinner stops turning, rather than turning more slowly, under
+`prefers-reduced-motion`. A form that does no work
+at all opts out with `data-busy="off"`. Nothing here registers an unload
+handler, which would keep Firefox and Safari from caching the page at all.
+
+### Required markers follow the validation rules
+
+A field the request requires carries the red asterisk and the browser's
+`required` attribute, and no optional field carries one. `RequiredFieldMarkerTest`
+reads the rules out of the controller method and the fields out of the rendered
+page, form by form, so the edit dialogs inside the list pages are covered too.
 
 ## Tests
 
@@ -221,6 +301,110 @@ What is covered:
 
 All fixtures are synthetic and do not use the SQL export or real accounts.
 
+## API tokens and account access
+
+### A token has a date
+
+An API token used to work until someone deleted it, which is a long life for
+something that travels in a header and sits on a phone. Tokens now expire thirty
+days after they are issued (`config/sanctum.php`, overridable with
+`SANCTUM_EXPIRATION` in minutes; set it to `null` to turn expiry off entirely).
+After that the token stops authenticating and the client has to sign in again.
+
+Expiry needs a way to get a new token, so the API has a login of its own:
+`POST /api/login` with `email` and `password` answers `{"token": "..."}`, limited
+to ten attempts a minute per address. A wrong password and an address with no
+account answer the same way, so the endpoint cannot be used to find out who has
+an account here, and the password hash is checked in both cases so the two take
+the same time.
+
+### Cutting every token off at once
+
+Both profile pages (the student's and the admin's) carry an *App access* card
+that says how many tokens the account holds and a **Revoke all tokens** button,
+which asks for confirmation and then deletes every token for the signed-in
+account (`app/Http/Controllers/Web/ApiTokenController.php`, route
+`POST /profile/tokens/revoke`). It answers with how many were revoked, or says
+there were none.
+
+It revokes API tokens only. Browser sessions on this install are files rather
+than rows, so there is nothing to delete for them: the browser you are using
+stays signed in, and so do other browsers. The card says so in both languages
+instead of implying more.
+
+### A role is never taken from request input
+
+`role_id` is no longer in `User::$fillable`. It decides whether an account is a
+student, an admin or a super admin, so it must not be reachable from a form: with
+it fillable, one `User::create($request->all())` anywhere would let whoever sends
+the request promote themselves by adding a field. Every path that sets a role now
+attaches it on purpose through the relation,
+`$user->role()->associate($role)->save()`: sign-up and the API sign-up through
+`CreateNewUser`, and the admin create, promote and demote paths in
+`AdminController`. `RoleAssignmentTest` posts a `role_id` on both sign-up paths
+and on the admin create form and proves it is ignored, and checks that each real
+assignment still lands.
+
+Worth knowing for anyone changing this later: `role_id` is a required foreign
+key, so removing it from `$fillable` without touching the code that sets it does
+not quietly create role-less accounts, it makes every sign-up fail at the insert.
+The code and the model have to change together.
+
 ## Local use only
 
 The repository uses Laravel 8, which no longer receives security fixes. Running the local tests does not make it suitable for public hosting. Use the synthetic seeder rather than any earlier copy of `skillshub.sql`; the export is not part of the current tree and earlier copies are sensitive.
+
+## Security
+
+### What the app sends with every page
+
+Every page carries `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options:
+nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` and
+`X-Permitted-Cross-Domain-Policies: none`, set in
+`app/Http/Middleware/SecurityHeaders.php`. The first one matters most for the
+dashboard: without it another site can load a dashboard page in a frame and walk
+a signed-in admin into clicking a button they cannot see. There is no
+Content-Security-Policy yet, and that is deliberate: this app carries inline
+scripts and inline styles, so a policy written around them would either allow
+everything or break the pages. It needs its own pass.
+
+The JSON API does not carry these headers. It answers data, not pages, and the
+framing and file-type headers protect a document a browser renders.
+
+### Sign-up and password reset are rate limited
+
+The login post was already limited to five attempts a minute per email and
+address. Sign-up and password reset were not, which meant a script could create
+accounts and send a verification email to any address it named, as fast as it
+could ask.
+`app/Http/Middleware/ThrottleAuthentication.php` limits sign-up to thirty an hour
+and both password-reset posts to five a minute, per address. The limits are loose
+on purpose: a class behind one connection must still be able to register. A
+blocked attempt comes back as a rejected form with a translated message, not a
+bare 429 page, because the person hitting it is on a form.
+
+### Uploads
+
+An uploaded image is accepted only as a real raster image, and its name is thrown
+away: `app/Services/RasterUpload.php` reads the detected type, allows jpeg, png,
+gif and webp, and writes a UUID plus that type's extension into `public/uploads`.
+A file whose content is not one of those never reaches the disk, whatever it is
+called. `public/uploads/.htaccess` additionally refuses to run anything
+program-shaped in that folder and keeps it unlistable, which is a second lock on
+the same door and only applies where the server reads `.htaccess`.
+
+### What is deliberately not fixed
+
+- **The framework is out of support.** `laravel/framework` is 8.83.29, the last
+  release of a branch whose security support ended in January 2023. Against the
+  advisory database it is affected by 28 known issues with no fix available in
+  that branch, and the only remedy is an upgrade to a maintained major version.
+  That is a project, not a patch, and it changes more than a security pass should.
+- **`APP_DEBUG=true` in `.env.example`.** It is set that way so a fresh clone
+  shows real errors while developing, and the file says next to it never to leave
+  it on for a public host. Flipping the example would move the trap rather than
+  remove it.
+- **Language switching is a GET.** `/lang/set/{lang}` stores a locale in the
+  session, so a link can change it. The value is checked against a short list, so
+  nothing else can come of it; changing it to a POST would mean a form on every
+  page that carries the switch.

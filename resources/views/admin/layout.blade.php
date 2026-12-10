@@ -3,7 +3,8 @@
 This is a starter template page. Use this page to start your new project from
 scratch. This page gets rid of all links and provides the needed markup only.
 -->
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}"
+      data-msg-busy="{{ __('admin.busy') }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -15,6 +16,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <link rel="stylesheet" href="{{asset(url('admin/css/fontawesome.all.css'))}} ">
     <!-- Theme style -->
     <link rel="stylesheet" href="{{asset(url('admin/css/adminlte.css'))}}">
+    <link rel="stylesheet" href="{{asset('css/form-busy.css')}}">
     @if(app()->getLocale() == 'ar')
         <!-- RTL overrides, Arabic only -->
         <link rel="stylesheet" href="{{asset(url('admin/css/rtl.css'))}}">
@@ -237,6 +239,9 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <!-- Skills Hub dashboard forms: row values into the edit modal, and reopening
      the modal when the server hands an edit back -->
 <script src="{{asset(url('admin/js/skills-hub.js'))}}"></script>
+<!-- one waiting state for every form: the buttons disable themselves and show a
+     spinner while the request is on its way -->
+<script src="{{asset('js/form-busy.js')}}"></script>
 
 <script>
     $('.logout-link').click(function (e) {

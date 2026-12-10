@@ -70,6 +70,7 @@ return[
     'timeMins' => 'الوقت (بالدقائق)',
     'date' => 'التاريخ',
     'noExams' => 'لم تدخل أي اختبار حتى الآن.',
+    'resultLink' => 'عرض النتيجة',
     'examAlreadySubmitted' => 'لقد سلّمت هذا الاختبار بالفعل.',
     'examAttemptClosed' => 'هذه المحاولة مغلقة. إذا أردت إعادة المحاولة، فاطلب من المسؤول إعادة فتحها.',
     'examTimeEnded' => 'انتهى وقت الاختبار قبل التسليم. إذا أردت إعادة المحاولة، فاطلب من المسؤول إعادة فتحه.',
@@ -88,6 +89,8 @@ return[
     'reviewTitle' => 'مراجعة الأسئلة',
     'yourAnswer' => 'إجابتك',
     'correctAnswer' => 'الإجابة الصحيحة',
+    'answerCorrect' => 'صحيحة',
+    'answerWrong' => 'خاطئة',
     'notAnswered' => 'لم تُجب',
 
     //back buttons
@@ -99,6 +102,9 @@ return[
     'searchExams' => 'ابحث في اختبارات هذا التصنيف بالاسم',
     'searchPlaceholder' => 'ابحث في مهارات هذا التصنيف بالاسم',
     'searchBtn' => 'بحث',
+    'clearSearch' => 'مسح',
+    'busy' => 'جارٍ التنفيذ، انتظر قليلاً...',
+    'searchFailed' => 'لم يكتمل البحث. تحقّق من اتصالك وحاول مرة أخرى.',
     'searchSkillPlaceholder' => 'ابحث في اختبارات هذه المهارة',
     'searching' => 'جارٍ البحث...',
     'searchResults' => 'نتائج البحث عن',
@@ -151,4 +157,13 @@ return[
 
     //footer
     'footerCopyright' => '© 2021 جميع الحقوق محفوظة | صُنع بـ :heart بواسطة :brand',
+
+    // app access: the API tokens an account has handed out
+    'apiTokens' => 'دخول التطبيقات',
+    'apiTokensCount' => '{0} لا توجد رموز نشطة|{1} رمز واحد نشط|[2,10] :count رموز نشطة|[11,*] :count رمزًا نشطًا',
+    'apiTokensHint' => 'الرمز بيخلي التطبيق فاضل داخل من غير كلمة السر. إلغاؤه بيخرج كل تطبيق وجهاز، لكن المتصفح اللي إنت عليه دلوقتي بيفضل داخل.',
+    'apiTokensRevoke' => 'إلغاء كل الرموز',
+    'apiTokensConfirm' => 'تلغي كل الرموز؟ كل تطبيق داخل برمز هيحتاج يسجل دخول تاني.',
+    'apiTokensNoneToRevoke' => 'ما كانش فيه رموز نشطة تتلغي.',
+    'apiTokensRevoked' => '{1} تم إلغاء رمز واحد|[2,10] تم إلغاء :count رموز|[11,*] تم إلغاء :count رمزًا',
 ];

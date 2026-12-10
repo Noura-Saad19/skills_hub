@@ -35,6 +35,11 @@ Route::middleware('lang')->group(function () {
 
     Route::get('/profile', [\App\Http\Controllers\Web\ProfileController::class, 'index'])->middleware(['auth', 'verified', 'student']);
 
+    // every API token this account holds, cut off at once. No role in the
+    // middleware: a student and an admin both reach it from their own profile.
+    Route::post('/profile/tokens/revoke', [\App\Http\Controllers\Web\ApiTokenController::class, 'destroy'])
+        ->middleware(['auth', 'verified']);
+
 
 });
 

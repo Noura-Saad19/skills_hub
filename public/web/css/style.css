@@ -1342,3 +1342,216 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	from { -webkit-transform: rotate(0deg); transform: rotate(0deg);}
 	to { -webkit-transform: rotate(360deg); transform: rotate(360deg);}
 }
+
+/*------------------------------------*\
+	Search control
+\*------------------------------------*/
+/* One control everywhere: a rounded field with the magnifier inside it on the
+   side the text starts from, and the button that sends the search beside it.
+   Logical properties keep it right in both directions without a second rule. */
+.search-control {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+}
+
+.search-control__field {
+	position: relative;
+	flex: 1 1 auto;
+}
+
+.search-control__field .search-control__input {
+	width: 100%;
+	height: 44px;
+	padding-block: 0;
+	padding-inline-start: 42px;
+	padding-inline-end: 14px;
+	border-radius: 6px;
+}
+
+.search-control__field .fa {
+	position: absolute;
+	inset-inline-start: 16px;
+	top: 50%;
+	margin-top: -8px;
+	font-size: 16px;
+	line-height: 16px;
+	color: #798696;
+	pointer-events: none;
+}
+
+.search-control .search-control__button {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	min-width: 150px;
+	height: 44px;
+	padding: 0 26px;
+	border-radius: 6px;
+	text-align: center;
+}
+
+/* the label and the waiting label share one box, so the button keeps its width
+   while the request is on its way */
+.search-control .search-busy {
+	position: absolute;
+	top: 0;
+	right: 0;
+	bottom: 0;
+	left: 0;
+	display: none;
+	align-items: center;
+	justify-content: center;
+	gap: 8px;
+}
+
+.search-control__button.is-loading {
+	opacity: .75;
+	cursor: default;
+}
+
+.search-control__button.is-loading .search-label {
+	visibility: hidden;
+}
+
+.search-control__button.is-loading .search-busy {
+	display: flex;
+}
+
+/* the sidebar filter: the same parts, with the button under the field so it
+   still fits a narrow column */
+.search-control--stacked {
+	display: block;
+}
+
+.search-control--stacked .search-control__button {
+	margin-top: 10px;
+	width: 100%;
+}
+
+/* the theme's sidebar widget positioned a bare button inside the field; the
+   shared control brings its own, so undo that for this widget only */
+.widget.search-widget .search-control__field .search-control__input {
+	padding-inline-start: 42px;
+	padding-inline-end: 14px;
+}
+
+.widget.search-widget .search-control .search-control__button {
+	position: relative;
+	top: auto;
+	right: auto;
+	width: auto;
+	height: 44px;
+	background-color: #FF6700;
+	border: 0;
+}
+
+/* a control that filters as you type has no submit button: it offers a clear
+   button once there is something to clear */
+/* the clear button sits at the end of the field: written out per direction,
+   because a button does not always resolve the logical side the way the field
+   around it does */
+[dir="ltr"] .search-control--live .search-control__input {
+	padding-right: 40px;
+}
+
+[dir="rtl"] .search-control--live .search-control__input {
+	padding-left: 40px;
+}
+
+.search-control__clear {
+	position: absolute;
+	top: 50%;
+	margin-top: -13px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #798696;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.search-control__clear:hover,
+.search-control__clear:focus-visible {
+	color: #FF6700;
+	background: #F2F4F7;
+}
+
+.search-control__clear[hidden] {
+	display: none;
+}
+
+/* a search that did not go through: a quiet line above the results, in the
+   warning colour of the theme, that takes no space while it is empty */
+.search-error {
+	margin: 0 0 18px;
+	padding: 10px 14px;
+	border-inline-start: 3px solid #E0A800;
+	border-radius: 4px;
+	background: #FFF8E1;
+	color: #6B5300;
+	font-size: 15px;
+	line-height: 1.5;
+}
+
+.search-error:empty {
+	display: none;
+}
+
+[dir="ltr"] .search-control__clear {
+	right: 10px;
+	left: auto;
+}
+
+[dir="rtl"] .search-control__clear {
+	left: 10px;
+	right: auto;
+}
+
+/* the theme styles any button inside that widget as a 40px box pinned to the
+   corner, which would drag the clear button out of the field */
+.widget.search-widget .search-control .search-control__clear {
+	position: absolute;
+	top: 50%;
+	right: auto;
+	bottom: auto;
+	left: auto;
+	margin-top: -13px;
+	width: 26px;
+	height: 26px;
+	background-color: transparent;
+	border: 0;
+}
+
+[dir="ltr"] .widget.search-widget .search-control .search-control__clear {
+	right: 10px;
+}
+
+[dir="rtl"] .widget.search-widget .search-control .search-control__clear {
+	left: 10px;
+}
+
+/* the sidebar control still fills its column when it is stacked */
+.widget.search-widget .search-control--stacked .search-control__button {
+	width: 100%;
+}
+
+@media (max-width: 480px) {
+	.search-control {
+		display: block;
+	}
+
+	.search-control .search-control__button,
+	.widget.search-widget .search-control .search-control__button {
+		margin-top: 10px;
+		width: 100%;
+	}
+}
