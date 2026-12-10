@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Exam;
 use App\Models\Role;
+use App\Services\ExamAttempts;
 use App\Models\User;
 use Illuminate\Http\Request;
 
@@ -29,24 +31,20 @@ class AdminStudentController extends Controller
         return view('admin.students.show-scores')->with($data);
     }
 
-    public function openExam($studentId,$examId){
-        $student = User::findOrFail($studentId);
-        $student->exams()->updateExistingPivot($examId,[
-           'status' => 'opened',
-
-        ]);
-
-        return back();
-    }
-    public function closeExam($studentId,$examId){
-        $student = User::findOrFail($studentId);
-        $student->exams()->updateExistingPivot($examId,[
-            'status' => 'closed',
-
-        ]);
-
+    public function openExam($studentId, $examId, ExamAttempts $attempts)
+    {
+        $attempts->setAvailability($this->student($studentId), Exam::findOrFail($examId), true);
         return back();
     }
 
+    public function closeExam($studentId, $examId, ExamAttempts $attempts)
+    {
+        $attempts->setAvailability($this->student($studentId), Exam::findOrFail($examId), false);
+        return back();
+    }
 
+    private function student($id): User
+    {
+        return User::whereHas('role', fn ($role) => $role->where('name', 'student'))->findOrFail($id);
+    }
 }

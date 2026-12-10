@@ -128,7 +128,7 @@
 <script>
 
     // Enable pusher logging - don't include this in production
-    Pusher.logToConsole = true;
+    Pusher.logToConsole = @json(config('app.debug'));
     var pusher = new Pusher('8fa8478e4daa6e054040', {
         cluster: 'eu'
     });
