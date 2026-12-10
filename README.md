@@ -94,6 +94,7 @@ Create a dedicated empty local MySQL database (for example `skillshub_local`) an
 
 ```env
 APP_ENV=local
+APP_DEBUG=true
 APP_URL=http://127.0.0.1:8000
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
@@ -102,15 +103,33 @@ DB_DATABASE=skillshub_local
 DB_USERNAME=your_local_db_user
 DB_PASSWORD=your_local_db_password
 
-MAIL_MAILER=smtp
-MAIL_HOST=sandbox.smtp.mailtrap.io
-MAIL_PORT=2525
-MAIL_USERNAME=your_mailtrap_username
-MAIL_PASSWORD=your_mailtrap_password
+# "log" needs no mail server; "smtp" sends through the host below. Either is fine.
+MAIL_MAILER=log
 MAIL_FROM_ADDRESS=hello@skillshub.test
 ```
 
-Use a local mail catcher or an SMTP sandbox for verification and reset emails. Do not use a real recipient list.
+`MAIL_MAILER` is your choice, not a constraint: `log` writes the message to `storage/logs/laravel.log`, `smtp` sends it through the host and login in this file, and any other transport Laravel supports works the same way. Whichever you pick, use a local catcher or an SMTP sandbox, never a real recipient list.
+
+### Debug mode and local email
+
+`.env.example` ships `APP_DEBUG=true`, so a fresh clone shows the real error instead of a blank 500 page. It also ships `MAIL_MAILER=log`, which is only the zero-setup mailer: it needs no server and writes verification and reset messages to `storage/logs/laravel.log`.
+
+Nothing in the code or the configuration picks a mailer for you. `config/mail.php` reads whichever transport `MAIL_MAILER` names, so `log`, `smtp`, `sendmail` and the rest are equally valid; the only other place a mailer is named is `phpunit.xml`, which uses the `array` transport inside the test run. `log` is the shipped value only because it needs no setup.
+
+`.env` is not tracked, so a copy made earlier keeps its own values and the repository cannot change them. Set `APP_DEBUG=true` in yours. Mail needs nothing from you if your `.env` already points at a catcher or sandbox you can read; to move between the two, change one line: `MAIL_MAILER=log` keeps the message in `storage/logs/laravel.log`, `MAIL_MAILER=smtp` sends it through `MAIL_HOST` and the login below it.
+
+`APP_DEBUG=true` puts stack traces and environment values in the browser. Keep it on your own machine only, and never on a host other people can reach.
+
+Registration used to answer with a 500 and no explanation in two situations, both now fixed:
+
+- The `roles` table had no `student` row because the migrations ran without the seeder. The signup now creates that row.
+- The mail server refused the verification email, for example Mailtrap placeholders answering `530 Authentication required`. The account was already saved, so the browser showed a 500 while the row sat in the database and the address could not be registered again. A refused verification email is now written to the log and the signup finishes; fix the mail settings or switch to `log`, then use the resend button on the verification page, which reports a failure in place instead of a 500.
+
+If you keep `log`, read a verification link out of the log with:
+
+```bash
+grep -o 'http://127.0.0.1:8000/email/verify/[^ ]*' storage/logs/laravel.log | tail -1
+```
 
 ### The live exam notice (optional)
 
@@ -183,7 +202,7 @@ php vendor/bin/phpunit
 
 What is covered:
 
-- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), the contact form (stores a message, rejects bad input, rate limit), language switching, category search, and the local seeder (repeatability, no created accounts, and non-local refusal).
+- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, and the local seeder (repeatability, no created accounts, and non-local refusal).
 - **Unit**: the Arabic/English name normalisation used by the category search.
 
 All fixtures are synthetic and do not use the SQL export or real accounts.

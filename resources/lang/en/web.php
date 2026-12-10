@@ -49,6 +49,8 @@ return [
     'signUpTo' => 'Sign Up and estimate your skills',
     'resendemail' => ' Resend Email',
     'verifMsg' => 'A verification email sent successfully , please check your inbox',
+    'verificationMailFailed' => 'We could not send the verification email right now. Try again in a few minutes, or ask the site admin to check the mail settings.',
+    'verificationLinkSent' => 'A new verification link has been sent to your email address.',
     'forgot' => 'Forgot Password',
     'profile' => 'Profile',
 'dashboard'=>'Dashboard',
