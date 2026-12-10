@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}"
-      data-msg-required="{{ __('web.requiredField') }}" data-msg-email="{{ __('web.invalidEmail') }}">
+      data-msg-required="{{ __('web.requiredField') }}" data-msg-email="{{ __('web.invalidEmail') }}"
+      data-msg-busy="{{ __('web.busy') }}">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -22,6 +23,7 @@
 
     <!-- Custom stlylesheet -->
     <link type="text/css" rel="stylesheet" href="{{asset('web/css/style.css')}}"/>
+    <link type="text/css" rel="stylesheet" href="{{asset('css/form-busy.css')}}"/>
     <!-- button states: fixes the danger button's unreadable pressed colour -->
     <link type="text/css" rel="stylesheet" href="{{asset('web/css/buttons.css')}}"/>
     @if(app()->getLocale() == 'ar')

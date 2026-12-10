@@ -233,14 +233,22 @@ belongs on the server with a query of its own.
 ### A waiting state on every save and search
 
 `public/js/form-busy.js` is loaded by both layouts and owns that state in one
-place. On submit the form's buttons are disabled and a spinner appears, so the
-save is visibly happening and a second click cannot send it twice; a button that
-already holds the theme's waiting label switches to that instead. The state is
-always undone: a validation error comes back as a fresh page, a back or forward
-cache restore re-runs the page, and a form that never answers is released by a
-timer. A form that runs its own request calls `FormBusy.start(form)` and
-`FormBusy.stop(form)`; a form that does no work at all opts out with
-`data-busy="off"`.
+place, with its few rules in `public/css/form-busy.css`. On submit the form's
+buttons are disabled and a spinner appears, so the save is visibly happening and
+a second click cannot send it twice; a button that already holds the theme's
+waiting label switches to that instead. The wait is announced as well: the form
+carries `aria-busy`, a polite status line inside it holds the waiting text from
+`data-msg-busy` on the page, and focus moves there when the button that had it is
+the one being disabled, then back again on release. The state is undone when the
+request actually ends: a validation error comes back as a fresh page, a back or
+forward cache restore re-runs the page, and a form that runs its own request
+calls `FormBusy.stop(form)`. A connection that drops releases it too, so a failed
+send can be retried instead of leaving a dead button. The timer is only a last
+resort for a request that never returns, and sits at two minutes for that reason.
+The spinner stops turning, rather than turning more slowly, under
+`prefers-reduced-motion`. A form that does no work
+at all opts out with `data-busy="off"`. Nothing here registers an unload
+handler, which would keep Firefox and Safari from caching the page at all.
 
 ### Required markers follow the validation rules
 

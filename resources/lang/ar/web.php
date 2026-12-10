@@ -103,6 +103,7 @@ return[
     'searchPlaceholder' => 'ابحث في مهارات هذا التصنيف بالاسم',
     'searchBtn' => 'بحث',
     'clearSearch' => 'مسح',
+    'busy' => 'جارٍ التنفيذ، انتظر قليلاً...',
     'searchSkillPlaceholder' => 'ابحث في اختبارات هذه المهارة',
     'searching' => 'جارٍ البحث...',
     'searchResults' => 'نتائج البحث عن',
