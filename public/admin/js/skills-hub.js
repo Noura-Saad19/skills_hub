@@ -36,10 +36,16 @@
 
                 var field = fieldFor(key);
 
-                if (field) {
+                // a file input cannot be filled from data, and its own component
+                // below opens with the row's picture instead
+                if (field && field.type !== 'file') {
                     field.value = button.dataset[key];
                 }
             });
+
+            if (window.ImageInput) {
+                window.ImageInput.setSaved('edit-form-img', button.dataset.imgUrl || '', button.dataset.img || '');
+            }
         });
     });
 
