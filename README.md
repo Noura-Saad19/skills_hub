@@ -202,6 +202,50 @@ Two behaviours to keep in mind when touching this: a name whose file is already 
 
 Deleting a picture is permanent. There is no trash folder and no restore.
 
+### The image field says what was picked
+
+A plain file input keeps its "choose file" text after a pick, so a chosen file
+looks exactly like no file at all. The field is one Blade component,
+`resources/views/components/image-input.blade.php`, with its behaviour in
+`public/js/image-input.js` and its styles in `public/css/image-input.css`: the
+chosen file's name replaces the label text, an image is shown as a thumbnail
+straight away from a blob URL, a control clears the choice and goes back to the
+saved picture, and a polite status line announces the change. A file that is not
+an image gets a visible error instead of a broken thumbnail. An edit dialog opens
+showing the picture already stored, and the skill list passes the row's picture
+to it through `ImageInput.setSaved()`.
+
+The component is used by the add and the edit dialog on the skill list and by the
+exam add and edit pages, so the four fields behave the same in both languages and
+at any width. `ImageInputFeedbackTest` holds the markup: the status line, the
+clear control, the thumbnail of the stored picture on an edit page, and the
+sentences coming from the lang files.
+
+## When a save is refused
+
+A refusal has to be visible, or it reads as "nothing happened". Every dashboard
+list that saves inside a dialog follows two rules:
+
+- A rejected create comes back with the dialog it belongs to opened again and the
+  reason inside it. The page marks that dialog with `data-open-on-load`, and
+  `public/admin/js/skills-hub.js` also opens any dialog holding an error alert, so
+  a page that forgets the attribute still shows the message and moves focus to it.
+- A delete that fails says why. The database's own reason is appended to the
+  message (`admin.deleteReason`) and the exception is reported, instead of the
+  generic "can't delete this row" that told nobody anything.
+
+Names are not unique: the migrations put no unique index on a skill, category or
+exam name, and the controllers do not add a rule, so the same name can exist
+twice and can be created again after a delete. A database built from an older
+export may still carry a unique index; when it does, the refusal is caught
+(`QueryException`) and shown in the page's language rather than answering 500.
+
+`DashboardRejectionTest` holds all of it: a rejected create reopening the dialog,
+the dialog staying shut when nothing was rejected, create then delete then create
+the same name again, a duplicate refused by a unique index reported instead of a
+500, a failed delete naming its reason, and a successful delete still reporting
+success.
+
 ## Contact replies
 
 An admin answering a message from `/dashboard/messages` types a title and a body. The title is the subject line of the email that goes out, and it also sits at the top of the message. It used to reach the body only, so every reply left with the default subject, which is the one line most mail clients show in a list.
@@ -221,6 +265,27 @@ text and a right or wrong flag. The reason is the retake: an exam can be taken
 again, so a visible answer key would let anyone walk out with the exam.
 `ExamResultAnswerKeyTest` asserts the correct option's text is absent from a
 wrong answer's page.
+
+### A saved result outlives the code that wrote it
+
+The score and the review reach the result page through the session rather than
+being recomputed, so a page opened right after submitting shows what was
+submitted. That summary also outlives a deploy: a student who submitted before
+an update and opens the result afterwards still carries the summary the older
+code wrote. The review item used to be kept as the question title, the option
+list, the chosen number and the right number. It is now the title, the chosen
+option's text and a right or wrong flag. An older summary reached the page,
+which read a key the new shape never writes, and the result answered with a 500
+instead of the score.
+
+`ExamController::result()` now checks the shape of what it takes out of the
+session before the page reads it. An item has to carry the title, the chosen
+text (or `null` for a question left unanswered) and the verdict. A summary that
+does not is dropped whole, and the page shows the score and the time alone,
+which is what a brand new session shows anyway. `ExamResultSessionShapeTest`
+covers an old shape, a missing verdict, a summary that is not an array, a
+current review that is still shown, a fresh session, and a summary belonging to
+another attempt.
 
 ### One search control
 
@@ -279,6 +344,15 @@ The spinner stops turning, rather than turning more slowly, under
 at all opts out with `data-busy="off"`. Nothing here registers an unload
 handler, which would keep Firefox and Safari from caching the page at all.
 
+A save started from a dialog holds that dialog open. While the request is in
+flight the close and cancel controls are disabled, and Esc and a backdrop click
+are blocked, so the save cannot land on a page she had already left. All of it
+comes back when the request ends, fails, or reaches the two-minute release timer,
+so a request that never returns cannot trap her in a dialog with no way out. A
+dialog with nothing being submitted closes exactly as it did before.
+`ModalBusyGuardTest` holds the guard in the shipped script, since a browser is the
+only place the rest of it can be seen.
+
 ### Required markers follow the validation rules
 
 A field the request requires carries the red asterisk and the browser's
@@ -296,7 +370,10 @@ php vendor/bin/phpunit
 
 What is covered:
 
-- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, and the local seeder (repeatability, no created accounts, and non-local refusal).
+- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, the local seeder (repeatability, no created accounts, and non-local refusal), and a result page still opening when the session holds a summary written by an older version of the review.
+- **Dashboard refusals**: a rejected create reopening its dialog with the reason, create then delete then create the same name, a duplicate refused by a unique index reported instead of a 500, and a failed delete naming its reason.
+- **Image field**: the add and edit dialogs carrying the chosen-file status line, the clear control, the stored picture on an edit page, and the sentences in both languages.
+- **Arabic text**: no Egyptian dialect word in the Arabic language files, no mention of a phone the app does not have, and the token card wording identical on the student and the admin profile.
 - **Unit**: the Arabic/English name normalisation used by the category search.
 
 All fixtures are synthetic and do not use the SQL export or real accounts.
@@ -349,6 +426,25 @@ Worth knowing for anyone changing this later: `role_id` is a required foreign
 key, so removing it from `$fillable` without touching the code that sets it does
 not quietly create role-less accounts, it makes every sign-up fail at the insert.
 The code and the model have to change together.
+
+## Arabic text
+
+The app's Arabic is Modern Standard Arabic. The Egyptian dialect is not used,
+even where it would read friendlier: this text is the app's own voice, the owner
+corrected it more than once, and the rule reaches the short strings a page shows
+on its own, the validation messages and the mail as much as the long paragraphs.
+
+`ArabicLocaleIsFushaTest` reads every string in `resources/lang/ar/` and fails on
+a list of dialect words, matched as whole words so a longer word that happens to
+share the letters is left alone, and it names the file and the key. It also fails
+if an Arabic string mentions a phone or a mobile app: the app has neither, so
+that sentence would describe something that does not exist.
+
+The token card on both profile pages keeps the owner's own wording, and the same
+sentence on both pages: the empty state is «لا توجد رموز دخول نشطة.» and the
+explanation starts «رمز الدخول (Token) يسمح...». The keys are `apiTokensCount`
+and `apiTokensHint`, in `ar/admin.php` and `ar/web.php`, and a test asserts the
+two files agree.
 
 ## Local use only
 
