@@ -131,7 +131,7 @@ The seeder adds the three role rows (`student`, `admin`, `superadmin`), the cont
 
 The command needs the seeder run first, because the role rows have to exist. It sends no mail and sets no shared password.
 
-Keep the local database dedicated to this app. Do not run `migrate:fresh` on a database that holds data you want to keep; it drops every table. Use the migrations and seeder, not the old `skillshub.sql` export: if you have an older clone, do not import or share that export. The server's document root must remain `public/`, never the repository root.
+Keep the local database dedicated to this app. Do not run `migrate:fresh` on a database that holds data you want to keep; it drops every table. The server's document root must remain `public/`, never the repository root.
 
 ## Main pages
 
