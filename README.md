@@ -297,6 +297,7 @@ php vendor/bin/phpunit
 What is covered:
 
 - **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, and the local seeder (repeatability, no created accounts, and non-local refusal).
+- **Arabic text**: no Egyptian dialect word in the Arabic language files, no mention of a phone the app does not have, and the token card wording identical on the student and the admin profile.
 - **Unit**: the Arabic/English name normalisation used by the category search.
 
 All fixtures are synthetic and do not use the SQL export or real accounts.
@@ -349,6 +350,25 @@ Worth knowing for anyone changing this later: `role_id` is a required foreign
 key, so removing it from `$fillable` without touching the code that sets it does
 not quietly create role-less accounts, it makes every sign-up fail at the insert.
 The code and the model have to change together.
+
+## Arabic text
+
+The app's Arabic is Modern Standard Arabic. The Egyptian dialect is not used,
+even where it would read friendlier: this text is the app's own voice, the owner
+corrected it more than once, and the rule reaches the short strings a page shows
+on its own, the validation messages and the mail as much as the long paragraphs.
+
+`ArabicLocaleIsFushaTest` reads every string in `resources/lang/ar/` and fails on
+a list of dialect words, matched as whole words so a longer word that happens to
+share the letters is left alone, and it names the file and the key. It also fails
+if an Arabic string mentions a phone or a mobile app: the app has neither, so
+that sentence would describe something that does not exist.
+
+The token card on both profile pages keeps the owner's own wording, and the same
+sentence on both pages: the empty state is «لا توجد رموز دخول نشطة.» and the
+explanation starts «رمز الدخول (Token) يسمح...». The keys are `apiTokensCount`
+and `apiTokensHint`, in `ar/admin.php` and `ar/web.php`, and a test asserts the
+two files agree.
 
 ## Local use only
 

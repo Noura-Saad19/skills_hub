@@ -159,8 +159,6 @@ class AdminExamController extends Controller
         $path = $ex->img;
 //        dd($path);
 
-        //بصي يا نورا هنا عايزين نخليها تبقي الصورة عنوانها ب 1 و كدا
-
         if ($request->hasFile('img')) {
             // store first, delete after: a failed upload must not cost the image
             // the row is still pointing at
