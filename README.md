@@ -125,7 +125,7 @@ The seeder adds the three role rows (`student`, `admin`, `superadmin`), the cont
 
 ### Accounts you need
 
-- **Student:** register at http://127.0.0.1:8000/register and verify the email before taking a quiz. With `MAIL_MAILER=log`, the verification link is written to `storage/logs/laravel.log`.
+- **Student:** register at http://127.0.0.1:8000/register and verify the email before taking a quiz. Mailtrap delivers the link if you fill in the mail settings in `.env`; if you'd rather skip that, set `MAIL_MAILER=log` and read the link from `storage/logs/laravel.log`.
 - **Admin:** run `php artisan skills-hub:local-admin`, choose `admin`, then enter the name, email and password. It creates a verified admin.
 - **Super admin:** run the same command, choose `superadmin`, then enter the name, email and password. It creates a verified super admin, the only kind of account that can open http://127.0.0.1:8000/dashboard/admins.
 
