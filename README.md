@@ -22,7 +22,7 @@ An online skill-assessment website built with Laravel. Students sign up, verify 
 - Read contact messages and reply by email
 - Super admin only: create admins, promote admin to super admin, demote, delete
 
-There is also a small JSON API (`routes/api.php`) with Sanctum token auth: categories, skills, exams, register, and exam start/submit.
+The JSON API (`routes/api.php`) provides catalogue browsing and token-based exam access for verified students. The API does not return answer keys.
 
 ## How it works
 
@@ -37,9 +37,9 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 5. **Pick a category** from the menu's Categories dropdown, which lists only active categories, at `/categories/show/{id}`. That page lists the category's skills.
 6. **Pick a skill** at `/skills/show/{id}`. That page lists the skill's exams.
 7. **Open an exam** at `/exams/show/{id}`: description, skill, number of questions, duration in minutes, difficulty as stars, and a **Start exam** button.
-8. **Start** posts to `/exams/start/{id}`. This creates the attempt row in `exam_user` and forwards to `/exams/questions/{id}`. The questions page requires an open attempt and the timer in the current session.
+8. **Start** posts to `/exams/start/{id}`. This creates the attempt row in `exam_user` and forwards to `/exams/questions/{id}`. The questions page requires an open attempt. The server stores the timer, so reloading does not restart it.
 9. **Answer** the questions, one radio group per question, then submit the form to `/exams/submit/{id}`.
-10. **Score.** The percentage is calculated, saved on the attempt row with the minutes taken, and shown back on `/exams/show/{id}` as "You finished exam successfully with score X %". The Start button is gone from then on.
+10. **Score.** The percentage is calculated, saved on the attempt row with the minutes taken, and shown on `/exams/result/{id}`. A submitted attempt can only be reopened by an admin.
 11. **Profile** at `/profile` lists every exam the student took with its score and time.
 
 ### Admin walkthrough
@@ -48,7 +48,7 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 2. `/dashboard` itself is a placeholder page; the work happens in the menu items below.
 3. **Categories** at `/dashboard/categories`: add a category in a modal (English and Arabic name), edit it, toggle it active or inactive (inactive categories disappear from the menu), delete it.
 4. **Skills** at `/dashboard/skills`: the same, plus an image. A skill belongs to a category.
-5. **Exams** at `/dashboard/exams`: list, create, edit, delete, toggle active. Creating an exam at `/dashboard/exams/create` asks for English and Arabic name and description, an image, the skill, the number of questions, difficulty (1-5) and duration; it then sends you straight to `/dashboard/exams/create-questions/{id}` to add the questions one by one. A new exam is saved **inactive**. This flag is not enforced on every public page and should not be used to keep content private.
+5. **Exams** at `/dashboard/exams`: list, create, edit, delete, toggle active. Creating an exam at `/dashboard/exams/create` asks for English and Arabic name and description, an image, the skill, the number of questions, difficulty (1-5) and duration; it then sends you straight to `/dashboard/exams/create-questions/{id}` to add the questions one by one. A new exam is saved **inactive**. Public listings and detail pages require the exam, skill and category to be active.
 6. **Students** at `/dashboard/students`: every user with the student role. "Show scores" at `/dashboard/students/show-scores/{id}` lists that student's exams with score, minutes and status, and has a button to close or re-open each one.
 7. **Messages** at `/dashboard/messages`: contact-form submissions. Open one and reply, which emails the address the visitor typed.
 8. **Admins** at `/dashboard/admins` (super admin only): create an admin or super admin, promote, demote, delete.
@@ -56,13 +56,13 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 ### Where a student gets blocked
 
 - **Unverified email.** Verify the address using the link in the email before opening the profile or taking an exam on the website.
-- **Retaking an exam.** A closed attempt prevents a restart. An admin can reopen it from the student's scores page. This workflow is separate from the API, which does not yet enforce the same rules.
+- **Retaking an exam.** A closed attempt prevents a restart. An admin can reopen it from the student's scores page. The web app and the API share the same attempt rules.
 - **Wrong role.** A student who opens `/dashboard` is redirected to `/`, and an admin who opens `/profile` or an exam page is redirected to `/`.
 - **Running out of time.** The server keeps the attempt clock. If a student submits after the exam duration has passed, the attempt is closed with no score and the minutes taken are saved. Re-open the exam from the student's scores page to let them try again.
 
 ## Tech stack
 
-- PHP `^7.3 | ^8.0`, Laravel `^8.75`, Laravel Fortify, Laravel Sanctum
+- PHP 8.2 for the current lock file, Laravel 8, Laravel Fortify, Laravel Sanctum
 - MySQL
 - Blade views, Laravel Mix (webpack)
 - Mailtrap (or any SMTP) for verification and reset emails
@@ -166,16 +166,6 @@ What is covered:
 
 All fixtures are synthetic and do not use the SQL export or real accounts.
 
-## Security notes
+## Local use only
 
-- The old `skillshub.sql` export is removed from this tree but may remain in earlier commits or clones. Treat earlier copies as sensitive; do not import or share them. Removing the file here does not erase Git history.
-- Only use the sample seeder on a dedicated local database. It creates no login credentials. Older revisions included fixed-credential seeders; do not reuse their passwords.
-- The project is on Laravel 8, which no longer gets security fixes. Run it locally for learning and review. Upgrade the framework before hosting it for other people.
-- Keep `APP_DEBUG=false` outside isolated local troubleshooting.
-- Several admin actions (delete, toggle, promote, demote, open and close an exam) are plain links that change data on a GET request. Use non-GET mutations with CSRF protection before exposing the dashboard.
-- The API exam flow needs the same authorization and attempt rules as the web flow and must keep the answer key server-side. Public detail pages also need consistent active-state checks.
-- Uploaded images are stored under `public/uploads`; only JPG, PNG, GIF and WEBP are accepted.
-
-## Deployment status
-
-Public deployment is outside the scope of this revision. Keep the app local until the release blockers above are fixed and the release is reviewed and tested.
+The repository uses Laravel 8, which no longer receives security fixes. Running the local tests does not make it suitable for public hosting. Use the synthetic seeder rather than any earlier copy of `skillshub.sql`; the export is not part of the current tree and earlier copies are sensitive.

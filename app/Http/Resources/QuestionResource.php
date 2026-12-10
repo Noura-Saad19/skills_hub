@@ -22,7 +22,6 @@ class QuestionResource extends JsonResource
             'option_2' => $this->option_2,
             'option_3' => $this->option_3,
             'option_4' => $this->option_4,
-            'right_ans' => $this->right_ans,
 
 
         ];

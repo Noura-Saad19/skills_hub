@@ -26,7 +26,7 @@ Route::middleware('lang')->group(function () {
     // the result page was outside this group, so it was drawn in English even on
     // an Arabic site. start and submit are here for the same reason: they flash
     // translated messages.
-    Route::post('/exams/start/{id}', [\App\Http\Controllers\Web\ExamController::class, 'start'])->middleware(['auth', 'verified', 'student', 'can-enter-exam']);
+    Route::post('/exams/start/{id}', [\App\Http\Controllers\Web\ExamController::class, 'start'])->middleware(['auth', 'verified', 'student']);
     Route::post('/exams/submit/{id}', [\App\Http\Controllers\Web\ExamController::class, 'submit'])->middleware(['auth', 'verified', 'student']);
     Route::get('/exams/result/{id}', [\App\Http\Controllers\Web\ExamController::class, 'result'])->middleware(['auth', 'verified', 'student']);
 
@@ -52,16 +52,16 @@ Route::prefix('dashboard')->middleware(['lang', 'auth', 'verified', 'can-enter-d
     Route::post('/profile/update-password', [\App\Http\Controllers\Admin\AdminProfileController::class, 'updatePassword']);
     Route::get('/categories', [\App\Http\Controllers\Admin\AdminCatController::class, 'index']);
     Route::post('/categories/store', [\App\Http\Controllers\Admin\AdminCatController::class, 'store']);
-    Route::get('/categories/delete/{cat}', [\App\Http\Controllers\Admin\AdminCatController::class, 'delete']);
+    Route::post('/categories/delete/{cat}', [\App\Http\Controllers\Admin\AdminCatController::class, 'delete']);
     Route::post('/categories/update', [\App\Http\Controllers\Admin\AdminCatController::class, 'update']);
-    Route::get('/categories/toggle/{cat}', [\App\Http\Controllers\Admin\AdminCatController::class, 'toggle']);
+    Route::post('/categories/toggle/{cat}', [\App\Http\Controllers\Admin\AdminCatController::class, 'toggle']);
 
 
     Route::get('/skills', [\App\Http\Controllers\Admin\AdminSkillController::class, 'index']);
     Route::post('/skills/store', [\App\Http\Controllers\Admin\AdminSkillController::class, 'store']);
-    Route::get('/skills/delete/{skill}', [\App\Http\Controllers\Admin\AdminSkillController::class, 'delete']);
+    Route::post('/skills/delete/{skill}', [\App\Http\Controllers\Admin\AdminSkillController::class, 'delete']);
     Route::post('/skills/update', [\App\Http\Controllers\Admin\AdminSkillController::class, 'update']);
-    Route::get('/skills/toggle/{skill}', [\App\Http\Controllers\Admin\AdminSkillController::class, 'toggle']);
+    Route::post('/skills/toggle/{skill}', [\App\Http\Controllers\Admin\AdminSkillController::class, 'toggle']);
 
 
     Route::get('/exams', [\App\Http\Controllers\Admin\AdminExamController::class, 'index']);
@@ -79,24 +79,24 @@ Route::prefix('dashboard')->middleware(['lang', 'auth', 'verified', 'can-enter-d
     Route::post('/exams/update-questions/{exam}/{question}', [\App\Http\Controllers\Admin\AdminExamController::class, 'updateQuestions']);
 
 
-    Route::get('/exams/delete/{exam}', [\App\Http\Controllers\Admin\AdminExamController::class, 'delete']);
+    Route::post('/exams/delete/{exam}', [\App\Http\Controllers\Admin\AdminExamController::class, 'delete']);
     Route::post('/exams/update', [\App\Http\Controllers\Admin\AdminExamController::class, 'update']);
-    Route::get('/exams/toggle/{exam}', [\App\Http\Controllers\Admin\AdminExamController::class, 'toggle']);
+    Route::post('/exams/toggle/{exam}', [\App\Http\Controllers\Admin\AdminExamController::class, 'toggle']);
 
     Route::get('/students', [\App\Http\Controllers\Admin\AdminStudentController::class, 'index']);
     Route::get('/students/show-scores/{id}', [\App\Http\Controllers\Admin\AdminStudentController::class, 'showScores']);
 
-    Route::get('/students/open-exam/{studentId}/{examId}', [\App\Http\Controllers\Admin\AdminStudentController::class, 'openExam']);
-    Route::get('/students/close-exam/{studentId}/{examId}', [\App\Http\Controllers\Admin\AdminStudentController::class, 'closeExam']);
+    Route::post('/students/open-exam/{studentId}/{examId}', [\App\Http\Controllers\Admin\AdminStudentController::class, 'openExam']);
+    Route::post('/students/close-exam/{studentId}/{examId}', [\App\Http\Controllers\Admin\AdminStudentController::class, 'closeExam']);
 
 
     Route::middleware('superadmin')->group(function () {
         Route::get('/admins', [\App\Http\Controllers\Admin\AdminController::class, 'index']);
         Route::get('/admins/create', [\App\Http\Controllers\Admin\AdminController::class, 'create']);
         Route::post('/admins/store', [\App\Http\Controllers\Admin\AdminController::class, 'store']);
-        Route::get('/admins/promote/{id}', [\App\Http\Controllers\Admin\AdminController::class, 'promote']);
-        Route::get('/admins/demote/{id}', [\App\Http\Controllers\Admin\AdminController::class, 'demote']);
-        Route::get('/admins/delete/{user}', [\App\Http\Controllers\Admin\AdminController::class, 'delete']);
+        Route::post('/admins/promote/{id}', [\App\Http\Controllers\Admin\AdminController::class, 'promote']);
+        Route::post('/admins/demote/{id}', [\App\Http\Controllers\Admin\AdminController::class, 'demote']);
+        Route::post('/admins/delete/{user}', [\App\Http\Controllers\Admin\AdminController::class, 'delete']);
 
     });
 

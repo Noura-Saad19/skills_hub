@@ -31,9 +31,7 @@ class AdminSkillController extends Controller
         if($request->hasfile('img'))
         {
             $file = $request->file('img');
-            $extension = $file->guessExtension();
-            $filename = time().'.'.$extension;
-            $file->move('uploads/', $filename);
+            $filename = \App\Services\RasterUpload::store($file);
             $request->img = $filename;
         }
 
@@ -92,9 +90,7 @@ class AdminSkillController extends Controller
                 File::delete($destination);
             }
             $file = $request->file('img');
-            $extension = $file->guessExtension();
-            $filename = time().'.'.$extension;
-            $file->move('uploads/', $filename);
+            $filename = \App\Services\RasterUpload::store($file);
             $request->img = $filename;
 
         } else {

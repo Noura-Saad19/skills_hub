@@ -37,4 +37,8 @@ class Skill extends Model
         return $query->where('active',1);
     }
 
+    public function scopePublished($query)
+    {
+        return $query->active()->whereHas('cat', fn ($parent) => $parent->active());
+    }
 }

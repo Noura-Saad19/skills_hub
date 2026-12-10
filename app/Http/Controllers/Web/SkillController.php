@@ -9,17 +9,17 @@ use Illuminate\Http\Request;
 class SkillController extends Controller
 {
     public function show($id, Request $request){
-        $data['skill'] = Skill::findOrFail($id);
+        $data['skill'] = Skill::published()->findOrFail($id);
 
         // the page lists the exams of this skill, so the search filters that list
         $search = trim((string) $request->get('q', ''));
         $data['search'] = $search;
-        $data['exams'] = $data['skill']->exams;
+        $data['exams'] = $data['skill']->exams()->active()->get();
 
         if ($search !== '') {
             $needle = $this->normalise($search);
 
-            $data['exams'] = $data['skill']->exams
+            $data['exams'] = $data['skill']->exams()->active()->get()
                 ->filter(function ($exam) use ($needle) {
                     // both languages are searched, so a student can type either one.
                     // mb_strpos, not str_contains: this project allows PHP 7.3.
