@@ -192,6 +192,20 @@ Keep the local database dedicated to this app. Do not run `migrate:fresh` on a d
 
 Category, skill and exam names and descriptions are stored as JSON with `en` and `ar` keys.
 
+## Uploaded images
+
+Category, skill and exam pictures are files in `public/uploads`, with only the generated name kept in the `img` column. `App\Services\RasterUpload` owns both directions: `store()` writes a new file under a random name and takes the extension from the image type rather than from the name the browser sent, and `delete()` removes one.
+
+Deleting a skill or an exam removes its picture, and replacing one removes the file it replaced. That is worth saying because it did not happen before: the old code asked about `'uploads/'.$name`, a path relative to the project root instead of `public/`, so the check never found the file and every replaced or deleted image stayed on disk. Exam deletion had the block commented out altogether, so an exam's picture outlived the exam.
+
+Two behaviours to keep in mind when touching this: a name whose file is already gone is not an error, since the row can outlive its file, and the stored value is treated as a name rather than a path, so a row cannot reach outside `public/uploads`.
+
+Deleting a picture is permanent. There is no trash folder and no restore.
+
+## Contact replies
+
+An admin answering a message from `/dashboard/messages` types a title and a body. The title is the subject line of the email that goes out, and it also sits at the top of the message. It used to reach the body only, so every reply left with the default subject, which is the one line most mail clients show in a list.
+
 ## Tests
 
 The test configuration selects SQLite in memory. Use a separate checkout or runtime with no production database credentials, make sure configuration is not cached, and run from the repository root with `pdo_sqlite` enabled:
@@ -202,7 +216,7 @@ php vendor/bin/phpunit
 
 What is covered:
 
-- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, and the local seeder (repeatability, no created accounts, and non-local refusal).
+- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, and the local seeder (repeatability, no created accounts, and non-local refusal).
 - **Unit**: the Arabic/English name normalisation used by the category search.
 
 All fixtures are synthetic and do not use the SQL export or real accounts.

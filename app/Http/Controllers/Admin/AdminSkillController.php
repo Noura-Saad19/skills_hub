@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Cat;
 use App\Models\Skill;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\File;
+use App\Services\RasterUpload;
 use Illuminate\Support\Facades\Storage;
 
 class AdminSkillController extends Controller
@@ -31,7 +31,7 @@ class AdminSkillController extends Controller
         if($request->hasfile('img'))
         {
             $file = $request->file('img');
-            $filename = \App\Services\RasterUpload::store($file);
+            $filename = RasterUpload::store($file);
             $request->img = $filename;
         }
 
@@ -51,12 +51,9 @@ class AdminSkillController extends Controller
     public function delete(Skill $skill, Request $request)
     {
         try {
-            $path = $skill->img;
-            $destination = 'uploads/'.$path;
-            if(File::exists($destination))
-            {
-                File::delete($destination);
-            }
+            // the row and its image go together; a missing file is not a reason
+            // to leave the row behind
+            RasterUpload::delete($skill->img);
             $skill->delete();
             $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
@@ -82,19 +79,13 @@ class AdminSkillController extends Controller
         ]);
 
         $skill = Skill::findOrFail($request->id);
-        $path = $skill->img;
-        if ($request->hasFile('img')) {
-            $destination = 'uploads/'.$path;
-            if(File::exists($destination))
-            {
-                File::delete($destination);
-            }
-            $file = $request->file('img');
-            $filename = \App\Services\RasterUpload::store($file);
-            $request->img = $filename;
+        $previous = $skill->img;
 
-        } else {
-            $request->img = $path;
+        if ($request->hasFile('img')) {
+            // store first, delete after: a failed upload must not cost the image
+            // the row is still pointing at
+            $skill->img = RasterUpload::store($request->file('img'));
+            RasterUpload::delete($previous);
         }
 
         $skill->update([
@@ -102,7 +93,7 @@ class AdminSkillController extends Controller
                 'en' => $request->name_en,
                 'ar' => $request->name_ar,
             ]),
-            'img' => $request->img,
+            'img' => $skill->img,
             'cat_id' => $request->cat_id,
         ]);
         $request->session()->flash('msg', __('admin.rowUpdated'));
