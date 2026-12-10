@@ -44,11 +44,14 @@
                         @include('web.inc.messages')
                         <form method="post" action="{{url('login')}}">
                             @csrf
-                            <input class="input" type="email" name="email" value="{{ old('email') }}"
+                            <label for="email" style="display:block;margin-bottom:6px">{{__('web.email')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input id="email" class="input" type="email" name="email" value="{{ old('email') }}"
                                    placeholder="{{__('web.email')}}" required>
-                            <input class="input" type="password" name="password"
+                            <label for="password" style="display:block;margin-bottom:6px">{{__('web.password')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                            <input id="password" class="input" type="password" name="password"
                                    placeholder="{{__('web.password')}}" required>
-                            <input type="checkbox" name="remember" id="">{{__('web.remMe')}}
+                            <input type="checkbox" name="remember" id="remember">
+                            <label for="remember">{{__('web.remMe')}}</label>
                             <br>
                             <button type="submit"
                                     class="main-button icon-button pull-right">{{__('web.signin')}}</button>

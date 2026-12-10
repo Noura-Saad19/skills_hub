@@ -82,12 +82,12 @@
                                 </div>
                                 <div class="card-body">
                                     <div class="form-group">
-                                        <label for="profile_name">@lang('admin.name')</label>
+                                        <label for="profile_name">@lang('admin.name') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <input class="form-control" type="text" id="profile_name" name="name"
                                                value="{{ old('name', $admin->name) }}" autocomplete="name" required>
                                     </div>
                                     <div class="form-group">
-                                        <label for="profile_email">@lang('admin.email')</label>
+                                        <label for="profile_email">@lang('admin.email') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <input class="form-control" type="email" id="profile_email" name="email"
                                                value="{{ old('email', $admin->email) }}" autocomplete="email" required>
                                     </div>
@@ -129,7 +129,7 @@
                                         </div>
                                     @endif
                                     <div class="form-group">
-                                        <label for="new_password">@lang('admin.newPassword')</label>
+                                        <label for="new_password">@lang('admin.newPassword') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <div class="password-field">
                                             <input class="form-control" type="password" id="new_password"
                                                    name="password" autocomplete="new-password" required>
