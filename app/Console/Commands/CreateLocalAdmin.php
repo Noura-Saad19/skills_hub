@@ -38,7 +38,7 @@ class CreateLocalAdmin extends Command
         $fields = [
             'name' => $this->ask('Name'),
             'email' => $this->ask('Email address (use a local test address)'),
-            'password' => $this->secret('Choose a local password (at least 12 characters)', false),
+            'password' => $this->secret(sprintf('Choose a local password (at least %d characters)', PasswordRules::MIN), false),
         ];
         $fields['password_confirmation'] = $this->secret('Confirm your local password', false);
 
