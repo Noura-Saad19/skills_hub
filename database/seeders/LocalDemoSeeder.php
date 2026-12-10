@@ -8,19 +8,33 @@ use App\Models\Question;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\Skill;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 use RuntimeException;
 
 class LocalDemoSeeder extends Seeder
 {
+    /**
+     * Local-only dashboard accounts. Passwords are generated on every run and
+     * printed to the console once, so no password lives in the repository.
+     *
+     * @var array<int, array{role: string, name: string, email: string}>
+     */
+    private const ACCOUNTS = [
+        ['role' => 'superadmin', 'name' => 'Local Super Admin', 'email' => 'superadmin@example.test'],
+        ['role' => 'admin', 'name' => 'Local Admin', 'email' => 'admin@example.test'],
+    ];
+
     public function run(): void
     {
         if (! app()->environment('local')) {
             throw new RuntimeException('LocalDemoSeeder runs only in the local environment. Use a dedicated local database.');
         }
 
-        DB::transaction(function () {
+        $accounts = DB::transaction(function () {
             foreach (['superadmin', 'admin', 'student'] as $name) {
                 Role::firstOrCreate(['name' => $name]);
             }
@@ -65,7 +79,80 @@ class LocalDemoSeeder extends Seeder
                     'right_ans' => $answer,
                 ]);
             }
+
+            return $this->createLocalAccounts();
         });
+
+        $this->reportAccounts($accounts);
+    }
+
+    /**
+     * Create the local super admin and admin if they are missing. An account
+     * that already exists keeps its password, so rerunning the seeder never
+     * locks anyone out of an account they already use.
+     *
+     * @return array<int, array{email: string, password: string|null}>
+     */
+    private function createLocalAccounts(): array
+    {
+        $accounts = [];
+
+        foreach (self::ACCOUNTS as $account) {
+            if (User::where('email', $account['email'])->exists()) {
+                $accounts[] = ['email' => $account['email'], 'password' => null];
+                continue;
+            }
+
+            $role = Role::where('name', $account['role'])->firstOrFail();
+            $password = $this->newPassword();
+
+            User::forceCreate([
+                'name' => $account['name'],
+                'email' => $account['email'],
+                'password' => Hash::make($password),
+                'role_id' => $role->id,
+                'email_verified_at' => now(),
+            ]);
+
+            $accounts[] = ['email' => $account['email'], 'password' => $password];
+        }
+
+        return $accounts;
+    }
+
+    /**
+     * @param  array<int, array{email: string, password: string|null}>  $accounts
+     */
+    private function reportAccounts(array $accounts): void
+    {
+        if ($this->command === null) {
+            return;
+        }
+
+        $output = $this->command->getOutput();
+        $output->writeln('<info>Local demo accounts:</info>');
+
+        $created = 0;
+
+        foreach ($accounts as $account) {
+            if ($account['password'] === null) {
+                $output->writeln(sprintf('  %s already exists, password left unchanged', $account['email']));
+
+                continue;
+            }
+
+            $created++;
+            $output->writeln(sprintf('  %s  password: %s', $account['email'], $account['password']));
+        }
+
+        if ($created > 0) {
+            $output->writeln('Passwords are generated per run and are not stored in the repository.');
+        }
+    }
+
+    private function newPassword(): string
+    {
+        return Str::random(16).random_int(1000, 9999).'!';
     }
 
     private function translated(string $english, string $arabic): string
