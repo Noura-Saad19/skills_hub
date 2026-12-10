@@ -73,6 +73,7 @@ return [
     'timeMins' => 'Time (mins.)',
     'date' => 'Date',
     'noExams' => 'You have not taken any exam yet.',
+    'resultLink' => 'View result',
     'examAlreadySubmitted' => 'You have already submitted this exam.',
     'examAttemptClosed' => 'This attempt is closed. Ask an administrator to reopen it if you need to retry.',
     'examTimeEnded' => 'Time ran out before you submitted. Ask an administrator to reopen the exam if you need to retry.',
@@ -91,6 +92,8 @@ return [
     'reviewTitle' => 'Question review',
     'yourAnswer' => 'Your answer',
     'correctAnswer' => 'Correct answer',
+    'answerCorrect' => 'Correct',
+    'answerWrong' => 'Wrong',
     'notAnswered' => 'Not answered',
 
     //back buttons
