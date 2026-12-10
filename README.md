@@ -69,18 +69,18 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 
 ## Requirements
 
-- PHP 8.2 with the usual Laravel extensions in an isolated dev environment. This lock file does not install on PHP 8.1. The application is still on unsupported Laravel 8; this is local test compatibility, not a production recommendation. Enable `pdo_sqlite` for tests.
+- PHP 8.2 with the usual Laravel extensions and `pdo_mysql` in an isolated dev environment. This lock file does not install on PHP 8.1. The application is still on unsupported Laravel 8; this is local test compatibility, not a production recommendation. Enable `pdo_sqlite` for tests.
 - Composer
-- MySQL (or MariaDB)
+- MySQL 8 (the fresh install was smoke-tested on 8.0.46)
 - Node.js and npm, only if you want to change the CSS or JS
 
 ## Local setup
 
-The Laravel app is in the `skill_hub` folder.
+The Laravel app is at the repository root. While the repository is private, clone from a GitHub account with access.
 
 ```bash
 git clone https://github.com/Noura-Saad19/skills_hub.git
-cd skills_hub/skill_hub
+cd skills_hub
 composer install
 cp .env.example .env
 php artisan key:generate
@@ -90,15 +90,17 @@ The compiled CSS and JS are already committed in `public/`, so `npm` is not need
 
 Keep `composer.lock` intact for a repeatable install. If the locked dependencies do not support your PHP version, use an isolated compatible runtime, or upgrade the framework and dependencies as a separate change. Do not bypass Composer's platform checks.
 
-Create an empty MySQL database (for example `skillshub`), then edit `.env`:
+Create a dedicated empty local MySQL database (for example `skillshub_local`) and use a database account with access only to that database. Replace the DB and mail placeholders in `.env`:
 
 ```env
+APP_ENV=local
+APP_URL=http://127.0.0.1:8000
 DB_CONNECTION=mysql
 DB_HOST=127.0.0.1
 DB_PORT=3306
-DB_DATABASE=skillshub
-DB_USERNAME=root
-DB_PASSWORD=
+DB_DATABASE=skillshub_local
+DB_USERNAME=your_local_db_user
+DB_PASSWORD=your_local_db_password
 
 MAIL_MAILER=smtp
 MAIL_HOST=sandbox.smtp.mailtrap.io
@@ -112,23 +114,21 @@ Use a local mail catcher or an SMTP sandbox for verification and reset emails. D
 
 ## Database and sample data
 
-Apply migrations to the new local database:
+Run from the repository root against the dedicated local database:
 
 ```bash
 php artisan migrate
-```
-
-Migrations create the schema, not the sample content. The web app expects the role records and site settings to exist; catalogue pages also need sample categories, skills, exams, and questions. The current seeders create fixed-credential accounts. If you need the existing sample data for local review, use a separate, empty, disposable database with no real data, and keep the app bound to loopback. Do not run `db:seed` against a persistent database. `migrate:fresh` drops all tables in the selected database.
-
-Do not import `skillshub.sql`. It is a sensitive database export, not test or demo data.
-
-## Run
-
-```bash
+php artisan db:seed --class=LocalDemoSeeder
 php artisan serve --host=127.0.0.1
 ```
 
-Open http://127.0.0.1:8000. The admin dashboard is at http://127.0.0.1:8000/dashboard.
+The seeder creates the roles, dummy contact settings, and a bilingual sample PHP quiz with three questions. It only runs with `APP_ENV=local`, does not create accounts or send mail, and can be rerun without duplicating its own sample records. Use a dedicated local database. Do not use `migrate:fresh` on a database with data you want to keep; it drops all tables.
+
+Open http://127.0.0.1:8000. Try the sample category and skill, or register a student with a test address and click the verification link in your local mail catcher or SMTP sandbox before taking the quiz.
+
+For a local dashboard login, run `php artisan skills-hub:local-admin` interactively and choose a local email and password. It creates a verified admin in the selected local database. It does not create a super admin, send mail, or set a shared password. Sign in and open http://127.0.0.1:8000/dashboard.
+
+Use the migrations and seeder, not the old `skillshub.sql` export. If you have an older clone, do not import or share that export. The server's document root must remain `public/`, never the repository root.
 
 ## Main pages
 
@@ -153,7 +153,7 @@ Category, skill and exam names and descriptions are stored as JSON with `en` and
 
 ## Tests
 
-The test configuration selects SQLite in memory. Use a separate checkout or runtime with no production database credentials, make sure configuration is not cached, and run from `skill_hub` with `pdo_sqlite` enabled:
+The test configuration selects SQLite in memory. Use a separate checkout or runtime with no production database credentials, make sure configuration is not cached, and run from the repository root with `pdo_sqlite` enabled:
 
 ```bash
 php vendor/bin/phpunit
@@ -161,15 +161,15 @@ php vendor/bin/phpunit
 
 What is covered:
 
-- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), the contact form (stores a message, rejects bad input, rate limit), language switching, and the category search.
+- **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), the contact form (stores a message, rejects bad input, rate limit), language switching, category search, and the local seeder (repeatability, no created accounts, and non-local refusal).
 - **Unit**: the Arabic/English name normalisation used by the category search.
 
 All fixtures are synthetic and do not use the SQL export or real accounts.
 
 ## Security notes
 
-- Do not import `skillshub.sql` anywhere. It may contain account data and password hashes. It is tracked in the repository and its history; removing the file in one commit will not remove earlier copies.
-- Seeders create accounts with fixed credentials. Use them on a throwaway local database only, and never run `php artisan db:seed` against a database that holds anything you care about.
+- The old `skillshub.sql` export is removed from this tree but may remain in earlier commits or clones. Treat earlier copies as sensitive; do not import or share them. Removing the file here does not erase Git history.
+- Only use the sample seeder on a dedicated local database. It creates no login credentials. Older revisions included fixed-credential seeders; do not reuse their passwords.
 - The project is on Laravel 8, which no longer gets security fixes. Run it locally for learning and review. Upgrade the framework before hosting it for other people.
 - Keep `APP_DEBUG=false` outside isolated local troubleshooting.
 - Several admin actions (delete, toggle, promote, demote, open and close an exam) are plain links that change data on a GET request. Use non-GET mutations with CSRF protection before exposing the dashboard.
