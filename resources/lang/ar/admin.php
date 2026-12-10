@@ -131,4 +131,10 @@ return [
     'descriptionEn' => 'الوصف (انجليزي)',
     'descriptionAr' => 'الوصف (عربي)',
 
+    // app access: the API tokens an account has handed out
+    'apiTokens' => 'دخول التطبيقات',
+    'apiTokensCount' => '{0} لا توجد رموز نشطة|{1} رمز واحد نشط|[2,10] :count رموز نشطة|[11,*] :count رمزًا نشطًا',
+    'apiTokensHint' => 'الرمز بيخلي التطبيق فاضل داخل من غير كلمة السر. إلغاؤه بيخرج كل تطبيق وجهاز، لكن المتصفح اللي إنت عليه دلوقتي بيفضل داخل.',
+    'apiTokensRevoke' => 'إلغاء كل الرموز',
+    'apiTokensConfirm' => 'تلغي كل الرموز؟ كل تطبيق داخل برمز هيحتاج يسجل دخول تاني.',
 ];

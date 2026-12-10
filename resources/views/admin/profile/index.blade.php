@@ -163,6 +163,28 @@
                             </form>
                         </div>
                     </div>
+
+                    {{-- the API tokens this account holds. A token is a password
+                         that never changes, so there has to be one control that
+                         cuts all of them off from here --}}
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title m-0">@lang('admin.apiTokens')</h3>
+                            </div>
+                            <div class="card-body">
+                                <p class="mb-3">
+                                    <strong>{{ trans_choice('admin.apiTokensCount', $tokenCount, ['count' => $tokenCount]) }}</strong>
+                                    @lang('admin.apiTokensHint')
+                                </p>
+                                <form method="post" action="{{url('profile/tokens/revoke')}}"
+                                      onsubmit="return confirm(@json(__('admin.apiTokensConfirm')))">
+                                    @csrf
+                                    <button type="submit" class="btn btn-danger">@lang('admin.apiTokensRevoke')</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>

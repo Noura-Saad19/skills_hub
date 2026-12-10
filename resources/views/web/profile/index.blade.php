@@ -97,6 +97,32 @@
             font-weight: 400;
         }
 
+        /* the tokens card: the same frame as the results card, with room for a
+           sentence and one button */
+        .token-card {
+            margin-top: 24px;
+            padding: 24px;
+        }
+
+        .token-card__title {
+            margin: 0 0 8px;
+            color: #374050;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .token-card__hint {
+            margin: 0 0 16px;
+            color: #798696;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .token-card__count {
+            color: #374050;
+            font-weight: 700;
+        }
+
         /* empty state: one centred block in the card, never a stray line in a cell */
         .table-empty {
             padding: 48px 15px !important;
@@ -190,6 +216,15 @@
 
         <!-- container -->
         <div class="container">
+
+            {{-- the revoke button answers here: a flash set by the controller had
+                 nowhere to show on this page before --}}
+            <div class="row">
+                <div class="col-md-10 col-md-offset-1">
+                    @include('web.inc.messages')
+                </div>
+            </div>
+
             <!-- row -->
             <div class="row">
                 <div class="col-md-10 col-md-offset-1">
@@ -240,6 +275,22 @@
                                 </tbody>
                             </table>
                         </div>
+                    </div>
+
+                    {{-- every API token this account holds, cut off at once: a
+                         token is a password that never changes, so the way out
+                         cannot depend on the device that holds it --}}
+                    <div class="profile-card token-card">
+                        <h3 class="token-card__title">{{__('web.apiTokens')}}</h3>
+                        <p class="token-card__hint">
+                            <span class="token-card__count">{{ trans_choice('web.apiTokensCount', $tokenCount, ['count' => $tokenCount]) }}</span>
+                            {{__('web.apiTokensHint')}}
+                        </p>
+                        <form method="post" action="{{url('profile/tokens/revoke')}}"
+                              onsubmit="return confirm(@json(__('web.apiTokensConfirm')))">
+                            @csrf
+                            <button type="submit" class="main-button">{{__('web.apiTokensRevoke')}}</button>
+                        </form>
                     </div>
 
                 </div>
