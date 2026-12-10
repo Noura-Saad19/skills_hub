@@ -104,6 +104,7 @@ return[
     'searchBtn' => 'بحث',
     'clearSearch' => 'مسح',
     'busy' => 'جارٍ التنفيذ، انتظر قليلاً...',
+    'searchFailed' => 'لم يكتمل البحث. تحقّق من اتصالك وحاول مرة أخرى.',
     'searchSkillPlaceholder' => 'ابحث في اختبارات هذه المهارة',
     'searching' => 'جارٍ البحث...',
     'searchResults' => 'نتائج البحث عن',

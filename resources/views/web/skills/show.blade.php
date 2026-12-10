@@ -153,7 +153,14 @@
                         </div>
                     </div>
 
-                    <div id="exam-results" aria-live="polite">
+                    <p id="exam-search-error" class="search-error" role="status" aria-live="polite"
+                       data-msg-failed="{{ __('web.searchFailed') }}"></p>
+
+                    <div id="exam-results" aria-live="polite"
+                         data-search-ajax data-search-form="exam-search-form"
+                         data-search-input="exam-search-input"
+                         data-search-button="exam-search-btn"
+                         data-search-notice="exam-search-error">
                     @if($search !== '')
                         <h3 class="search-results-title">{{__('web.searchResults')}}: <span>{{$search}}</span></h3>
                     @endif
@@ -207,111 +214,5 @@
 @endsection
 
 @section('scripts')
-    <script>
-        /* Search on Enter or on the button only: one request per deliberate
-           search, and nothing at all while she types. The page is fetched again
-           with ?q= and only the results block is swapped in, so the cards come
-           from the same Blade markup the server renders. The address bar keeps
-           up, so a result can be shared or reloaded, and the button waits,
-           disabled, until the request lands. Without fetch the form still
-           submits the old way. */
-        (function () {
-            var form = document.getElementById('exam-search-form');
-            var input = document.getElementById('exam-search-input');
-            var results = document.getElementById('exam-results');
-            var button = document.getElementById('exam-search-btn');
-
-            if (!form || !input || !results || !window.fetch || !window.DOMParser) {
-                return;
-            }
-
-            var action = form.getAttribute('action');
-            var controller = null;
-            var seq = 0;                     // numbers the requests, so only the newest ends the wait
-            var shown = input.value.trim();  // the query whose results are on screen
-            var pending = null;              // the query on its way, if any
-
-            // the button's waiting state comes from the one shared script
-            function busy(on) {
-                if (window.FormBusy && form) {
-                    window.FormBusy[on ? 'start' : 'stop'](form);
-                    return;
-                }
-
-                if (button) {
-                    button.disabled = on;
-                    button.classList.toggle('is-loading', on);
-                }
-            }
-
-            function urlFor(query) {
-                return query === '' ? action : action + '?q=' + encodeURIComponent(query);
-            }
-
-            function load(query) {
-                if (query === shown || query === pending) {
-                    return;
-                }
-
-                // drop the request that is still on its way, so a slow answer for an
-                // old query cannot land on top of a newer one
-                if (controller) {
-                    controller.abort();
-                }
-
-                controller = window.AbortController ? new AbortController() : null;
-
-                var mine = ++seq;
-                pending = query;
-                busy(true);
-
-                var url = urlFor(query);
-                var options = {
-                    credentials: 'same-origin',
-                    headers: {'X-Requested-With': 'XMLHttpRequest'}
-                };
-
-                if (controller) {
-                    options.signal = controller.signal;
-                }
-
-                fetch(url, options)
-                    .then(function (response) {
-                        return response.text();
-                    })
-                    .then(function (html) {
-                        var fresh = new DOMParser().parseFromString(html, 'text/html')
-                            .getElementById('exam-results');
-
-                        if (!fresh) {
-                            return;
-                        }
-
-                        results.innerHTML = fresh.innerHTML;
-                        shown = query;
-
-                        if (window.history && window.history.replaceState) {
-                            window.history.replaceState(null, '', url);
-                        }
-                    })
-                    .catch(function () {
-                        // cancelled or offline: leave what is on screen alone
-                    })
-                    .then(function () {
-                        // an older request finishing late must not free the button
-                        if (mine === seq) {
-                            pending = null;
-                            busy(false);
-                        }
-                    });
-            }
-
-            // Enter in the box and the button both submit the form, so one
-            // deliberate search is one request and typing costs nothing
-            form.addEventListener('submit', function (event) {
-                event.preventDefault();
-                load(input.value.trim());
-            });
-        })();
-    </script>
+    <script src="{{asset('web/js/search-ajax.js')}}"></script>
 @endsection

@@ -230,6 +230,22 @@ stops being the right choice if that list is ever paginated, or if it grows past
 a few thousand rows, where the page itself is the cost; at that point the filter
 belongs on the server with a query of its own.
 
+### Search that does not go through says so
+
+The category and skill searches fetch the page again and swap in only the results
+block. That script used to be written out inline on both pages, in two copies
+that could drift apart; it is now `public/web/js/search-ajax.js`, and a results
+block joins it with `data-search-ajax` plus the ids of its form, input, button and
+notice.
+
+A search that fails used to leave the page exactly as it was, which reads as
+"nothing matched" when it really means "the request never landed". A dropped
+connection, an error status, or a page that comes back without the results block
+now fills a notice above the results: `role="status"` with `aria-live="polite"`,
+so it is announced and not only shown, and it is cleared as soon as a search
+succeeds. A request dropped because a newer one started is not a failure and says
+nothing.
+
 ### A waiting state on every save and search
 
 `public/js/form-busy.js` is loaded by both layouts and owns that state in one

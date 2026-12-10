@@ -129,4 +129,32 @@ class SearchControlTest extends TestCase
         $this->from('/')->get('/lang/set/ar')->assertRedirect();
         $this->get('/categories/show/1')->assertSee('data-msg-busy="' . __('web.busy', [], 'ar') . '"', false);
     }
+
+    public function test_a_search_that_fails_says_so_in_a_polite_live_region()
+    {
+        // both pages that search over ajax carry the same notice and the one
+        // shared script, so a failure cannot go silent on one of them
+        foreach (['/categories/show/1', '/skills/show/1'] as $page) {
+            $response = $this->get($page)->assertOk();
+            $response->assertSee('id="exam-search-error"', false);
+            $response->assertSee('class="search-error"', false);
+            $response->assertSee('role="status"', false);
+            $response->assertSee('aria-live="polite"', false);
+            $response->assertSee('data-msg-failed="' . __('web.searchFailed') . '"', false);
+            $response->assertSee('data-search-ajax', false);
+            $response->assertSee('web/js/search-ajax.js', false);
+
+            // the notice holds no text until something fails
+            $this->assertStringNotContainsString(
+                'data-msg-failed="' . __('web.searchFailed') . '">' . __('web.searchFailed'),
+                $response->getContent()
+            );
+        }
+
+        $this->assertNotSame(
+            __('web.searchFailed', [], 'en'),
+            __('web.searchFailed', [], 'ar'),
+            'the notice must be written, not left in one language'
+        );
+    }
 }

@@ -107,6 +107,7 @@ return [
     'searchBtn' => 'Search',
     'clearSearch' => 'Clear',
     'busy' => 'Working, please wait...',
+    'searchFailed' => 'The search did not go through. Check your connection and try again.',
     'searchSkillPlaceholder' => 'Search the exams of this skill',
     'searching' => 'Searching...',
     'searchResults' => 'Results for',
