@@ -135,6 +135,10 @@ return [
     'rowNotDeleted' => 'This row cannot be deleted',
     'examFinished' => 'You finished the exam successfully with a score of :score%',
 
+    //browser validation messages (native ones follow the browser's language, not the page)
+    'requiredField' => 'Please fill out this field.',
+    'invalidEmail' => 'Please enter a valid email address.',
+
     //footer
     'footerCopyright' => '© Copyright 2021. All Rights Reserved. | Made with :heart by :brand',
 ];

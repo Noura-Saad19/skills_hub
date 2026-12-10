@@ -73,13 +73,13 @@
                                 @csrf
                                 <div class="card-body">
                                     <div class="form-group">
-                                        <label>@lang('admin.title')</label>
+                                        <label>@lang('admin.title') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <input class="form-control" type="text" name="title"
                                                value="{{ old('title') }}" required>
 
                                     </div>
                                     <div class="form-group">
-                                        <label>@lang('admin.body')</label>
+                                        <label>@lang('admin.body') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <textarea class="form-control" rows="5" name="body" required>{{ old('body') }}</textarea>
                                     </div>
 

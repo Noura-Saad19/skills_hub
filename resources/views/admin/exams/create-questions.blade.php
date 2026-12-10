@@ -43,7 +43,7 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.title')</label>
+                                                <label>@lang('admin.title') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <input type="text" class="form-control" name="titles[]"
                                                        value="{{ old('titles.' . ($i - 1)) }}" required>
                                             </div>
@@ -51,14 +51,14 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.rightAns')</label>
+                                                <label>@lang('admin.rightAns') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <input type="number" class="form-control" name="right_ans[]"
                                                        value="{{ old('right_ans.' . ($i - 1)) }}" required>
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
+                                                <label>@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <input type="text" class="form-control" name="options_1s[]"
                                                        value="{{ old('options_1s.' . ($i - 1)) }}" required>
                                             </div>
@@ -66,14 +66,14 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
+                                                <label>@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <input type="text" class="form-control" name="options_2s[]"
                                                        value="{{ old('options_2s.' . ($i - 1)) }}" required>
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
+                                                <label>@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <input type="text" class="form-control" name="options_3s[]"
                                                        value="{{ old('options_3s.' . ($i - 1)) }}" required>
                                             </div>
@@ -81,7 +81,7 @@
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
+                                                <label>@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
                                                 <input type="text" class="form-control" name="options_4s[]"
                                                        value="{{ old('options_4s.' . ($i - 1)) }}" required>
                                             </div>

@@ -44,7 +44,7 @@
                         @include('web.inc.messages')
                         <form method="post" action="{{url('forgot-password')}}">
                             @csrf
-                            <label for="email" style="display:block;margin-bottom:6px">{{__('web.email')}}</label>
+                            <label for="email" style="display:block;margin-bottom:6px">{{__('web.email')}} <span class="text-danger" aria-hidden="true">*</span></label>
                             <input id="email" class="input" type="email" name="email"
                                    value="{{ old('email') }}" placeholder="{{__('web.email')}}" required>
                             <button type="submit"
