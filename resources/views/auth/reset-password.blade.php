@@ -46,13 +46,13 @@
                             @csrf
                             <label for="email" style="display:block;margin-bottom:6px">{{__('web.email')}}</label>
                             <input id="email" class="input" type="email" name="email"
-                                   placeholder="{{__('web.email')}}">
+                                   value="{{ old('email') }}" placeholder="{{__('web.email')}}" required>
                             <label for="password" style="display:block;margin-bottom:6px">{{__('web.password')}}</label>
                             <input id="password" class="input" type="password" name="password"
-                                   placeholder="{{__('web.password')}}">
+                                   placeholder="{{__('web.password')}}" required>
                             <label for="password_confirmation" style="display:block;margin-bottom:6px">{{__('web.confpassword')}}</label>
                             <input id="password_confirmation" class="input" type="password"
-                                   name="password_confirmation" placeholder="{{__('web.confpassword')}}">
+                                   name="password_confirmation" placeholder="{{__('web.confpassword')}}" required>
                             <input type="hidden" name="token" value="{{request()->route('token')}}">
                             <button type="submit"
                                     class="main-button icon-button pull-right">{{__('web.resetBtn')}}</button>

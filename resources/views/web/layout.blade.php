@@ -124,20 +124,54 @@
         $('#logout-form').submit();
     });
 </script>
-<script src="https://js.pusher.com/7.2/pusher.min.js"></script>
-<script>
+{{-- The public real-time notice is for signed-in students only: a guest gets no
+     script tag at all, and nobody but a student is authorized on the private
+     channel. The key and cluster come from the broadcasting config rather than
+     being written into the view, and the browser signs its subscription through
+     Laravel's broadcasting auth endpoint with the session's CSRF token. --}}
+@if(config('broadcasting.default') === 'pusher' && config('broadcasting.connections.pusher.key') && auth()->check() && optional(auth()->user()->role)->name === 'student')
+    <script src="https://js.pusher.com/7.2/pusher.min.js"></script>
+    <script>
 
-    // Enable pusher logging - don't include this in production
-    Pusher.logToConsole = @json(config('app.debug'));
-    var pusher = new Pusher('8fa8478e4daa6e054040', {
-        cluster: 'eu'
-    });
+        // Enable pusher logging - don't include this in production
+        Pusher.logToConsole = @json(config('app.debug'));
+        var pusher = new Pusher(@json(config('broadcasting.connections.pusher.key')), {
+            cluster: @json(config('broadcasting.connections.pusher.options.cluster') ?: 'eu'),
+            authEndpoint: @json(url('broadcasting/auth')),
+            auth: {
+                headers: { 'X-CSRF-Token': @json(csrf_token()) }
+            }
+        });
 
-    var channel = pusher.subscribe('notifications-channel');
-    channel.bind('exam-added', function(data) {
-        toastr.success(@lang('web.examAdded'));
-    });
-</script>
+        var channel = pusher.subscribe('private-notifications-channel');
+        channel.bind('exam-added', function (data) {
+            if (!data || !data.url || !window.toastr) {
+                return;
+            }
+
+            var lang = document.documentElement.getAttribute('lang') || 'en';
+            var title = (data.title && (data.title[lang] || data.title.en)) || '';
+            var rtl = document.documentElement.getAttribute('dir') === 'rtl';
+
+            toastr.success(title, @json(__('web.examAdded')), {
+                positionClass: rtl ? 'toast-bottom-left' : 'toast-bottom-right',
+                onclick: function () {
+                    window.location.href = data.url;
+                }
+            });
+
+            // On a short page the footer sits inside the viewport, so lift the
+            // toast clear of it instead of printing it over the footer text.
+            var container = document.getElementById('toast-container');
+            var footer = document.querySelector('footer');
+
+            if (container) {
+                var gap = footer ? window.innerHeight - footer.getBoundingClientRect().top : 0;
+                container.style.bottom = gap > 0 ? (gap + 12) + 'px' : '';
+            }
+        });
+    </script>
+@endif
 @yield('scripts')
 </body>
 </html>
