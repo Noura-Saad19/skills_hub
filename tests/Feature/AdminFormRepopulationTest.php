@@ -220,6 +220,53 @@ class AdminFormRepopulationTest extends TestCase
         $response->assertSee('value="z"', false);
     }
 
+    public function test_failed_category_edit_reopens_the_modal_with_the_typed_values()
+    {
+        $admin = $this->makeUser('admin');
+        $cat = $this->cat();
+
+        $this->actingAs($admin)->post('/dashboard/categories/update', [
+            'id' => $cat->id,
+            'name_en' => 'Typed Cat Edit EN',
+            'name_ar' => '',
+        ])->assertSessionHasErrors('name_ar');
+
+        $response = $this->actingAs($admin)->get('/dashboard/categories');
+        $response->assertOk();
+        $html = $response->getContent();
+        $this->assertStringContainsString('data-open-on-load', $html);
+        $this->assertStringContainsString('id="edit-form-id" value="' . $cat->id . '"', $html);
+        $response->assertSee('value="Typed Cat Edit EN"', false);
+        // the add form must not be filled with the rejected edit
+        $this->assertSame(1, substr_count($html, 'value="Typed Cat Edit EN"'));
+    }
+
+    public function test_failed_skill_edit_reopens_the_modal_with_the_typed_values()
+    {
+        $admin = $this->makeUser('admin');
+        $cat = $this->cat();
+        $skill = $this->skill($cat);
+
+        $this->actingAs($admin)->post('/dashboard/skills/update', [
+            'id' => $skill->id,
+            'name_en' => 'Typed Skill Edit EN',
+            'name_ar' => '',
+            'cat_id' => $cat->id,
+        ])->assertSessionHasErrors('name_ar');
+
+        $response = $this->actingAs($admin)->get('/dashboard/skills');
+        $response->assertOk();
+        $html = $response->getContent();
+        $this->assertStringContainsString('data-open-on-load', $html);
+        $this->assertStringContainsString('id="edit-form-id" value="' . $skill->id . '"', $html);
+        $response->assertSee('value="Typed Skill Edit EN"', false);
+        $this->assertSame(1, substr_count($html, 'value="Typed Skill Edit EN"'));
+        $this->assertMatchesRegularExpression(
+            '/id="edit-form-cat-id".*?value="' . $cat->id . '"\s+selected/s',
+            $html
+        );
+    }
+
     public function test_message_reply_form_hands_back_the_typed_title()
     {
         $admin = $this->makeUser('admin');
