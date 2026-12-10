@@ -77,7 +77,10 @@ class AdminController extends Controller{
             $user->delete();
             $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
-            $msg = __('admin.cannotDelete');
+            report($e);
+            $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
+                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
+            ]);
         }
         $request->session()->flash('msg', $msg);
         return redirect(url("dashboard/admins"));
