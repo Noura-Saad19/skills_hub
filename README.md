@@ -10,7 +10,7 @@ An online skill-assessment website built with Laravel. Students sign up, verify 
 - Register, log in, "remember me", forgot/reset password (Laravel Fortify)
 - Email verification is required before taking exams
 - Browse categories, then skills, then exams (name, description, difficulty, number of questions, duration)
-- Take an exam once; the score is shown after submitting
+- Take an exam; answers are kept as they are picked, the exam allows the number of attempts its setting says (one by default), and the score is shown after submitting
 - Profile page with submitted exams, scores and time taken
 - Contact form to message the admins
 - English and Arabic content (language switch)
@@ -38,9 +38,10 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 6. **Pick a skill** at `/skills/show/{id}`. That page lists the skill's exams.
 7. **Open an exam** at `/exams/show/{id}`: description, skill, number of questions, duration in minutes, difficulty as stars, and a **Start exam** button.
 8. **Start** posts to `/exams/start/{id}`. This creates the attempt row in `exam_user` and forwards to `/exams/questions/{id}`. The questions page requires an open attempt. The server stores the timer, so reloading does not restart it.
-9. **Answer** the questions, one radio group per question, then submit the form to `/exams/submit/{id}`.
-10. **Score.** The percentage is calculated, saved on the attempt row with the minutes taken, and shown on `/exams/result/{id}`. A submitted attempt can only be reopened by an admin.
-11. **Profile** at `/profile` lists every exam the student took with its score and time.
+9. **Answer** the questions, one radio group per question. Each pick is kept on the server as it is made, so a closed tab or a dropped connection does not cost the attempt, and the picks are drawn back when the page is opened again. The form is still what is graded: nothing is scored until it is submitted.
+10. **Leave and come back.** The way out of the questions page is a link that says the timer keeps running and the answers are saved. There is no control that cancels an attempt. Coming back to `/exams/show/{id}` shows the attempt in progress with a **Continue exam** button, and the clock has kept running.
+11. **Score.** The percentage is calculated, saved on the attempt row with the minutes taken, and shown on `/exams/result/{id}`. A submitted attempt can only be reopened by an admin.
+12. **Profile** at `/profile` lists every exam the student took with its score and time.
 
 ### Admin walkthrough
 
@@ -56,9 +57,9 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 ### Where a student gets blocked
 
 - **Unverified email.** Verify the address using the link in the email before opening the profile or taking an exam on the website.
-- **Retaking an exam.** A closed attempt prevents a restart. An admin can reopen it from the student's scores page. The web app and the API share the same attempt rules.
+- **Retaking an exam.** An exam allows one attempt unless its **Attempts allowed** setting says otherwise, and the count is enforced when a start comes in. When no attempt is left, the exam page says so and shows no start button; an admin reopens the attempt from the student's scores page. The web app and the API share the same attempt rules.
 - **Wrong role.** A student who opens `/dashboard` is redirected to `/`, and an admin who opens `/profile` or an exam page is redirected to `/`.
-- **Running out of time.** The server keeps the attempt clock. If a student submits after the exam duration has passed, the attempt is closed with no score and the minutes taken are saved. Re-open the exam from the student's scores page to let them try again.
+- **Running out of time.** The server keeps the attempt clock. When the duration has passed the attempt is closed with no score and the minutes taken are saved, whether the student was on the page or not: opening the exam page settles it. The page then shows one message and no start control. Re-open the exam from the student's scores page to let them try again, or give the exam more than one attempt.
 
 ## Tech stack
 
@@ -210,9 +211,83 @@ redirect as before.
 refused exam toggle, a category delete, the plain post that still redirects, and
 that each list carries the hooks the script looks for.
 
+## The exam attempt
+
+A student has one row in `exam_user` per exam, and it holds the attempt that is
+running or the one that ended last. `App\Services\ExamAttempts` owns every move
+on it: starting, grading, expiring, and the admin's close and reopen.
+
+### Answers are kept as they are picked
+
+An answer used to live only in the browser until the form was submitted, so a
+closed tab, a dropped connection or a flat battery lost the whole attempt.
+
+Each radio group carries `data-exam-answer`, and `public/js/exam-autosave.js`
+posts every pick to `/exams/answer/{id}` as a small background request. The
+server stores it in `exam_answers`, one row per question of the attempt. The
+questions page draws the kept answers back as checked radios, so a student who
+comes back finds their work where they left it.
+
+The requests go one at a time: two saves for the same question in flight
+together can land in either order, and the older choice would then be the one
+kept. Anything still waiting when the page is hidden or unloaded is sent with
+`sendBeacon`, which survives the navigation that `fetch` does not. A dropped
+connection is retried three times before the page says the answer was not saved.
+
+What this deliberately does not do: it does not grade. The score still comes
+from the submitted form, so an answer saved and then changed scores the change.
+The kept answers are deleted when the attempt is graded, when it runs out of
+time, and when an admin reopens it, because none of those attempts can use them
+again.
+
+### Leaving the page
+
+The questions page used to carry a button labelled cancel that ran
+`history.back()`. It looked like it ended the attempt and it did nothing at all:
+no request reached the server, the attempt stayed open, and the clock kept
+running. The student could believe the attempt was over and find out later that
+it had expired.
+
+What is there now is a link to the exam page, with the warning printed on the
+page, in the student's language, that leaving does not cancel the attempt, the
+timer keeps running and the answers are saved. A confirm dialog asks before the
+link is followed, and with JavaScript off the link still leaves the page.
+Nothing on the page looks like cancelling an attempt, because nothing on the
+page cancels one.
+
+### How many attempts an exam allows
+
+`exams.attempts_allowed` defaults to 1, which is the rule the app already had.
+The exam form sets it (1 to 10), and it is enforced in `ExamAttempts::start()`:
+a student with no attempt left is sent back to the exam page instead of into a
+second one. The count lives in `exam_user.attempts_used` and goes up each time
+an attempt begins.
+
+The admin stays the only one who ends or reopens an attempt:
+
+- **Close** sets `admin_closed` and the row goes to `closed`. That is a hold, not
+  a spent attempt: a start is refused whatever the allowance is.
+- **Reopen** puts the row back to `opened` with no start time, clears the score
+  and the kept answers, and sets the count one below the allowance, so the
+  student gets exactly one more attempt and then needs the admin again.
+
+### What the exam page says
+
+The exam page used to decide the start button from the raw status of the row. An
+attempt that had run out of time still said `opened`, so the page showed a
+message saying the session had ended next to a start button, and pressing the
+button produced a second message refusing it.
+
+`ExamAttempts::page()` now settles the state before the page draws anything: an
+attempt whose clock is gone is closed on that read, and the page shows one
+message for the real state, with a start button only when pressing it leads
+somewhere. A running attempt gets **Continue exam** instead of **Start exam**. The
+wording never invites a restart the app will refuse: the line about asking an
+administrator appears only when the button does not.
+
 ## Database tables
 
-`roles`, `users` (with `role_id`), `cats` (categories), `skills`, `exams`, `questions`, `exam_user` (score, time, status per student and exam), `messages`, `settings`, plus Laravel's `password_resets`, `failed_jobs`, `personal_access_tokens`.
+`roles`, `users` (with `role_id`), `cats` (categories), `skills`, `exams` (with `attempts_allowed`), `questions`, `exam_user` (score, time, status, `attempts_used` and `admin_closed` per student and exam), `exam_answers` (the answers kept while an attempt runs), `messages`, `settings`, plus Laravel's `password_resets`, `failed_jobs`, `personal_access_tokens`.
 
 Category, skill and exam names and descriptions are stored as JSON with `en` and `ar` keys.
 
@@ -405,6 +480,7 @@ What is covered:
 - **Dashboard refusals**: a rejected create reopening its dialog with the reason, create then delete then create the same name, a duplicate refused by a unique index reported instead of a 500, and a failed delete naming its reason.
 - **Image field**: the add and edit dialogs carrying the chosen-file status line, the clear control, the stored picture on an edit page, and the sentences in both languages.
 - **Arabic text**: no Egyptian dialect word in the Arabic language files, no mention of a phone the app does not have, and the token card wording identical on the student and the admin profile.
+- **The exam attempt**: an answer kept as it is picked and drawn back on the next visit, a question of another exam refused, an answer refused once the attempt is over, the kept answers dropped when the attempt is graded or reopened, the attempt count enforced on start and reset by the admin's reopen, an attempt the admin closed staying closed, and the exam page showing one message with no control it cannot honour.
 - **Unit**: the Arabic/English name normalisation used by the category search.
 
 All fixtures are synthetic and do not use the SQL export or real accounts.

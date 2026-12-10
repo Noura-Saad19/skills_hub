@@ -30,7 +30,6 @@ return[
     'duration'=>'المدة',
     'difficulty'=>'المستوى',
     'startExamBtn'=>'ابدأ الاختبار',
-    'cancelBtn'=>'إلغاء',
     'submitBtn'=>'إرسال الإجابات',
 
     'getInTouch' => 'كن على تواصل معنا',
@@ -72,9 +71,21 @@ return[
     'noExams' => 'لم تدخل أي اختبار حتى الآن.',
     'resultLink' => 'عرض النتيجة',
     'examAlreadySubmitted' => 'لقد سلّمت هذا الاختبار بالفعل.',
-    'examAttemptClosed' => 'هذه المحاولة مغلقة. إذا أردت إعادة المحاولة، فاطلب من المسؤول إعادة فتحها.',
-    'examTimeEnded' => 'انتهى وقت الاختبار قبل التسليم. إذا أردت إعادة المحاولة، فاطلب من المسؤول إعادة فتحه.',
-    'examExpired' => 'انتهت الجلسة قبل التسليم، يُرجى بدء الاختبار مرة أخرى.',
+    'examAttemptClosed' => 'هذه المحاولة مغلقة.',
+    'examTimeEnded' => 'انتهى وقت الاختبار قبل التسليم، ولم تُحفظ إجاباتك.',
+    'examStateOpen' => 'لديك محاولة جارية في هذا الاختبار. تابعها من حيث توقفت، ويستمر احتساب الوقت أثناء غيابك.',
+    'examRetryAvailable' => 'لديك محاولة أخرى متاحة في هذا الاختبار.',
+    'examAskAdminToReopen' => 'لإعادة المحاولة، اطلب من المسؤول إعادة فتح الاختبار.',
+    'continueExamBtn' => 'متابعة الاختبار',
+    'attemptsAllowed' => 'المحاولات المسموحة',
+    // leaving the exam page: it does not cancel anything, and it says so
+    'examExitBtn' => 'الخروج من الاختبار',
+    'examExitNote' => 'الخروج لا يلغي المحاولة: يستمر المؤقت، وتُحفظ إجاباتك حتى تعود.',
+    'examExitConfirm' => 'يستمر مؤقت الاختبار أثناء خروجك، ولن تُلغى المحاولة. إجاباتك محفوظة، ويمكنك العودة للمتابعة قبل انتهاء الوقت. هل تريد الخروج؟',
+    // answers are kept as they are picked
+    'answerSaving' => 'جارٍ حفظ الإجابة...',
+    'answerSaved' => 'تم حفظ الإجابة.',
+    'answerSaveFailed' => 'تعذر حفظ الإجابة. تحقق من اتصالك، وسيُعاد الإرسال تلقائيًا.',
 
     //exam result page
     'resultTitle' => 'نتيجة الاختبار',
@@ -83,7 +94,6 @@ return[
     'unanswered' => 'أسئلة بدون إجابة',
     'backToProfile' => 'الملف الشخصي',
     'backToExams' => 'اختبارات المهارة',
-    'examNotSubmitted' => 'لم يتم تسليم هذا الاختبار بعد.',
 
     //exam review on the result page
     'reviewTitle' => 'مراجعة الأسئلة',
