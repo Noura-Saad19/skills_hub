@@ -23,12 +23,21 @@ class AdminCatController extends Controller
             'name_ar' => 'required|string|max:50',
         ]);
 
-        Cat::create([
-            'name' => json_encode([
-                'en' => $request->name_en,
-                'ar' => $request->name_ar,
-            ]),
-        ]);
+        try {
+            Cat::create([
+                'name' => json_encode([
+                    'en' => $request->name_en,
+                    'ar' => $request->name_ar,
+                ]),
+            ]);
+        } catch (\Illuminate\Database\QueryException $e) {
+            report($e);
+
+            return back()->withInput()->with('msg', __('admin.saveRejected', [
+                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
+            ]));
+        }
+
         $request->session()->flash('msg', __('admin.rowAdded'));
 
         return back();
@@ -40,7 +49,10 @@ class AdminCatController extends Controller
             $cat->delete();
             $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
-            $msg = __('admin.cannotDelete');
+            report($e);
+            $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
+                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
+            ]);
         }
 
         $request->session()->flash('msg', $msg);

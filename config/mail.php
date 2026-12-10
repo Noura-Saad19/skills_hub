@@ -93,7 +93,9 @@ return [
 
     'from' => [
         'address' => env('MAIL_FROM_ADDRESS', 'hello@example.com'),
-        'name' => env('MAIL_FROM_NAME', 'Example'),
+        // the site's own name, so a reply does not arrive from "Laravel" or
+        // "Example": every mail the app sends reads the name from here
+        'name' => env('MAIL_FROM_NAME', config('app.name')),
     ],
 
     /*

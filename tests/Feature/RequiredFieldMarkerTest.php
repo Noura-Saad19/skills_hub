@@ -147,6 +147,15 @@ class RequiredFieldMarkerTest extends TestCase
             }
         }
 
+        // 'field' => PasswordRules::rules(): the shared password policy, which
+        // always carries required and confirmed
+        preg_match_all("#['\"]([a-z0-9_]+)['\"]\s*=>\s*PasswordRules::rules\(\)#", $body, $sharedRules, PREG_SET_ORDER);
+
+        foreach ($sharedRules as $pair) {
+            $pairs[] = $pair[1];
+            $pairs[] = $pair[1] . '_confirmation';
+        }
+
         $this->assertNotEmpty($pairs, "$file::$method() reads as having no required fields");
 
         return array_values(array_unique($pairs));

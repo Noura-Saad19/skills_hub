@@ -168,4 +168,10 @@ return [
     'apiTokensConfirm' => 'Revoke every token? Every app signed in with one will have to sign in again.',
     'apiTokensNoneToRevoke' => 'There were no active tokens to revoke.',
     'apiTokensRevoked' => '{1} One token revoked|[2,*] :count tokens revoked',
+    'changePassword' => 'Change password',
+    'currentPassword' => 'Current password',
+    'newPassword' => 'New password',
+    'confirmNewPassword' => 'Confirm new password',
+    'passwordHint' => 'At least 8 characters, typed the same way twice.',
+    'passwordUpdated' => 'Your password has been changed.',
 ];

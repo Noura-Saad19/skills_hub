@@ -63,24 +63,7 @@
 
                                 </div>
                                 <div class="col-6">
-                                    <div class="form-group">
-                                        <label for="exam-img-input">@lang('admin.image') <span class="text-danger" aria-hidden="true">*</span></label>
-                                        <div class="custom-file">
-                                            <input type="file" class="custom-file-input" name="img" id="exam-img-input" accept="image/*" required>
-                                            <label class="custom-file-label" for="exam-img-input"
-                                                   data-default="@lang('admin.chooseFile')">@lang('admin.chooseFile')</label>
-                                        </div>
-
-                                        <div class="img-preview" id="exam-img-preview">
-                                            <img src="" alt="" id="exam-img-thumb">
-                                            <div class="img-preview-body">
-                                                <span class="img-preview-name" id="exam-img-name"></span>
-                                                <button type="button" class="btn btn-sm btn-link text-danger p-0"
-                                                        id="exam-img-clear">@lang('admin.clearChoice')</button>
-                                            </div>
-                                        </div>
-                                        <p class="text-danger small mt-2 mb-0" id="exam-img-error" hidden></p>
-                                    </div>
+                                    <x-image-input id="exam-img-input" label="{{ __('admin.image') }}" required />
                                 </div>
                             </div>
 
@@ -119,7 +102,7 @@
 
                             <div>
                                 <button type="submit" class="btn btn-success">@lang('admin.submit')</button>
-                                <a href="{{url()->previous()}}" class="btn btn-primary">@lang('admin.back')</a>
+                                <a href="{{url()->previous()}}" class="btn btn-primary" data-busy-block>@lang('admin.back')</a>
                             </div>
                             </div>
                         </form>
@@ -131,156 +114,4 @@
 
 @endsection
 
-@section('styles')
-    <style>
-        /* the image field: a thumbnail of what she picked, before it is saved */
-        .img-preview {
-            display: none;
-            align-items: center;
-            gap: 10px;
-            margin-top: 10px;
-        }
 
-        .img-preview.is-visible {
-            display: flex;
-        }
-
-        .img-preview img {
-            width: 96px;
-            height: 64px;
-            object-fit: cover;
-            border: 1px solid #dee2e6;
-            border-radius: 4px;
-            background: #f4f6f9;
-            flex: 0 0 auto;
-        }
-
-        .img-preview-body {
-            min-width: 0;
-        }
-
-        .img-preview-name {
-            display: block;
-            font-size: 13px;
-            color: #6c757d;
-            word-break: break-all;
-        }
-    </style>
-@endsection
-
-@section('scripts')
-    <script>
-        /* The image field: show the picked file straight away, without waiting for
-           the save. Nothing here touches the upload itself: the input keeps its
-           name, and the form still posts the same file. */
-        (function () {
-            var input = document.getElementById('exam-img-input');
-            var wrap = document.getElementById('exam-img-preview');
-            var thumb = document.getElementById('exam-img-thumb');
-            var nameEl = document.getElementById('exam-img-name');
-            var clearBtn = document.getElementById('exam-img-clear');
-            var errorEl = document.getElementById('exam-img-error');
-
-            if (!input || !wrap || !thumb || !nameEl) {
-                return;
-            }
-
-            var savedSrc = wrap.getAttribute('data-saved') || '';
-            var savedName = wrap.getAttribute('data-saved-name') || '';
-            var objectUrl = null;
-            var notAnImage = {!! json_encode(__('admin.notAnImage')) !!};
-
-            function release() {
-                if (objectUrl) {
-                    URL.revokeObjectURL(objectUrl);
-                    objectUrl = null;
-                }
-            }
-
-            function show(src, name) {
-                thumb.src = src;
-                thumb.alt = name || '';
-                nameEl.textContent = name || '';
-                wrap.classList.add('is-visible');
-            }
-
-            function hide() {
-                wrap.classList.remove('is-visible');
-                thumb.removeAttribute('src');
-                nameEl.textContent = '';
-            }
-
-            function say(text) {
-                if (!errorEl) {
-                    return;
-                }
-
-                errorEl.textContent = text || '';
-                errorEl.hidden = !text;
-            }
-
-            function label() {
-                return input.parentNode ? input.parentNode.querySelector('.custom-file-label') : null;
-            }
-
-            function backToSaved() {
-                release();
-                say('');
-                input.value = '';
-
-                var l = label();
-                if (l) {
-                    l.textContent = l.getAttribute('data-default') || l.textContent;
-                }
-
-                if (savedSrc) {
-                    show(savedSrc, savedName);
-                } else {
-                    hide();
-                }
-            }
-
-            input.addEventListener('change', function () {
-                var file = input.files && input.files[0];
-
-                say('');
-
-                if (!file) {
-                    backToSaved();
-                    return;
-                }
-
-                // the field itself confirms the pick, the way the theme intends
-                var l = label();
-                if (l) {
-                    l.textContent = file.name;
-                }
-
-                // a file that is not an image would only give a broken thumbnail
-                if (file.type.indexOf('image/') !== 0) {
-                    release();
-                    if (savedSrc) {
-                        show(savedSrc, savedName);
-                    } else {
-                        hide();
-                    }
-                    say(notAnImage);
-                    return;
-                }
-
-                release();
-                objectUrl = URL.createObjectURL(file);
-                show(objectUrl, file.name);
-            });
-
-            if (clearBtn) {
-                clearBtn.addEventListener('click', backToSaved);
-            }
-
-            // on edit the saved image is already on the page
-            if (savedSrc) {
-                show(savedSrc, savedName);
-            }
-        })();
-    </script>
-@endsection
