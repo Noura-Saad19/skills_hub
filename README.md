@@ -192,6 +192,87 @@ Keep the local database dedicated to this app. Do not run `migrate:fresh` on a d
 
 Category, skill and exam names and descriptions are stored as JSON with `en` and `ar` keys.
 
+## Result pages, search and waiting states
+
+Three rules are the same everywhere in the app, so no page can drift away from
+them.
+
+### What a result page shows
+
+A finished attempt opens from the profile's "View result" column; the link only
+appears once the attempt is closed and scored. The page shows the score, each
+question marked Correct, Wrong or Not answered, and the option the student
+chose. The correct option is never printed, and it is not in the data the page
+reads either: `ExamAttempts::grade()` keeps only the question title, the chosen
+text and a right or wrong flag. The reason is the retake: an exam can be taken
+again, so a visible answer key would let anyone walk out with the exam.
+`ExamResultAnswerKeyTest` asserts the correct option's text is absent from a
+wrong answer's page.
+
+### One search control
+
+Every search box is the same component,
+`resources/views/components/search.blade.php`: the magnifier inside the field on
+the side the text starts from, the same height and radius, and a button that
+sends it. The public pages use it for the category and skill searches, and the button
+sends those. The category sidebar uses the same field with the same magnifier,
+but no button: it filters the list as you type, and a button on something that
+needs no press only invites one. What it carries instead is a clear button,
+shown once there is something to clear. The admin panel has no search boxes, so
+there was nothing to convert there.
+
+That filter works in the browser because the sidebar lists every active
+category, with no pagination, so nothing it should find is missing from the
+page. Two things keep it cheap: the sidebar selects only the id and the name,
+and the skill count beside each one comes from `withCount`, so the page runs the
+same number of queries whether there are two categories or two hundred. It
+stops being the right choice if that list is ever paginated, or if it grows past
+a few thousand rows, where the page itself is the cost; at that point the filter
+belongs on the server with a query of its own.
+
+### Search that does not go through says so
+
+The category and skill searches fetch the page again and swap in only the results
+block. That script used to be written out inline on both pages, in two copies
+that could drift apart; it is now `public/web/js/search-ajax.js`, and a results
+block joins it with `data-search-ajax` plus the ids of its form, input, button and
+notice.
+
+A search that fails used to leave the page exactly as it was, which reads as
+"nothing matched" when it really means "the request never landed". A dropped
+connection, an error status, or a page that comes back without the results block
+now fills a notice above the results: `role="status"` with `aria-live="polite"`,
+so it is announced and not only shown, and it is cleared as soon as a search
+succeeds. A request dropped because a newer one started is not a failure and says
+nothing.
+
+### A waiting state on every save and search
+
+`public/js/form-busy.js` is loaded by both layouts and owns that state in one
+place, with its few rules in `public/css/form-busy.css`. On submit the form's
+buttons are disabled and a spinner appears, so the save is visibly happening and
+a second click cannot send it twice; a button that already holds the theme's
+waiting label switches to that instead. The wait is announced as well: the form
+carries `aria-busy`, a polite status line inside it holds the waiting text from
+`data-msg-busy` on the page, and focus moves there when the button that had it is
+the one being disabled, then back again on release. The state is undone when the
+request actually ends: a validation error comes back as a fresh page, a back or
+forward cache restore re-runs the page, and a form that runs its own request
+calls `FormBusy.stop(form)`. A connection that drops releases it too, so a failed
+send can be retried instead of leaving a dead button. The timer is only a last
+resort for a request that never returns, and sits at two minutes for that reason.
+The spinner stops turning, rather than turning more slowly, under
+`prefers-reduced-motion`. A form that does no work
+at all opts out with `data-busy="off"`. Nothing here registers an unload
+handler, which would keep Firefox and Safari from caching the page at all.
+
+### Required markers follow the validation rules
+
+A field the request requires carries the red asterisk and the browser's
+`required` attribute, and no optional field carries one. `RequiredFieldMarkerTest`
+reads the rules out of the controller method and the fields out of the rendered
+page, form by form, so the edit dialogs inside the list pages are covered too.
+
 ## Tests
 
 The test configuration selects SQLite in memory. Use a separate checkout or runtime with no production database credentials, make sure configuration is not cached, and run from the repository root with `pdo_sqlite` enabled:
