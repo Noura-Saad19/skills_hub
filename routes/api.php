@@ -20,7 +20,7 @@ Route::get('skills/show/{id}',[\App\Http\Controllers\Api\SkillController::class,
 Route::get('exams/show/{id}',[\App\Http\Controllers\Api\ExamController::class,'show']);
 Route::post('/register',[\App\Http\Controllers\Api\AuthController::class,'register'])->middleware('throttle:10,1');
 
-Route::middleware('auth:sanctum')->group(function (){
+Route::middleware(['auth:sanctum', 'verified', 'student'])->group(function (){
     Route::get('exams/show-questions/{id}',[\App\Http\Controllers\Api\ExamController::class,'showQuestions']);
     Route::post('exams/start/{id}',[\App\Http\Controllers\Api\ExamController::class,'start']);
     Route::post('exams/submit/{id}',[\App\Http\Controllers\Api\ExamController::class,'submit']);

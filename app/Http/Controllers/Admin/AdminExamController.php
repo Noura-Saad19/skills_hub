@@ -54,9 +54,7 @@ class AdminExamController extends Controller
 
         if ($request->hasfile('img')) {
             $file = $request->file('img');
-            $extension = $file->guessExtension();
-            $filename = time() . '.' . $extension;
-            $file->move('uploads/', $filename);
+            $filename = \App\Services\RasterUpload::store($file);
             $request->img = $filename;
         }
 //        dd($request->questions_no);
@@ -169,9 +167,7 @@ class AdminExamController extends Controller
                 File::delete($destination);
             }
             $file = $request->file('img');
-            $extension = $file->guessExtension();
-            $filename = time() . '.' . $extension;
-            $file->move('uploads/', $filename);
+            $filename = \App\Services\RasterUpload::store($file);
             $ex->img = $filename;
         } else {
             $ex->img = $path;
@@ -223,6 +219,7 @@ class AdminExamController extends Controller
     {
 
         $data['exam'] = $exam;
+        abort_unless((int) $question->exam_id === (int) $exam->id, 404);
         $data['ques'] = $question;
 
         return view('admin.exams.editQuestions')->with($data);
@@ -231,6 +228,7 @@ class AdminExamController extends Controller
     public function updateQuestions(Exam $exam, Question $question, Request $request)
 
     {
+        abort_unless((int) $question->exam_id === (int) $exam->id, 404);
         $data = $request->validate([
             'title' => 'required|string|max:500',
             'right_ans' => 'required|in:1,2,3,4',

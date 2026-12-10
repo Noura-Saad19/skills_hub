@@ -5,82 +5,44 @@ namespace App\Http\Controllers\Api;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\ExamResource;
 use App\Models\Exam;
-use Carbon\Carbon;
+use App\Services\ExamAttempts;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Arr;
 
 class ExamController extends Controller
 {
     public function show($id)
     {
-        $exam = Exam::findOrFail($id);
-        return new ExamResource($exam);
+        return new ExamResource(Exam::published()->findOrFail($id));
     }
 
-    public function showQuestions($id)
+    public function showQuestions($id, Request $request, ExamAttempts $attempts)
     {
-        $exam = Exam::with('questions')->findOrFail($id);
-        return new ExamResource($exam);
+        $exam = Exam::published()->findOrFail($id);
+        $state = $attempts->inspect($request->user(), $exam);
+        abort_unless($state['state'] === 'open', 409, 'An active attempt is required.');
+        return (new ExamResource($exam->load('questions')))->additional(['attempt' => $state]);
     }
 
-
-    public function start($examId, Request $request)
+    public function start($id, Request $request, ExamAttempts $attempts)
     {
-//        dd($request->user());
-
-        $request->user()->exams()->attach($examId);
-        return response()->json([
-            'message' => 'u started exam'
-        ]);
+        $state = $attempts->start($request->user(), Exam::published()->findOrFail($id));
+        $payload = Arr::except($state, ['review_id']);
+        if ($state['state'] !== 'open') {
+            $message = [
+                'submitted' => 'web.examAlreadySubmitted',
+                'closed' => 'web.examAttemptClosed',
+                'expired' => 'web.examTimeEnded',
+            ][$state['state']] ?? 'web.examAttemptClosed';
+            $payload['message'] = __($message);
+        }
+        return response()->json($payload, $state['state'] === 'open' ? 200 : 409);
     }
 
-    public function submit($examId, Request $request)
+    public function submit($id, Request $request, ExamAttempts $attempts)
     {
-        $validate = Validator::make($request->all(), [
-            'answers' => 'required|array',
-            'answers.*' => 'required|in:1,2,3,4',
-
-        ]);
-
-        if ($validate->fails()) {
-            return response()->json($validate->errors());
-        }
-
-        //Calculate Score
-        $exam = Exam::findOrFail($examId);
-        $points = 0;
-        $totalQuesNum = $exam->questions->count();
-        foreach ($exam->questions as $question) {
-            if (isset($request->answers[$question->id])) {
-                $userAnswer = $request->answers[$question->id];
-                $rightAnswer = $question->right_ans;
-                if ($userAnswer == $rightAnswer) {
-                    $points += 1;
-                }
-            }
-        }
-        $score = ($points / $totalQuesNum) * 100;
-//        return response()->json($score);
-
-        //Calculate Time Mins
-
-        $user = $request->user();
-        $pivotRow = $user->exams()->where('exam_id', $examId)->first();
-        $startTime = $pivotRow->pivot->created_at;
-        $submitTime = Carbon::now();
-
-        $timeMins = $submitTime->diffInMinutes($startTime);
-        if ($timeMins > $pivotRow->duration_mins) {
-            $score = 0;
-        }
-        $user->exams()->updateExistingPivot($examId, [
-            'score' => $score,
-            'time_mins' => $timeMins
-        ]);
-        return response()->json([
-            'message' => "u submit exams successfully , your score is $score "
-        ]);
+        $data = $request->validate(['answers' => 'required|array|max:255', 'answers.*' => 'required|in:1,2,3,4']);
+        $result = $attempts->grade($request->user(), Exam::published()->findOrFail($id), $data['answers']);
+        return response()->json(Arr::except($result, ['review_id']), $result['state'] === 'submitted' ? 200 : 409);
     }
-
 }

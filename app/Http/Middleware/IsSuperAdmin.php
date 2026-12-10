@@ -19,7 +19,7 @@ class  IsSuperAdmin
     public function handle(Request $request, Closure $next)
     {
 //        $superAdminRole = Role::where('name','superadmin')->first();
-        if (Auth::user()->role->name == 'superadmin'){
+        if (Auth::user()?->role?->name == 'superadmin'){
             return $next($request);
 
         }

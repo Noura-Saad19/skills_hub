@@ -20,7 +20,7 @@ class IsAdmin
     {
 //        $adminRole = Role::where('name','admin')->first();
 //        if (Auth::user()->role_id !== $adminRole->id){
-        if (Auth::user()->role->name == 'admin') {
+        if (Auth::user()?->role?->name == 'admin') {
             return $next($request);
 
         }

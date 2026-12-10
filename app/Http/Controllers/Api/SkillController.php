@@ -10,7 +10,7 @@ use Illuminate\Http\Request;
 class SkillController extends Controller
 {
     public function show($id){
-        $skill= Skill::with('exams')->findOrFail($id);
+        $skill= Skill::published()->with(['exams' => fn ($exams) => $exams->active()])->findOrFail($id);
         return new SkillResource($skill);
     }
 }
