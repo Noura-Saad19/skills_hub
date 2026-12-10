@@ -486,6 +486,32 @@ on purpose: a class behind one connection must still be able to register. A
 blocked attempt comes back as a rejected form with a translated message, not a
 bare 429 page, because the person hitting it is on a form.
 
+### One password rule
+
+The password rules used to be written out at each place that sets a password,
+and they had drifted. Admin creation in `app/Http/Controllers/Admin/AdminController.php`
+and the `skills-hub:local-admin` command asked for 12 characters. The profile
+password change in `app/Http/Controllers/Admin/AdminProfileController.php` and
+the Fortify screens (registration, password reset, the Fortify profile update)
+accepted 8, because they used `Laravel\Fortify\Rules\Password` with its default
+length. The same application therefore told two people two different things
+about the same password, depending on which form they were on.
+
+The rules now live in one place, `app/Support/PasswordRules.php`: required,
+string, 12 to 72 characters, confirmed. Admin creation, the console command, the
+profile password change and the Fortify trait
+(`app/Actions/Fortify/PasswordValidationRules.php`, which registration and
+password reset both go through) all call `PasswordRules::rules()`, so the
+minimum cannot drift again. 12 was kept because it was already the strongest
+rule the app enforced, and nothing depended on the shorter one.
+
+`tests/Feature/PasswordRuleConsistencyTest.php` walks each entry point with an
+11 character password and with a 12 character one: every one of them rejects the
+short password, and every one accepts the long one. `resources/lang/en/validation.php`
+now names the field the way the Arabic file already did, so a rejection reads
+"The password must be at least 12 characters." and «يجب أن يكون طول نص كلمة السر
+على الأقل 12 حرفاً.», rather than talking about an unnamed field.
+
 ### Uploads
 
 An uploaded image is accepted only as a real raster image, and its name is thrown
