@@ -84,12 +84,12 @@
                                     <div class="form-group">
                                         <label for="profile_name">@lang('admin.name')</label>
                                         <input class="form-control" type="text" id="profile_name" name="name"
-                                               value="{{$admin->name}}" autocomplete="name">
+                                               value="{{ old('name', $admin->name) }}" autocomplete="name" required>
                                     </div>
                                     <div class="form-group">
                                         <label for="profile_email">@lang('admin.email')</label>
                                         <input class="form-control" type="email" id="profile_email" name="email"
-                                               value="{{$admin->email}}" autocomplete="email">
+                                               value="{{ old('email', $admin->email) }}" autocomplete="email" required>
                                     </div>
                                     <div class="form-group">
                                         <label for="profile_role">@lang('admin.role')</label>
@@ -132,7 +132,7 @@
                                         <label for="new_password">@lang('admin.newPassword')</label>
                                         <div class="password-field">
                                             <input class="form-control" type="password" id="new_password"
-                                                   name="password" autocomplete="new-password">
+                                                   name="password" autocomplete="new-password" required>
                                             <button type="button" class="password-toggle"
                                                     data-target="new_password"
                                                     data-show-label="@lang('admin.showPassword')"

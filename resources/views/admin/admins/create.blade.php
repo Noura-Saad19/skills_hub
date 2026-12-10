@@ -36,14 +36,16 @@
                                         <div class="col-6">
                                             <div class="form-group">
                                                 <label>@lang('admin.name')</label>
-                                                <input class="form-control" type="text" name="name">
+                                                <input class="form-control" type="text" name="name"
+                                                       value="{{ old('name') }}" required>
 
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
                                                 <label>@lang('admin.email')</label>
-                                                <input class="form-control" type="email" name="email">
+                                                <input class="form-control" type="email" name="email"
+                                                       value="{{ old('email') }}" required>
 
                                             </div>
                                         </div>
@@ -52,7 +54,7 @@
                                         <div class="col-6">
                                             <div class="form-group">
                                                 <label>@lang('admin.password')</label>
-                                                <input class="form-control" type="password" name="password">
+                                                <input class="form-control" type="password" name="password" required>
 
                                             </div>
                                         </div>
@@ -66,9 +68,9 @@
                                         <div class="col-6">
                                             <div class="form-group">
                                                 <label>@lang('admin.role')</label>
-                                                <select class="custom-select form-control" name="role_id">
+                                                <select class="custom-select form-control" name="role_id" required>
                                                     @foreach($roles as $role)
-                                                        <option value="{{$role->id}}">{{$role->name}}</option>
+                                                        <option value="{{$role->id}}" @if((string) old('role_id') === (string) $role->id) selected @endif>{{$role->name}}</option>
                                                     @endforeach
                                                 </select>
                                             </div>
