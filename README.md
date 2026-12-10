@@ -186,6 +186,30 @@ Keep the local database dedicated to this app. Do not run `migrate:fresh` on a d
 | `/dashboard/categories`, `/dashboard/skills`, `/dashboard/exams`, `/dashboard/students`, `/dashboard/messages` | admin, super admin | Management pages |
 | `/dashboard/admins` | super admin | Manage admins |
 
+## Row actions without a page reload
+
+Deleting a row, or switching it active or inactive, used to be an ordinary form
+post: the browser sent the form, the server redirected back, and the whole list
+was queried again from its first page. On five rows that is invisible; on a few
+hundred it is a wasted round trip and a lost place in the list.
+
+The delete and toggle buttons on categories, skills and exams now carry
+`data-row-action`, and `public/js/row-actions.js` sends them with `fetch`. The
+row is taken out of the table on a delete, and its status cell is rewritten on a
+toggle, so the list keeps its page, its search and its order. The answer, or the
+reason it was refused, appears in a toast at the corner of the screen.
+
+The controllers answer JSON only when the request asks for it
+(`$request->expectsJson()`): a delete returns `{ok, message}`, a toggle returns
+`{ok, message, active}`. An exam whose questions do not add up cannot go live,
+and that now says so instead of doing nothing silently. The forms keep their
+method and action, so with JavaScript off the same buttons still post and
+redirect as before.
+
+`tests/Feature/RowActionsAjaxTest.php` covers the JSON delete and toggle, the
+refused exam toggle, a category delete, the plain post that still redirects, and
+that each list carries the hooks the script looks for.
+
 ## Database tables
 
 `roles`, `users` (with `role_id`), `cats` (categories), `skills`, `exams`, `questions`, `exam_user` (score, time, status per student and exam), `messages`, `settings`, plus Laravel's `password_resets`, `failed_jobs`, `personal_access_tokens`.

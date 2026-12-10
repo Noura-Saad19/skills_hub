@@ -58,7 +58,7 @@
                                             <td>{{$loop->iteration}}</td>
                                             <td>{{$cat->name('en')}}</td>
                                             <td>{{$cat->name('ar')}}</td>
-                                            <td>
+                                            <td data-row-status data-label-yes="{{ __('admin.yes') }}" data-label-no="{{ __('admin.no') }}">
                                                 @if($cat->active)
                                                     <span class="badge bg-success">@lang('admin.yes')</span>
                                                 @else
@@ -76,13 +76,13 @@
                                                         data-id="{{$cat->id}}">
                                                     <i class="fas fa-edit"></i>
                                                 </button>
-                                                <form method="post" action="{{url("dashboard/categories/delete/$cat->id")}}" style="display:inline-block">
+                                                <form method="post" action="{{url("dashboard/categories/delete/$cat->id")}}" style="display:inline-block" data-row-action="delete" data-confirm="{{ __('admin.confirmDelete') }}" data-msg-failed="{{ __('admin.actionFailed') }}">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm btn-danger">
                                                     <i class="fas fa-trash"></i>
                                                 </button>
                                                 </form>
-                                                <form method="post" action="{{url("dashboard/categories/toggle/$cat->id")}}" style="display:inline-block">
+                                                <form method="post" action="{{url("dashboard/categories/toggle/$cat->id")}}" style="display:inline-block" data-row-action="toggle" data-msg-failed="{{ __('admin.actionFailed') }}">
                                                     @csrf
                                                     <button type="submit" class="btn btn-sm btn-secondary">
                                                     <i class="fas fa-toggle-on"></i>
