@@ -160,11 +160,12 @@ class ExamResultReviewTest extends TestCase
 
         $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
             ->assertOk()
-            // three minutes of the ten the exam allows, and the first of two attempts
-            ->assertSee('3 / 10')
-            ->assertSee('1 / 2')
-            ->assertSee(__('web.timeUsed'))
-            ->assertSee(__('web.attemptLabel'));
+            // three minutes of the ten the exam allows, and the first of two attempts,
+            // each said as a sentence rather than a fraction under a label
+            ->assertSee(__('web.timeValue', ['used' => 3, 'allowed' => 10]))
+            ->assertSee(__('web.attemptValue', ['used' => 1, 'allowed' => 2]))
+            // no fraction under a label: the clock card is the sentence above
+            ->assertDontSee('3 / 10');
     }
 
     public function test_a_stored_review_that_cannot_be_read_does_not_break_the_page(): void
