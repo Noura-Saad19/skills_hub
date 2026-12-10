@@ -39,6 +39,9 @@ return [
     'chooseFile' => 'Choose file',
     'clearChoice' => 'Clear choice',
     'notAnImage' => 'That file is not an image. Choose a JPG, PNG, GIF or WEBP.',
+    'fileChosen' => 'Image chosen: :name',
+    'fileCleared' => 'Choice cleared. The saved image stays.',
+    'currentImage' => 'Current image',
     'category' => 'Category',
     'skill' => 'Skill',
     'subject' => 'Subject',
@@ -97,6 +100,8 @@ return [
     'rowUpdated' => 'row updated successfully',
     'rowDeleted' => 'row deleted successfully',
     'cannotDelete' => "can't delete this row",
+    'deleteReason' => 'The reason the database gave: :reason',
+    'saveRejected' => 'Nothing was saved: the database refused the row. :reason',
 
 
     // forms and detail pages
