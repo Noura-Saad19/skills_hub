@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}">
+<html lang="{{ app()->getLocale() }}" dir="{{ app()->getLocale() == 'ar' ? 'rtl' : 'ltr' }}"
+      data-msg-required="{{ __('web.requiredField') }}" data-msg-email="{{ __('web.invalidEmail') }}">
 <head>
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
@@ -114,6 +115,7 @@
 <script type="text/javascript" src="{{asset('web/js/jquery.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('web/js/bootstrap.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('web/js/main.js')}}"></script>
+<script type="text/javascript" src="{{asset('web/js/form-validation.js')}}"></script>
 
 <script  src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 

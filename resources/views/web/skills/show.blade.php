@@ -194,6 +194,7 @@
                                     <i class="fa fa-search" aria-hidden="true"></i>
                                     <input class="input" type="text" name="q" id="exam-search-input"
                                            value="{{$search}}" autocomplete="off"
+                                           aria-label="{{__('web.searchSkillPlaceholder')}}"
                                            placeholder="{{__('web.searchSkillPlaceholder')}}">
                                 </div>
                                 <button type="submit" class="main-button" id="exam-search-btn">

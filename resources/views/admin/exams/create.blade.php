@@ -34,16 +34,16 @@
                                 <div class="row">
                                     <div class="col-6">
                                         <div class="form-group">
-                                            <label>@lang('admin.nameEn')</label>
-                                            <input type="text" class="form-control" name="name_en"
+                                            <label for="create-name-en">@lang('admin.nameEn') <span class="text-danger" aria-hidden="true">*</span></label>
+                                            <input id="create-name-en" type="text" class="form-control" name="name_en"
                                                    value="{{ old('name_en') }}" required>
                                         </div>
 
                                     </div>
                                     <div class="col-6">
                                         <div class="form-group">
-                                            <label>@lang('admin.nameAr')</label>
-                                            <input type="text" class="form-control" name="name_ar"
+                                            <label for="create-name-ar">@lang('admin.nameAr') <span class="text-danger" aria-hidden="true">*</span></label>
+                                            <input id="create-name-ar" type="text" class="form-control" name="name_ar"
                                                    value="{{ old('name_ar') }}" required>
                                         </div>
                                     </div>
@@ -52,7 +52,7 @@
                             <div class="row">
                                 <div class="col-6">
                                     <div class="form-group">
-                                        <label>@lang('admin.skill')</label>
+                                        <label for="edit-form-cat-id">@lang('admin.skill') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <select class="custom-select form-control" id="edit-form-cat-id"
                                                 name="skill_id" required>
                                             @foreach($skills as $skill)
@@ -64,7 +64,7 @@
                                 </div>
                                 <div class="col-6">
                                     <div class="form-group">
-                                        <label>@lang('admin.image')</label>
+                                        <label for="exam-img-input">@lang('admin.image')</label>
                                         <div class="custom-file">
                                             <input type="file" class="custom-file-input" name="img" id="exam-img-input" accept="image/*">
                                             <label class="custom-file-label" for="exam-img-input"
@@ -88,33 +88,33 @@
                             <div class="row">
                                 <div class="col-4">
                                     <div class="form-group">
-                                        <label>@lang('admin.questionsNo')</label>
-                                        <input type="number" class="form-control" name="questions_no"
+                                        <label for="create-questions-no">@lang('admin.questionsNo') <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input id="create-questions-no" type="number" class="form-control" name="questions_no"
                                                value="{{ old('questions_no') }}" required>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="form-group">
-                                        <label>@lang('admin.difficulty')</label>
-                                        <input type="number" class="form-control" name="difficulty"
+                                        <label for="create-difficulty">@lang('admin.difficulty') <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input id="create-difficulty" type="number" class="form-control" name="difficulty"
                                                value="{{ old('difficulty') }}" required>
                                     </div>
                                 </div>
                                 <div class="col-4">
                                     <div class="form-group">
-                                        <label>@lang('admin.durationMins')</label>
-                                        <input type="number" class="form-control" name="duration_mins"
+                                        <label for="create-duration-mins">@lang('admin.durationMins') <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input id="create-duration-mins" type="number" class="form-control" name="duration_mins"
                                                value="{{ old('duration_mins') }}" required>
                                     </div>
                                 </div>
                             </div>
                                 <div class="form-group">
-                                    <label>@lang('admin.descriptionEn')</label>
-                                    <textarea rows="5" class="form-control" name="desc_en" required>{{ old('desc_en') }}</textarea>
+                                    <label for="create-desc-en">@lang('admin.descriptionEn') <span class="text-danger" aria-hidden="true">*</span></label>
+                                    <textarea id="create-desc-en" rows="5" class="form-control" name="desc_en" required>{{ old('desc_en') }}</textarea>
                                 </div>
                                 <div class="form-group">
-                                    <label>@lang('admin.descriptionAr')</label>
-                                    <textarea rows="5" class="form-control" name="desc_ar" required>{{ old('desc_ar') }}</textarea>
+                                    <label for="create-desc-ar">@lang('admin.descriptionAr') <span class="text-danger" aria-hidden="true">*</span></label>
+                                    <textarea id="create-desc-ar" rows="5" class="form-control" name="desc_ar" required>{{ old('desc_ar') }}</textarea>
                                 </div>
 
                             <div>

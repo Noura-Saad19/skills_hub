@@ -23,7 +23,10 @@ class  IsSuperAdmin
             return $next($request);
 
         }
-        return redirect(url('/'));
+
+        // Same 404 as a page that does not exist: the super-admin area must not be
+        // distinguishable from a wrong URL.
+        abort(404);
 
     }
 }

@@ -43,46 +43,46 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.title')</label>
-                                                <input type="text" class="form-control" name="titles[]"
+                                                <label for="question-{{$i}}-title">@lang('admin.title') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-{{$i}}-title" type="text" class="form-control" name="titles[]"
                                                        value="{{ old('titles.' . ($i - 1)) }}" required>
                                             </div>
 
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.rightAns')</label>
-                                                <input type="number" class="form-control" name="right_ans[]"
+                                                <label for="question-{{$i}}-right-ans">@lang('admin.rightAns') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-{{$i}}-right-ans" type="number" class="form-control" name="right_ans[]"
                                                        value="{{ old('right_ans.' . ($i - 1)) }}" required>
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
-                                                <input type="text" class="form-control" name="options_1s[]"
+                                                <label for="question-{{$i}}-option-1">@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-{{$i}}-option-1" type="text" class="form-control" name="options_1s[]"
                                                        value="{{ old('options_1s.' . ($i - 1)) }}" required>
                                             </div>
 
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
-                                                <input type="text" class="form-control" name="options_2s[]"
+                                                <label for="question-{{$i}}-option-2">@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-{{$i}}-option-2" type="text" class="form-control" name="options_2s[]"
                                                        value="{{ old('options_2s.' . ($i - 1)) }}" required>
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
-                                                <input type="text" class="form-control" name="options_3s[]"
+                                                <label for="question-{{$i}}-option-3">@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-{{$i}}-option-3" type="text" class="form-control" name="options_3s[]"
                                                        value="{{ old('options_3s.' . ($i - 1)) }}" required>
                                             </div>
 
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
-                                                <input type="text" class="form-control" name="options_4s[]"
+                                                <label for="question-{{$i}}-option-4">@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-{{$i}}-option-4" type="text" class="form-control" name="options_4s[]"
                                                        value="{{ old('options_4s.' . ($i - 1)) }}" required>
                                             </div>
                                         </div>

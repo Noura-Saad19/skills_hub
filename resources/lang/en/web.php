@@ -135,6 +135,20 @@ return [
     'rowNotDeleted' => 'This row cannot be deleted',
     'examFinished' => 'You finished the exam successfully with a score of :score%',
 
+    //browser validation messages (native ones follow the browser's language, not the page)
+    'requiredField' => 'Please fill out this field.',
+    'invalidEmail' => 'Please enter a valid email address.',
+
+    //exam countdown labels (the timer plugin prints its own English labels otherwise)
+    'timerHours' => 'Hours',
+    'timerMinutes' => 'Minutes',
+    'timerSeconds' => 'Seconds',
+
+    //404 page
+    'notFoundTitle' => 'Page not found',
+    'notFoundText' => 'The page you were looking for does not exist or has moved.',
+    'notFoundHome' => 'Back to home',
+
     //footer
     'footerCopyright' => '© Copyright 2021. All Rights Reserved. | Made with :heart by :brand',
 ];

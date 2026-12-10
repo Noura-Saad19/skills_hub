@@ -24,6 +24,9 @@ class CanEnterDashboard
             return $next($request);
 
         }
-        return redirect(url('/'));
+
+        // A signed-in user without the role gets the same 404 as a page that does
+        // not exist, so the dashboard cannot be mapped by trying URLs.
+        abort(404);
     }
 }

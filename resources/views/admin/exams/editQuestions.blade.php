@@ -38,46 +38,46 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.title')</label>
-                                                <input type="text" class="form-control" name="title"
+                                                <label for="question-title">@lang('admin.title') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-title" type="text" class="form-control" name="title"
                                                        value="{{ old('title', $ques->title) }}" required>
                                             </div>
 
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.rightAns')</label>
-                                                <input type="number" class="form-control" name="right_ans"
+                                                <label for="question-right-ans">@lang('admin.rightAns') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-right-ans" type="number" class="form-control" name="right_ans"
                                                        value="{{ old('right_ans', $ques->right_ans) }}" required>
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
-                                                <input type="text" class="form-control" name="option_1"
+                                                <label for="question-option-1">@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-option-1" type="text" class="form-control" name="option_1"
                                                        value="{{ old('option_1', $ques->option_1) }}" required>
                                             </div>
 
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
-                                                <input type="text" class="form-control" name="option_2"
+                                                <label for="question-option-2">@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-option-2" type="text" class="form-control" name="option_2"
                                                        value="{{ old('option_2', $ques->option_2) }}" required>
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
-                                                <input type="text" class="form-control" name="option_3"
+                                                <label for="question-option-3">@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-option-3" type="text" class="form-control" name="option_3"
                                                        value="{{ old('option_3', $ques->option_3) }}" required>
                                             </div>
 
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>@lang('admin.option')</label>
-                                                <input type="text" class="form-control" name="option_4"
+                                                <label for="question-option-4">@lang('admin.option') <span class="text-danger" aria-hidden="true">*</span></label>
+                                                <input id="question-option-4" type="text" class="form-control" name="option_4"
                                                        value="{{ old('option_4', $ques->option_4) }}" required>
                                             </div>
                                         </div>
