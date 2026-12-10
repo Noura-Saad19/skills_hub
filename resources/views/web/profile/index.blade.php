@@ -334,7 +334,7 @@
                                             @if($exam->pivot->time_mins === null)
                                                 <span class="cell-empty">-</span>
                                             @else
-                                                {{$exam->pivot->time_mins}}
+                                                {{trans_choice('web.timeUnit', (int) $exam->pivot->time_mins, ['count' => (int) $exam->pivot->time_mins])}}
                                             @endif
                                         </td>
                                         <td class="cell-date" dir="auto" data-label="{{__('web.date')}}">
