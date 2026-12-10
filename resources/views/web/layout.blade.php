@@ -124,23 +124,39 @@
         $('#logout-form').submit();
     });
 </script>
-{{-- The public real-time notice only makes sense with a Pusher app to connect
-     to, so both the library and the script stay out of the page until one is
-     configured. The key and cluster come from the broadcasting config rather
-     than being written into the view. --}}
-@if(config('broadcasting.connections.pusher.key'))
+{{-- The public real-time notice is for signed-in students only: a guest gets no
+     script tag at all, and nobody but a student is authorized on the private
+     channel. The key and cluster come from the broadcasting config rather than
+     being written into the view, and the browser signs its subscription through
+     Laravel's broadcasting auth endpoint with the session's CSRF token. --}}
+@if(config('broadcasting.default') === 'pusher' && config('broadcasting.connections.pusher.key') && auth()->check() && optional(auth()->user()->role)->name === 'student')
     <script src="https://js.pusher.com/7.2/pusher.min.js"></script>
     <script>
 
         // Enable pusher logging - don't include this in production
         Pusher.logToConsole = @json(config('app.debug'));
         var pusher = new Pusher(@json(config('broadcasting.connections.pusher.key')), {
-            cluster: @json(config('broadcasting.connections.pusher.options.cluster') ?: 'eu')
+            cluster: @json(config('broadcasting.connections.pusher.options.cluster') ?: 'eu'),
+            authEndpoint: @json(url('broadcasting/auth')),
+            auth: {
+                headers: { 'X-CSRF-Token': @json(csrf_token()) }
+            }
         });
 
-        var channel = pusher.subscribe('notifications-channel');
-        channel.bind('exam-added', function(data) {
-            toastr.success(@json(__('web.examAdded')));
+        var channel = pusher.subscribe('private-notifications-channel');
+        channel.bind('exam-added', function (data) {
+            if (!data || !data.url || !window.toastr) {
+                return;
+            }
+
+            var lang = document.documentElement.getAttribute('lang') || 'en';
+            var title = (data.title && (data.title[lang] || data.title.en)) || '';
+
+            toastr.success(title, @json(__('web.examAdded')), {
+                onclick: function () {
+                    window.location.href = data.url;
+                }
+            });
         });
     </script>
 @endif

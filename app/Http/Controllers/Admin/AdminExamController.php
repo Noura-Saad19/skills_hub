@@ -127,7 +127,7 @@ class AdminExamController extends Controller
         $exam->update([
             'active' => 1,
         ]);
-        event(new ExamAddedEvent());
+        event(new ExamAddedEvent($exam));
         return redirect(url("dashboard/exams"));
 
     }
