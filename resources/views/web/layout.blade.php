@@ -151,12 +151,24 @@
 
             var lang = document.documentElement.getAttribute('lang') || 'en';
             var title = (data.title && (data.title[lang] || data.title.en)) || '';
+            var rtl = document.documentElement.getAttribute('dir') === 'rtl';
 
             toastr.success(title, @json(__('web.examAdded')), {
+                positionClass: rtl ? 'toast-bottom-left' : 'toast-bottom-right',
                 onclick: function () {
                     window.location.href = data.url;
                 }
             });
+
+            // On a short page the footer sits inside the viewport, so lift the
+            // toast clear of it instead of printing it over the footer text.
+            var container = document.getElementById('toast-container');
+            var footer = document.querySelector('footer');
+
+            if (container) {
+                var gap = footer ? window.innerHeight - footer.getBoundingClientRect().top : 0;
+                container.style.bottom = gap > 0 ? (gap + 12) + 'px' : '';
+            }
         });
     </script>
 @endif
