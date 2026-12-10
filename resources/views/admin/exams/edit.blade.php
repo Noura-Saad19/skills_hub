@@ -35,14 +35,16 @@
                                     <div class="col-6">
                                         <div class="form-group">
                                             <label>@lang('admin.nameEn')</label>
-                                            <input type="text" class="form-control" name="name_en" value="{{$exam->name('en')}}">
+                                            <input type="text" class="form-control" name="name_en"
+                                                   value="{{ old('name_en', $exam->name('en')) }}" required>
                                         </div>
 
                                     </div>
                                     <div class="col-6">
                                         <div class="form-group">
                                             <label>@lang('admin.nameAr')</label>
-                                            <input type="text" class="form-control" name="name_ar" value="{{$exam->name('ar')}}">
+                                            <input type="text" class="form-control" name="name_ar"
+                                                   value="{{ old('name_ar', $exam->name('ar')) }}" required>
                                         </div>
                                     </div>
                                 </div>
@@ -54,7 +56,7 @@
                                             <select class="custom-select form-control" id="edit-form-cat-id"
                                                     name="skill_id">
                                                 @foreach($skills as $skill)
-                                                    <option value="{{$skill->id}}"  @if($exam->skill_id == $skill->id)
+                                                    <option value="{{$skill->id}}" @if((string) old('skill_id', $exam->skill_id) === (string) $skill->id)
                                                     selected @endif >
                                                         {{$skill->name('en')}}</option>
                                                 @endforeach
@@ -93,23 +95,25 @@
                                     <div class="col-6">
                                         <div class="form-group">
                                             <label>@lang('admin.difficulty')</label>
-                                            <input type="number" class="form-control" name="difficulty" value="{{$exam->difficulty}}">
+                                            <input type="number" class="form-control" name="difficulty"
+                                                   value="{{ old('difficulty', $exam->difficulty) }}" required>
                                         </div>
                                     </div>
                                     <div class="col-6">
                                         <div class="form-group">
                                             <label>@lang('admin.durationMins')</label>
-                                            <input type="number" class="form-control" value="{{$exam->duration_mins}}" name="duration_mins">
+                                            <input type="number" class="form-control"
+                                                   value="{{ old('duration_mins', $exam->duration_mins) }}" name="duration_mins" required>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="form-group">
                                     <label>@lang('admin.descriptionEn')</label>
-                                    <textarea rows="5" class="form-control" name="desc_en">{{$exam->desc('en')}}</textarea>
+                                    <textarea rows="5" class="form-control" name="desc_en" required>{{ old('desc_en', $exam->desc('en')) }}</textarea>
                                 </div>
                                 <div class="form-group">
                                     <label>@lang('admin.descriptionAr')</label>
-                                    <textarea rows="5" class="form-control" name="desc_ar">{{$exam->desc('ar')}}</textarea>
+                                    <textarea rows="5" class="form-control" name="desc_ar" required>{{ old('desc_ar', $exam->desc('ar')) }}</textarea>
                                 </div>
 
                                 <div>

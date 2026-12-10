@@ -146,7 +146,7 @@
                                 <div class="form-group">
                                     <label>@lang('admin.nameEn')</label>
                                     <input type="text" name="name_en" class="form-control" id=""
-                                           placeholder="{{ __('admin.enterNameEn') }}">
+                                           value="{{ old('name_en') }}" placeholder="{{ __('admin.enterNameEn') }}" required>
                                 </div>
                             </div>
                             <div class="col-6">
@@ -154,7 +154,7 @@
                                 <div class="form-group">
                                     <label>@lang('admin.nameAr')</label>
                                     <input type="text" name="name_ar" class="form-control" id=""
-                                           placeholder="{{ __('admin.enterNameAr') }}">
+                                           value="{{ old('name_ar') }}" placeholder="{{ __('admin.enterNameAr') }}" required>
                                 </div>
                             </div>
                         </div>
@@ -174,9 +174,9 @@
 
                                 <div class="form-group">
                                     <label>@lang('admin.category')</label>
-                                    <select class="custom-select form-control" name="cat_id">
+                                    <select class="custom-select form-control" name="cat_id" required>
                                         @foreach($cats as $cat)
-                                            <option value="{{$cat->id}}">{{$cat->name('en')}}</option>
+                                            <option value="{{$cat->id}}" @if((string) old('cat_id') === (string) $cat->id) selected @endif>{{$cat->name('en')}}</option>
                                         @endforeach
 
                                     </select>

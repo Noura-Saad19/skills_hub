@@ -132,7 +132,7 @@
                                 <div class="form-group">
                                     <label>@lang('admin.nameEn')</label>
                                     <input type="text" name="name_en" class="form-control" id=""
-                                           placeholder="{{ __('admin.enterNameEn') }}">
+                                           value="{{ old('name_en') }}" placeholder="{{ __('admin.enterNameEn') }}" required>
                                 </div>
                             </div>
                             <div class="col-6">
@@ -140,7 +140,7 @@
                                 <div class="form-group">
                                     <label>@lang('admin.nameAr')</label>
                                     <input type="text" name="name_ar" class="form-control" id=""
-                                           placeholder="{{ __('admin.enterNameAr') }}">
+                                           value="{{ old('name_ar') }}" placeholder="{{ __('admin.enterNameAr') }}" required>
                                 </div>
                             </div>
                         </div>

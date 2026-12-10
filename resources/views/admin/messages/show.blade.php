@@ -74,13 +74,13 @@
                                 <div class="card-body">
                                     <div class="form-group">
                                         <label>@lang('admin.title')</label>
-                                        <input class="form-control" type="text" name="title">
+                                        <input class="form-control" type="text" name="title"
+                                               value="{{ old('title') }}" required>
 
                                     </div>
                                     <div class="form-group">
                                         <label>@lang('admin.body')</label>
-                                        <textarea class="form-control" rows="5" name="body">
-                                                </textarea>
+                                        <textarea class="form-control" rows="5" name="body" required>{{ old('body') }}</textarea>
                                     </div>
 
                                     <div>
