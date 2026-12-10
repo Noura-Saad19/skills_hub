@@ -112,4 +112,21 @@ class SearchControlTest extends TestCase
         // each one: no count query per row, no second query per row
         $this->assertSame($few, $many, 'the category sidebar adds queries as categories grow');
     }
+
+    public function test_the_waiting_state_is_announced_in_the_page_language()
+    {
+        $public = $this->get('/categories/show/1')->assertOk();
+        $public->assertSee('data-msg-busy="' . __('web.busy') . '"', false);
+        $public->assertSee('css/form-busy.css', false);
+
+        $admin = $this->makeUser('admin');
+        $dashboard = $this->actingAs($admin)->get('/dashboard/categories')->assertOk();
+        $dashboard->assertSee('data-msg-busy="' . __('admin.busy') . '"', false);
+        $dashboard->assertSee('css/form-busy.css', false);
+
+        // both languages, not just the default one
+        $this->assertNotSame(__('web.busy', [], 'en'), __('web.busy', [], 'ar'));
+        $this->from('/')->get('/lang/set/ar')->assertRedirect();
+        $this->get('/categories/show/1')->assertSee('data-msg-busy="' . __('web.busy', [], 'ar') . '"', false);
+    }
 }
