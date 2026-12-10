@@ -69,25 +69,33 @@
 
 
                             <div class="row">
-                                <div class="col-4">
+                                <div class="col-3">
                                     <div class="form-group">
                                         <label for="create-questions-no">@lang('admin.questionsNo') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <input id="create-questions-no" type="number" class="form-control" name="questions_no"
                                                value="{{ old('questions_no') }}" required>
                                     </div>
                                 </div>
-                                <div class="col-4">
+                                <div class="col-3">
                                     <div class="form-group">
                                         <label for="create-difficulty">@lang('admin.difficulty') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <input id="create-difficulty" type="number" class="form-control" name="difficulty"
                                                value="{{ old('difficulty') }}" required>
                                     </div>
                                 </div>
-                                <div class="col-4">
+                                <div class="col-3">
                                     <div class="form-group">
                                         <label for="create-duration-mins">@lang('admin.durationMins') <span class="text-danger" aria-hidden="true">*</span></label>
                                         <input id="create-duration-mins" type="number" class="form-control" name="duration_mins"
                                                value="{{ old('duration_mins') }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-3">
+                                    <div class="form-group">
+                                        <label for="create-attempts-allowed">@lang('admin.attemptsAllowed') <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input id="create-attempts-allowed" type="number" class="form-control" name="attempts_allowed"
+                                               min="1" max="10" value="{{ old('attempts_allowed', 1) }}" required>
+                                        <small class="form-text text-muted">@lang('admin.attemptsAllowedHint')</small>
                                     </div>
                                 </div>
                             </div>

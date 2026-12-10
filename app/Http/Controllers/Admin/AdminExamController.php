@@ -49,6 +49,7 @@ class AdminExamController extends Controller
             'questions_no' => 'required|integer|min:1',
             'difficulty' => 'required|integer|min:1|max:5',
             'duration_mins' => 'required|integer|min:1',
+            'attempts_allowed' => 'required|integer|min:1|max:10',
 
         ]);
 
@@ -68,6 +69,7 @@ class AdminExamController extends Controller
             'question_no' => $request->questions_no,
             'difficulty' => $request->difficulty,
             'duration_mins' => $request->duration_mins,
+            'attempts_allowed' => $request->input('attempts_allowed', 1),
             'desc' => json_encode([
                 'en' => $request->desc_en,
                 'ar' => $request->desc_ar,
@@ -151,6 +153,7 @@ class AdminExamController extends Controller
             'desc_ar' => 'required|string|max:5000',
             'difficulty' => 'required|integer|min:1|max:5',
             'duration_mins' => 'required|integer|min:1',
+            'attempts_allowed' => 'nullable|integer|min:1|max:10',
 
         ]);
 
@@ -196,6 +199,7 @@ class AdminExamController extends Controller
             'skill_id' => $request->skill_id,
             'difficulty' => $request->difficulty,
             'duration_mins' => $request->duration_mins,
+            'attempts_allowed' => $request->input('attempts_allowed', $exam->attempts_allowed),
             'desc' => json_encode([
                 'en' => $request->desc_en,
                 'ar' => $request->desc_ar,
