@@ -99,7 +99,8 @@
 
                     <div>
                         <button type="submit" form="exam-submit-form" class="main-button icon-button pull-left">{{__('web.submitBtn')}}</button>
-                        <button class="main-button icon-button btn-danger pull-left" style="margin-inline-start:10px">{{__('web.cancelBtn')}}</button>
+                        <button type="button" class="main-button icon-button btn-danger pull-left" style="margin-inline-start:10px"
+                                onclick="history.back()">{{__('web.cancelBtn')}}</button>
                     </div>
                 </div>
                 <!-- /main blog -->
@@ -141,16 +142,30 @@
 @section('scripts')
     <script type="text/javascript" src="{{asset('web/js/TimeCircles.js')}}"></script>
     <script>
-        $(".duration-countdown").TimeCircles(
+        // TimeCircles returns its own instance, not the jQuery object, and the
+        // listener method is addListener: chaining addEventListener onto the
+        // jQuery result threw and left the auto-submit on timeout unattached.
+        var examTimer = $(".duration-countdown").TimeCircles(
             {
                 time: {
                     Days: {
                         show: false
+                    },
+                    Hours: {
+                        text: @json(__('web.timerHours'))
+                    },
+                    Minutes: {
+                        text: @json(__('web.timerMinutes'))
+                    },
+                    Seconds: {
+                        text: @json(__('web.timerSeconds'))
                     }
                 },
                 count_past_zero: false,
             }
-        ).addEventListener(function (unit, value, total) {
+        );
+
+        examTimer.addListener(function (unit, value, total) {
             if (total <= 0) {
                    $("#exam-submit-form").submit();
             }
