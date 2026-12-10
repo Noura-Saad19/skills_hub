@@ -73,6 +73,7 @@ return [
     'timeMins' => 'Time (mins.)',
     'date' => 'Date',
     'noExams' => 'You have not taken any exam yet.',
+    'resultLink' => 'View result',
     'examAlreadySubmitted' => 'You have already submitted this exam.',
     'examAttemptClosed' => 'This attempt is closed. Ask an administrator to reopen it if you need to retry.',
     'examTimeEnded' => 'Time ran out before you submitted. Ask an administrator to reopen the exam if you need to retry.',
@@ -91,6 +92,8 @@ return [
     'reviewTitle' => 'Question review',
     'yourAnswer' => 'Your answer',
     'correctAnswer' => 'Correct answer',
+    'answerCorrect' => 'Correct',
+    'answerWrong' => 'Wrong',
     'notAnswered' => 'Not answered',
 
     //back buttons
@@ -102,6 +105,9 @@ return [
     'searchExams' => 'Search this category exams by name',
     'searchPlaceholder' => 'Search the skills of this category by name',
     'searchBtn' => 'Search',
+    'clearSearch' => 'Clear',
+    'busy' => 'Working, please wait...',
+    'searchFailed' => 'The search did not go through. Check your connection and try again.',
     'searchSkillPlaceholder' => 'Search the exams of this skill',
     'searching' => 'Searching...',
     'searchResults' => 'Results for',
