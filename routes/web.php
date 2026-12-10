@@ -31,7 +31,7 @@ Route::middleware('lang')->group(function () {
     Route::get('/exams/result/{id}', [\App\Http\Controllers\Web\ExamController::class, 'result'])->middleware(['auth', 'verified', 'student']);
 
     Route::get('/contact', [\App\Http\Controllers\Web\ContactController::class, 'index']);
-    Route::post('/contact/message/send', [\App\Http\Controllers\Web\ContactController::class, 'send']);
+    Route::post('/contact/message/send', [\App\Http\Controllers\Web\ContactController::class, 'send'])->middleware('throttle:5,1');
 
     Route::get('/profile', [\App\Http\Controllers\Web\ProfileController::class, 'index'])->middleware(['auth', 'verified', 'student']);
 
