@@ -236,8 +236,8 @@
 
                     <!-- filter the categories list, no page reload -->
                     <div class="widget search-widget">
-                        <x-search :placeholder="__('web.filterCats')" :button-label="__('web.filterBtn')"
-                                  :busy="false" stacked form-id="category-filter-form"
+                        <x-search :placeholder="__('web.filterCats')" :submit="false"
+                                  form-id="category-filter-form"
                                   input-id="category-filter" button-id="category-filter-btn" />
                     </div>
                     <!-- /search widget -->
@@ -249,7 +249,7 @@
                             @foreach($allCats as $oneCat)
                                 <a class="category" data-name="{{$oneCat->name()}}"
                                    href="{{url("categories/show/{$oneCat->id}")}}">{{$oneCat->name()}}
-                                    <span>{{$oneCat->skills()->count()}}</span></a>
+                                    <span>{{$oneCat->skills_count}}</span></a>
                             @endforeach
                         </div>
                         <p class="search-empty" id="category-empty" style="display: none">{{__('web.noCatMatch')}}</p>

@@ -214,10 +214,21 @@ wrong answer's page.
 Every search box is the same component,
 `resources/views/components/search.blade.php`: the magnifier inside the field on
 the side the text starts from, the same height and radius, and a button that
-sends it. The public pages use it for the category and skill searches. The
-category sidebar uses the same control in its stacked form, where the button
-filters the list in the browser without a request. The admin panel has no search
-boxes, so there was nothing to convert there.
+sends it. The public pages use it for the category and skill searches, and the button
+sends those. The category sidebar uses the same field with the same magnifier,
+but no button: it filters the list as you type, and a button on something that
+needs no press only invites one. What it carries instead is a clear button,
+shown once there is something to clear. The admin panel has no search boxes, so
+there was nothing to convert there.
+
+That filter works in the browser because the sidebar lists every active
+category, with no pagination, so nothing it should find is missing from the
+page. Two things keep it cheap: the sidebar selects only the id and the name,
+and the skill count beside each one comes from `withCount`, so the page runs the
+same number of queries whether there are two categories or two hundred. It
+stops being the right choice if that list is ever paginated, or if it grows past
+a few thousand rows, where the page itself is the cost; at that point the filter
+belongs on the server with a query of its own.
 
 ### A waiting state on every save and search
 

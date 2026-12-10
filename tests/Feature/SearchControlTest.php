@@ -29,24 +29,28 @@ class SearchControlTest extends TestCase
         $page = $this->get('/categories/show/1')->assertOk();
         $html = $page->getContent();
 
-        $this->assertSame(2, substr_count($html, 'search-control__input'), 'the page search and the sidebar filter');
-        $this->assertSame(1, substr_count($html, 'search-control--stacked'), 'only the sidebar control stacks');
+        $this->assertSame(2, substr_count($html, 'class="input search-control__input"'), 'the page search and the sidebar filter');
         $this->assertSame(2, substr_count($html, 'class="fa fa-search"'), 'the magnifier sits inside each field');
-        $this->assertSame(2, substr_count($html, 'search-control__button'), 'each control has its own button');
         $this->assertSame(2, substr_count($html, 'role="search"'));
+        // only the one that sends a request has a button
+        $this->assertSame(1, substr_count($html, 'class="main-button search-control__button"'));
     }
 
-    public function test_the_sidebar_filter_keeps_its_own_labels_and_sends_nothing()
+    public function test_the_sidebar_filter_sends_nothing_and_has_no_button_to_press()
     {
         $html = $this->get('/categories/show/1')->assertOk()->getContent();
 
-        // the filter form has no action and opts out of the shared waiting state:
-        // its button filters the list in the browser
         $this->assertStringContainsString('data-busy="off"', $html);
         $this->assertStringContainsString('id="category-filter-form"', $html);
-        $this->assertStringContainsString('id="category-filter-btn"', $html);
-        $this->assertStringContainsString(__('web.filterBtn'), $html);
-        $this->assertStringContainsString(__('web.searchBtn'), $html);
+        $this->assertStringContainsString('search-control--live', $html);
+
+        // it filters as you type, so the only affordance is a clear button, and
+        // it starts hidden because there is nothing to clear yet
+        $this->assertStringContainsString('class="search-control__clear" hidden', $html);
+        $this->assertStringContainsString('aria-label="' . __('web.clearSearch') . '"', $html);
+
+        $this->assertStringNotContainsString('id="category-filter-btn"', $html);
+        $this->assertStringNotContainsString(__('web.filterBtn', [], 'en'), $html);
     }
 
     public function test_the_skill_page_uses_the_same_control()
@@ -55,7 +59,7 @@ class SearchControlTest extends TestCase
 
         $this->assertStringContainsString('id="exam-search-form"', $html);
         $this->assertStringContainsString('class="input search-control__input"', $html);
-        $this->assertStringContainsString('search-control__button', $html);
+        $this->assertStringContainsString('class="main-button search-control__button"', $html);
         // the field is named and labelled for the browser, in the page language
         $this->assertStringContainsString('name="q"', $html);
         $this->assertStringContainsString('aria-label="' . __('web.searchSkillPlaceholder') . '"', $html);
@@ -72,14 +76,40 @@ class SearchControlTest extends TestCase
         $dashboard->assertSee('js/form-busy.js', false);
     }
 
-    public function test_the_filter_button_label_is_translated_in_both_languages()
+    public function test_the_clear_button_and_the_search_button_are_translated_in_both_languages()
     {
-        $this->assertNotSame(__('web.filterBtn', [], 'en'), __('web.filterBtn', [], 'ar'));
+        $this->assertNotSame(__('web.clearSearch', [], 'en'), __('web.clearSearch', [], 'ar'));
 
         $this->from('/')->get('/lang/set/ar')->assertRedirect();
         $html = $this->get('/categories/show/1')->assertOk()->getContent();
 
-        $this->assertStringContainsString(__('web.filterBtn', [], 'ar'), $html);
+        $this->assertStringContainsString(__('web.clearSearch', [], 'ar'), $html);
         $this->assertStringContainsString(__('web.searchBtn', [], 'ar'), $html);
+    }
+
+    public function test_the_sidebar_costs_the_same_however_many_categories_there_are()
+    {
+        $count = function () {
+            \DB::flushQueryLog();
+            \DB::enableQueryLog();
+            $this->get('/categories/show/1')->assertOk();
+
+            return count(\DB::getQueryLog());
+        };
+
+        $few = $count();
+
+        for ($i = 0; $i < 8; $i++) {
+            \App\Models\Cat::forceCreate([
+                'name' => json_encode(['en' => 'Filler ' . $i, 'ar' => 'حشو ' . $i]),
+                'active' => true,
+            ]);
+        }
+
+        $many = $count();
+
+        // the sidebar lists every category, so the page must not get heavier with
+        // each one: no count query per row, no second query per row
+        $this->assertSame($few, $many, 'the category sidebar adds queries as categories grow');
     }
 }
