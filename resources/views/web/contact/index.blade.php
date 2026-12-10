@@ -46,10 +46,13 @@
 {{--                        <form id="contact-form">--}}
                         <form method="post" action="{{url('contact/message/send')}}">
                             @csrf
-                            <input class="input" type="text" name="name" placeholder="{{__('web.name')}}">
-                            <input class="input" type="email" name="email" placeholder="{{__('web.email')}}">
-                            <input class="input" type="text" name="subject" placeholder="{{__('web.subject')}}">
-                            <textarea class="input" name="body" placeholder="{{__('web.enterMsg')}}"></textarea>
+                            <input class="input" type="text" name="name" value="{{ old('name') }}"
+                                   placeholder="{{__('web.name')}}" required>
+                            <input class="input" type="email" name="email" value="{{ old('email') }}"
+                                   placeholder="{{__('web.email')}}" required>
+                            <input class="input" type="text" name="subject" value="{{ old('subject') }}"
+                                   placeholder="{{__('web.subject')}}">
+                            <textarea class="input" name="body" placeholder="{{__('web.enterMsg')}}" required>{{ old('body') }}</textarea>
                             <button id="contact-form-btn" type="submit"
                                     class="main-button icon-button pull-right">{{__('web.send')}}</button>
                         </form>
