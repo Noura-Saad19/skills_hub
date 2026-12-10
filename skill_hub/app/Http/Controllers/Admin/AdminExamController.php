@@ -42,7 +42,7 @@ class AdminExamController extends Controller
         $request->validate([
             'name_en' => 'required|string|max:50',
             'name_ar' => 'required|string|max:50',
-            'img' => 'required|image|max:2048',
+            'img' => 'required|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
             'skill_id' => 'required|exists:skills,id',
             'desc_en' => 'required|string|max:5000',
             'desc_ar' => 'required|string|max:5000',
@@ -54,7 +54,7 @@ class AdminExamController extends Controller
 
         if ($request->hasfile('img')) {
             $file = $request->file('img');
-            $extension = $file->getClientOriginalExtension();
+            $extension = $file->guessExtension();
             $filename = time() . '.' . $extension;
             $file->move('uploads/', $filename);
             $request->img = $filename;
@@ -147,7 +147,7 @@ class AdminExamController extends Controller
         $request->validate([
             'name_en' => 'required|string|max:50',
             'name_ar' => 'required|string|max:50',
-            'img' => 'nullable|image|max:2048',
+            'img' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
             'skill_id' => 'required|exists:skills,id',
             'desc_en' => 'required|string|max:5000',
             'desc_ar' => 'required|string|max:5000',
@@ -169,7 +169,7 @@ class AdminExamController extends Controller
                 File::delete($destination);
             }
             $file = $request->file('img');
-            $extension = $file->getClientOriginalExtension();
+            $extension = $file->guessExtension();
             $filename = time() . '.' . $extension;
             $file->move('uploads/', $filename);
             $ex->img = $filename;
