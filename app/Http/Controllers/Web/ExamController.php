@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Http\Controllers\Controller;
 use App\Models\Exam;
 use App\Services\ExamAttempts;
+use Illuminate\Support\Arr;
 use Illuminate\Http\Request;
 
 class ExamController extends Controller
@@ -70,16 +71,65 @@ class ExamController extends Controller
             return redirect(url("exams/show/$id"))->withErrors([__('web.examNotSubmitted')]);
         }
         $summary = $request->session()->get('exam_summary.'.$request->user()->id.'.'.$id, []);
+        $summary = is_array($summary) ? $summary : [];
         // Keep the original same-session review, but never reuse it for a later attempt.
         if (($state['review_id'] ?? null) === null || ($summary['review_id'] ?? null) !== $state['review_id']) {
             $summary = [];
         }
+        // the review is read item by item by the page, so its shape is checked
+        // here rather than trusted: see keptReview()
+        $review = $this->keptReview($summary['review'] ?? null);
+
         return view('web.exams.result', [
             'exam' => $exam,
-            'result' => $state + $summary + [
+            'result' => $state + Arr::except($summary, ['review']) + [
                 'correct' => null, 'wrong' => null, 'unanswered' => null,
-                'total' => $exam->questions()->count(), 'review' => null,
+                'total' => $exam->questions()->count(), 'review' => $review,
             ],
         ]);
+    }
+
+    /**
+     * The review the session kept at submit time, in the shape this page reads,
+     * or null when there is nothing usable.
+     *
+     * A session outlives the code that wrote it. The review used to be kept as
+     * title, an option list, the chosen number and the right number; it is now
+     * title, the chosen option's text and a verdict, because the page must not
+     * carry the answer key. A summary written by the older code sits in a real
+     * session across a deploy, its review_id still matches the attempt, and the
+     * page then read a key that was never there: an exam result answered with a
+     * 500 on line 253 of the view.
+     *
+     * So an item has to carry all three keys in their current types, and a
+     * summary that does not is dropped whole rather than shown half-empty. The
+     * page then shows the score and the time alone, which is exactly what a
+     * brand new session shows.
+     */
+    private function keptReview($review): ?array
+    {
+        if (! is_array($review) || $review === []) {
+            return null;
+        }
+
+        $kept = [];
+        foreach ($review as $item) {
+            // a skipped question keeps chosen as null, which ?? would turn into
+            // false and read as a broken item
+            $chosen = is_array($item) && array_key_exists('chosen', $item) ? $item['chosen'] : false;
+            if (! is_array($item)
+                || ! array_key_exists('title', $item)
+                || ! array_key_exists('correct', $item)
+                || ! (is_string($chosen) || $chosen === null)) {
+                return null;
+            }
+            $kept[] = [
+                'title' => (string) $item['title'],
+                'chosen' => $chosen === null ? null : (string) $chosen,
+                'correct' => (bool) $item['correct'],
+            ];
+        }
+
+        return $kept;
     }
 }
