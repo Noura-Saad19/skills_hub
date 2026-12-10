@@ -26,7 +26,7 @@ class ContactController extends Controller
         ]);
         if ($validator->fails()) {
             $errors = $validator->errors();
-            return redirect(url('contact'))->withErrors($errors);
+            return redirect(url('contact'))->withErrors($errors)->withInput();
         }
         Message::create([
             'name' => $request->name,
