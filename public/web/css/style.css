@@ -1448,6 +1448,41 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	border: 0;
 }
 
+/* a control that filters as you type has no submit button: it offers a clear
+   button once there is something to clear */
+.search-control--live .search-control__input {
+	padding-inline-end: 40px;
+}
+
+.search-control__clear {
+	position: absolute;
+	inset-inline-end: 10px;
+	top: 50%;
+	margin-top: -13px;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: 0;
+	border-radius: 50%;
+	background: transparent;
+	color: #798696;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.search-control__clear:hover,
+.search-control__clear:focus-visible {
+	color: #FF6700;
+	background: #F2F4F7;
+}
+
+.search-control__clear[hidden] {
+	display: none;
+}
+
 /* the sidebar control still fills its column when it is stacked */
 .widget.search-widget .search-control--stacked .search-control__button {
 	width: 100%;
