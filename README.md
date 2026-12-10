@@ -126,7 +126,7 @@ The seeder creates the roles, dummy contact settings, and a bilingual sample PHP
 
 Open http://127.0.0.1:8000. Try the sample category and skill, or register a student with a test address and click the verification link in your local mail catcher or SMTP sandbox before taking the quiz.
 
-For a local dashboard login, run `php artisan skills-hub:local-admin` interactively and choose a local email and password. It creates a verified admin in the selected local database. It does not create a super admin, send mail, or set a shared password. Sign in and open http://127.0.0.1:8000/dashboard.
+For a local dashboard login, run `php artisan skills-hub:local-admin` interactively. It asks whether the account is an admin or a super admin, then for the name, email and password, and creates that verified account in the selected local database. It does not send mail or set a shared password. Sign in and open http://127.0.0.1:8000/dashboard.
 
 Use the migrations and seeder, not the old `skillshub.sql` export. If you have an older clone, do not import or share that export. The server's document root must remain `public/`, never the repository root.
 
