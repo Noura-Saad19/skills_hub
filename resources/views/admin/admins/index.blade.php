@@ -66,21 +66,27 @@
                                             </td>
                                             <td>
                                                 @if($admin->role->name == 'admin')
-                                                    <a href="{{url("/dashboard/admins/promote/{$admin->id}")}}"
-                                                       class="btn btn-sm btn-success">
+                                                    <form method="post" action="{{url("/dashboard/admins/promote/{$admin->id}")}}" style="display:inline-block">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-success">
                                                         <i class="fas fa-level-up-alt"></i>
-                                                    </a>
+                                                    </button>
+                                                </form>
 
                                                 @else
-                                                    <a href="{{url("/dashboard/admins/demote/{$admin->id}")}}"
-                                                       class="btn btn-sm btn-danger">
+                                                    <form method="post" action="{{url("/dashboard/admins/demote/{$admin->id}")}}" style="display:inline-block">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-danger">
                                                         <i class="fas fa-level-down-alt"></i>
-                                                    </a>
+                                                    </button>
+                                                </form>
                                                 @endif
-                                                <a href="{{url("/dashboard/admins/delete/{$admin->id}")}}"
-                                                   class="btn btn-sm btn-danger">
+                                                <form method="post" action="{{url("/dashboard/admins/delete/{$admin->id}")}}" style="display:inline-block">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-danger">
                                                     <i class="fas fa-trash"></i>
-                                                </a>
+                                                </button>
+                                                </form>
                                             </td>
                                         </tr>
                                     @empty

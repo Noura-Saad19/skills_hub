@@ -87,14 +87,18 @@
                                                 >
                                                     <i class="fas fa-edit"></i>
                                                 </button>
-                                                <a href="{{url("dashboard/skills/delete/$skill->id")}}"
-                                                   class="btn btn-sm btn-danger">
+                                                <form method="post" action="{{url("dashboard/skills/delete/$skill->id")}}" style="display:inline-block">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-danger">
                                                     <i class="fas fa-trash"></i>
-                                                </a>
-                                                <a href="{{url("dashboard/skills/toggle/$skill->id")}}"
-                                                   class="btn btn-sm btn-secondary">
+                                                </button>
+                                                </form>
+                                                <form method="post" action="{{url("dashboard/skills/toggle/$skill->id")}}" style="display:inline-block">
+                                                    @csrf
+                                                    <button type="submit" class="btn btn-sm btn-secondary">
                                                     <i class="fas fa-toggle-on"></i>
-                                                </a>
+                                                </button>
+                                                </form>
                                             </td>
                                         </tr>
                                     @empty

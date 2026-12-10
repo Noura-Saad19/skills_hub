@@ -8,6 +8,7 @@ use App\Models\User;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller{
     public function index()
@@ -33,9 +34,9 @@ class AdminController extends Controller{
     {
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255',
-            'password' => 'required|string|min:5|max:25|confirmed',
-            'role_id' => 'required|exists:roles,id',
+            'email' => 'required|email|max:255|unique:users,email',
+            'password' => 'required|string|min:12|max:72|confirmed',
+            'role_id' => ['required', Rule::exists('roles', 'id')->whereIn('name', ['admin', 'superadmin'])],
         ]);
 
         $user = User::create([
@@ -51,15 +52,16 @@ class AdminController extends Controller{
 
     public function promote($id)
     {
-        $admin = User::findOrFail($id);
+        $admin = User::whereHas('role', fn ($role) => $role->where('name', 'admin'))->findOrFail($id);
         $admin->update([
             'role_id' => Role::select('id')->where('name', 'superadmin')->first()->id,
         ]);
         return back();
     }
 
-    public function demote($id){
-        $admin = User::findOrFail($id);
+    public function demote($id, Request $request){
+        $admin = User::whereHas('role', fn ($role) => $role->where('name', 'superadmin'))->findOrFail($id);
+        abort_if($request->user()->is($admin), 403);
         $admin->update([
             'role_id' => Role::select('id')->where('name', 'admin')->first()->id,
         ]);
@@ -67,6 +69,8 @@ class AdminController extends Controller{
     }
 
     public function delete(User $user, Request $request){
+        abort_unless(in_array($user->role?->name, ['admin', 'superadmin'], true), 404);
+        abort_if($request->user()->is($user), 403);
         try {
             $user->delete();
             $msg = __('admin.rowDeleted');
