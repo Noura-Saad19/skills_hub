@@ -12,7 +12,7 @@ class CreateLocalAdmin extends Command
 {
     protected $signature = 'skills-hub:local-admin';
 
-    protected $description = 'Create an admin for this local installation only';
+    protected $description = 'Create a local admin or super admin for this installation only';
 
     public function handle(): int
     {
@@ -26,7 +26,9 @@ class CreateLocalAdmin extends Command
             return 1;
         }
 
-        $role = Role::where('name', 'admin')->first();
+        $roleName = $this->choice('Which role should this account have?', ['admin', 'superadmin'], 'admin');
+
+        $role = Role::where('name', $roleName)->first();
         if ($role === null) {
             $this->error('Run the local demo seeder first.');
             return 1;
@@ -59,7 +61,10 @@ class CreateLocalAdmin extends Command
             'email_verified_at' => now(),
         ]);
 
-        $this->info('Local admin created. No email was sent.');
+        $this->info(sprintf(
+            'Local %s created. No email was sent.',
+            $roleName === 'superadmin' ? 'super admin' : 'admin'
+        ));
         return 0;
     }
 }
