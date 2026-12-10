@@ -2,7 +2,7 @@
 
 An online skill-assessment website built with Laravel. Students sign up, verify their email, browse categories and skills, and take timed multiple-choice exams. Admins manage the content from a dashboard.
 
-> **Local development only.** Do not expose this revision on the internet. Laravel 8 is out of security support, and the release blockers are listed below.
+> **Laravel 8, local use only.** Laravel 8 no longer receives security fixes, so this version is for local review and development, not public hosting. The setup below runs it on your own machine with synthetic sample data.
 
 ## Features
 
@@ -114,21 +114,24 @@ Use a local mail catcher or an SMTP sandbox for verification and reset emails. D
 
 ## Database and sample data
 
-Run from the repository root against the dedicated local database:
+Run these from the repository root, against the dedicated local database, in this order:
 
-```bash
-php artisan migrate
-php artisan db:seed --class=LocalDemoSeeder
-php artisan serve --host=127.0.0.1
-```
+1. `php artisan migrate` creates the tables.
+2. `php artisan db:seed --class=LocalDemoSeeder` adds the sample data.
+3. `php artisan serve --host=127.0.0.1` starts the site.
+4. Open http://127.0.0.1:8000.
 
-The seeder creates the roles, dummy contact settings, and a bilingual sample PHP quiz with three questions. It only runs with `APP_ENV=local`, does not create accounts or send mail, and can be rerun without duplicating its own sample records. Use a dedicated local database. Do not use `migrate:fresh` on a database with data you want to keep; it drops all tables.
+The seeder adds the three role rows (`student`, `admin`, `superadmin`), the contact settings, and one sample bilingual quiz: one category, one skill, one exam with three questions. It creates no user accounts at all, so an empty `users` table after seeding is expected. It runs only with `APP_ENV=local`, sends no mail, and can be rerun without duplicating its own records.
 
-Open http://127.0.0.1:8000. Try the sample category and skill, or register a student with a test address and click the verification link in your local mail catcher or SMTP sandbox before taking the quiz.
+### Accounts you need
 
-For a local dashboard login, run `php artisan skills-hub:local-admin` interactively and choose a local email and password. It creates a verified admin in the selected local database. It does not create a super admin, send mail, or set a shared password. Sign in and open http://127.0.0.1:8000/dashboard.
+- **Student:** register at http://127.0.0.1:8000/register and verify the email before taking a quiz. With `MAIL_MAILER=log`, the verification link is written to `storage/logs/laravel.log`.
+- **Admin:** run `php artisan skills-hub:local-admin`, choose `admin`, then enter the name, email and password. It creates a verified admin.
+- **Super admin:** run the same command, choose `superadmin`, then enter the name, email and password. It creates a verified super admin, the only kind of account that can open http://127.0.0.1:8000/dashboard/admins.
 
-Use the migrations and seeder, not the old `skillshub.sql` export. If you have an older clone, do not import or share that export. The server's document root must remain `public/`, never the repository root.
+The command needs the seeder run first, because the role rows have to exist. It sends no mail and sets no shared password.
+
+Keep the local database dedicated to this app. Do not run `migrate:fresh` on a database that holds data you want to keep; it drops every table. Use the migrations and seeder, not the old `skillshub.sql` export: if you have an older clone, do not import or share that export. The server's document root must remain `public/`, never the repository root.
 
 ## Main pages
 
