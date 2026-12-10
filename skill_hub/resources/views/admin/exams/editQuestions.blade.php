@@ -9,13 +9,13 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">Edit Questions</h1>
+                        <h1 class="m-0 text-dark">@lang('admin.editQuestions')</h1>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">Home</a></li>
-                            <li class="breadcrumb-item active"><a>Exams</a></li>
-                            <li class="breadcrumb-item active"><a>Edit Questions</a></li>
+                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item active"><a>@lang('admin.exams')</a></li>
+                            <li class="breadcrumb-item active"><a>@lang('admin.editQuestions')</a></li>
 
                         </ol>
                     </div><!-- /.col -->
@@ -38,47 +38,47 @@
                                     <div class="row">
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Title</label>
+                                                <label>@lang('admin.title')</label>
                                                 <input type="text" class="form-control" name="title" value="{{$ques->title}}">
                                             </div>
 
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Right Ans.</label>
+                                                <label>@lang('admin.rightAns')</label>
                                                 <input type="number" class="form-control" name="right_ans"  value="{{$ques->right_ans}}">
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Option 1</label>
+                                                <label>@lang('admin.option')</label>
                                                 <input type="text" class="form-control" name="option_1"  value="{{$ques->option_1}}">
                                             </div>
 
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Option 2</label>
+                                                <label>@lang('admin.option')</label>
                                                 <input type="text" class="form-control" name="option_2"  value="{{$ques->option_2}}">
                                             </div>
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Option 3</label>
+                                                <label>@lang('admin.option')</label>
                                                 <input type="text" class="form-control" name="option_3"  value="{{$ques->option_3}}">
                                             </div>
 
                                         </div>
                                         <div class="col-6">
                                             <div class="form-group">
-                                                <label>Option 4</label>
+                                                <label>@lang('admin.option')</label>
                                                 <input type="text" class="form-control" name="option_4"  value="{{$ques->option_4}}">
                                             </div>
                                         </div>
                                     </div>
 
                                 <div>
-                                    <button type="submit" class="btn btn-success">Submit</button>
+                                    <button type="submit" class="btn btn-success">@lang('admin.submit')</button>
                                 </div>
                             </div>
                         </form>

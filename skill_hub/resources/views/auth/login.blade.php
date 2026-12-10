@@ -50,7 +50,7 @@
                             <br>
                             <button type="submit"
                                     class="main-button icon-button pull-right">{{__('web.signin')}}</button>
-                            <a href="{{url('forgot-password')}}">{{__('web.forgot')}} ?</a>
+                            <a href="{{url('forgot-password')}}">{{__('web.forgotQuestion')}}</a>
 
                         </form>
                     </div>

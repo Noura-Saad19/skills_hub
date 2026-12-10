@@ -1,7 +1,7 @@
 @extends('web.layout')
 
 @section('title')
-    Exam - {{$exam->name()}}
+    {{ __('web.exam') }} - {{$exam->name()}}
 @endsection
 
 @section('main')
@@ -9,23 +9,25 @@
     <div class="hero-area section">
         <!-- Backgound Image -->
         <div class="bg-image bg-parallax overlay"
-             style="background-image:url({{asset('web/img/blog-post-background.jpg')}})"></div>
+            style="background-image:url({{asset('web/img/blog-post-background.jpg')}})"></div>
         <!-- /Backgound Image -->
 
         <div class="container">
             <div class="row">
                 <div class="col-md-10 col-md-offset-1 text-center">
                     <ul class="hero-area-tree">
-                        <li><a href="index.html">{{__('web.home')}}</a></li>
-                        <li><a href="category.html">{{$exam->skill->cat->name()}}</a></li>
-                        <li><a href="category.html">{{$exam->skill->name()}}</a></li>
+                        <li><a href="{{url('/')}}">{{__('web.home')}}</a></li>
+                        <li><a href="{{url("categories/show/{$exam->skill->cat->id}")}}">{{$exam->skill->cat->name()}}</a>
+                        </li>
+                        <li><a href="{{url("skills/show/{$exam->skill->id}")}}">{{$exam->skill->name()}}</a></li>
                         <li>{{$exam->name()}}</li>
                     </ul>
                     <h1 class="white-text">{{$exam->name()}}</h1>
                     <ul class="blog-post-meta">
-                        <li>{{ \Carbon\Carbon::parse($exam->created_at)->format('d M, Y')  }}</li>
-                        <li class="blog-meta-comments"><a href="#"><i
-                                    class="fa fa-users"></i>{{$exam->users()->count()}}</a></li>
+                        <li>{{ \Carbon\Carbon::parse($exam->created_at)->locale(app()->getLocale())->translatedFormat('d M, Y')  }}
+                        </li>
+                        <li class="blog-meta-comments"><a href="#"><i class="fa fa-users"
+                                    style="margin-inline-end:6px"></i>{{$exam->users()->count()}}</a></li>
                     </ul>
                 </div>
             </div>
@@ -57,12 +59,13 @@
 
                     <div>
 
-                            @if($canViewStartBtn)
-                        <form method="post" action="{{url("exams/start/{$exam->id}")}}">
-                            @csrf
+                        @if($canViewStartBtn)
+                            <form method="post" action="{{url("exams/start/{$exam->id}")}}">
+                                @csrf
 
-                            <button  type="submit" class="main-button icon-button pull-left">{{__('web.startExamBtn')}}</button>
-                        </form>
+                                <button type="submit"
+                                    class="main-button icon-button pull-left">{{__('web.startExamBtn')}}</button>
+                            </form>
                         @endif
 
                     </div>
@@ -78,11 +81,11 @@
                         <li class="list-group-item">{{__('web.questions')}}: {{$exam->question_no}}</li>
                         <li class="list-group-item">{{__('web.duration')}}: {{$exam->duration_mins}}</li>
                         <li class="list-group-item">{{__('web.difficulty')}}:
-                            @for($i=1;$i<=$exam->difficulty;$i++)
+                            @for($i = 1; $i <= $exam->difficulty; $i++)
                                 <i class="fa fa-star"></i>
                             @endfor
 
-                            @for($i=1;$i<= 5- $exam->difficulty;$i++)
+                            @for($i = 1; $i <= 5 - $exam->difficulty; $i++)
                                 <i class="fa fa-star-o"></i>
                             @endfor
                         </li>
@@ -98,4 +101,3 @@
     </div>
     <!-- /Blog -->
 @endsection
-

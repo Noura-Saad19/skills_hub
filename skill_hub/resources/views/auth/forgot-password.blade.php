@@ -1,7 +1,7 @@
 @extends('web.layout')
 
 @section('title')
-    Forgot Password
+    @lang('web.forgot')
 @endsection
 
 @section('main')
@@ -19,9 +19,9 @@
                 <div class="col-md-10 col-md-offset-1 text-center">
                     <ul class="hero-area-tree">
                         <li><a href="{{url('/')}}">{{__('web.home')}}</a></li>
-                        <li>{{__('web.signin')}}</li>
+                        <li>{{__('web.forgot')}}</li>
                     </ul>
-                    <h1 class="white-text">{{__('web.signTo')}}</h1>
+                    <h1 class="white-text">{{__('web.forgotHero')}}</h1>
 
                 </div>
             </div>
@@ -44,9 +44,11 @@
                         @include('web.inc.messages')
                         <form method="post" action="{{url('forgot-password')}}">
                             @csrf
-                            <input class="input" type="email" name="email" placeholder="{{__('web.email')}}">
+                            <label for="email" style="display:block;margin-bottom:6px">{{__('web.email')}}</label>
+                            <input id="email" class="input" type="email" name="email"
+                                   placeholder="{{__('web.email')}}">
                             <button type="submit"
-                                    class="main-button icon-button pull-right">{{__('web.signin')}}</button>
+                                    class="main-button icon-button pull-right">{{__('web.sendResetLink')}}</button>
 
                         </form>
                     </div>

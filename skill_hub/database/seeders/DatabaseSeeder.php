@@ -18,6 +18,7 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             SettingSeeder::class,
             CatSeeder::class,
+            DemoSeeder::class,
         ]);
         // \App\Models\Use
         //r::factory(10)->create();

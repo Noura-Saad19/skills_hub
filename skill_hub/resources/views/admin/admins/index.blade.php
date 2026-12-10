@@ -8,12 +8,12 @@
             <div class="container-fluid">
                 <div class="row mb-2">
                     <div class="col-sm-6">
-                        <h1 class="m-0 text-dark">Admins</h1>
+                        <h1 class="m-0 text-dark">@lang('admin.admins')</h1>
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">Home</a></li>
-                            <li class="breadcrumb-item active"><a href="{{url("dashboard/admins")}}">Admins</a></li>
+                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item active"><a href="{{url("dashboard/admins")}}">@lang('admin.admins')</a></li>
                         </ol>
                     </div><!-- /.col -->
                 </div><!-- /.row -->
@@ -28,11 +28,11 @@
                     <div class="col-md-10 offset-md-1 pb-3">
                         <div class="card ">
                             <div class="card-header">
-                                <h3 class="card-title">All Admins</h3>
+                                <h3 class="card-title">@lang('admin.allAdmins')</h3>
                                 <div class="card-tools">
 
                                     <a href="{{url('dashboard/admins/create')}}" class="btn btn-primary">
-                                        Add New
+                                        @lang('admin.addNew')
                                     </a>
                                 </div>
 
@@ -41,26 +41,26 @@
                             <div class="card-body p-0">
                                 <table class="table table-md">
                                     <thead>
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Email</th>
-                                    <th>Role</th>
-                                    <th>Verified</th>
-                                    <th>Actions</th>
+                                    <th>@lang('admin.id')</th>
+                                    <th>@lang('admin.name')</th>
+                                    <th>@lang('admin.email')</th>
+                                    <th>@lang('admin.role')</th>
+                                    <th>@lang('admin.verified')</th>
+                                    <th>@lang('admin.actions')</th>
                                     </thead>
 
 
                                     <tbody>
-                                    @foreach($admins as $admin)
+                                    @forelse($admins as $admin)
                                         <tr>
                                             <td>{{$loop->iteration}}</td>
                                             <td>{{$admin->name}}</td>
                                             <td>{{$admin->email}}</td>
-                                            <td>{{$admin->role->name}}</td>
+                                            <td>{{ trans()->has('admin.roles.' . optional($admin->role)->name) ? __('admin.roles.' . optional($admin->role)->name) : optional($admin->role)->name }}</td>
                                             <td>   @if($admin->email_verified_at !==null)
-                                                    <span class="badge bg-success">yes</span>
+                                                    <span class="badge bg-success">@lang('admin.yes')</span>
                                                 @else
-                                                    <span class="badge bg-danger">no</span>
+                                                    <span class="badge bg-danger">@lang('admin.no')</span>
 
                                                 @endif
                                             </td>
@@ -83,7 +83,11 @@
                                                 </a>
                                             </td>
                                         </tr>
-                                    @endforeach
+                                    @empty
+                                        <tr>
+                                            <td colspan="6" class="text-center">@lang('admin.noAdmins')</td>
+                                        </tr>
+                                    @endforelse
                                     </tbody>
 
                                 </table>

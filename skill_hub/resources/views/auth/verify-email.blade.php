@@ -1,7 +1,7 @@
 @extends('web.layout')
 
 @section('title')
-    Verify Email
+    @lang('web.verifyEmail')
 @endsection
 
 @section('main')

@@ -29,7 +29,7 @@ class AdminCatController extends Controller
                 'ar' => $request->name_ar,
             ]),
         ]);
-        $request->session()->flash('msg', 'row added successfully');
+        $request->session()->flash('msg', __('admin.rowAdded'));
 
         return back();
     }
@@ -38,9 +38,9 @@ class AdminCatController extends Controller
     {
         try {
             $cat->delete();
-            $msg = "row deleted successfully";
+            $msg = __('admin.rowDeleted');
         } catch (\Exception $e) {
-            $msg = "can't delete this row";
+            $msg = __('admin.cannotDelete');
         }
 
         $request->session()->flash('msg', $msg);
@@ -64,7 +64,7 @@ class AdminCatController extends Controller
                 'ar' => $request->name_ar,
             ]),
         ]);
-        $request->session()->flash('msg', 'row updated successfully');
+        $request->session()->flash('msg', __('admin.rowUpdated'));
         return back();
 
 
