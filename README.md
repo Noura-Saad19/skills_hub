@@ -173,6 +173,30 @@ A deployment can run as a demo of the site: a banner on every page says so, and 
 
 The command refuses to run while demo mode is off, and it writes the same content as the local fixtures. It is safe to run more than once: a second run leaves one copy of everything.
 
+With the flag on, three more things change, and nothing else about auth does:
+
+- **Sign-up is closed.** `/register` and `/api/register` answer 404 and the register link is gone from the public pages. Login stays open, because a visitor needs it.
+- **Two accounts exist**, both already verified: a student at `student@skillshub.test` with the password `student123`, and an admin at `admin@skillshub.test` with `admin123`. The banner on every page prints both, in the page's language, so anyone opening the link can sign in on either side. Change them with `DEMO_STUDENT_EMAIL`, `DEMO_STUDENT_PASSWORD`, `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`, which `config/demo.php` reads in one place so the banner and the seeder cannot drift apart.
+- **The demo exam allows ten attempts** instead of one, so a visitor does not use it up for the next person.
+
+The passwords are printed on a public page on purpose. That is why the flag also has to be off before the site holds anything real.
+
+### Resetting a demo
+
+A demo is open to strangers, so after a while it holds their attempts, their messages and their uploads, and the two accounts may have had their passwords changed. One command puts it back:
+
+```bash
+php artisan skills-hub:demo-reset
+```
+
+It empties the content, attempt and message tables, seeds the sample content again, restores both accounts with their passwords and roles, and deletes every file under `public/uploads` except the demo pictures that ship with the repository. Code, `.env` and migrations are not touched, so it can run from cron. It refuses to run while demo mode is off.
+
+The demo exam is ten minutes long and ten attempts deep, so a reset in the middle of somebody's attempt closes it. Once a day, early, is enough:
+
+```cron
+17 4 * * * cd $HOME/skills_hub && php artisan skills-hub:demo-reset >> $HOME/demo-reset.log 2>&1
+```
+
 The demo pictures are two files committed under `public/uploads/demo`. They are the only pictures the demo uses, so a host that keeps `public/uploads` on a volume, or that throws the filesystem away between deploys, still shows them. Nothing in the demo depends on an image uploaded through the dashboard.
 
 `DEMO_MODE` is read through `config/demo.php`, and a cached config keeps the old value until `php artisan config:clear` or a redeploy. Turn the flag off before handing the site to real users: the banner goes away and the command stops seeding.

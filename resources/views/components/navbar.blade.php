@@ -20,7 +20,10 @@
         <li><a href="{{url("contact")}}">@lang('web.contact')</a></li>
         @guest
             <li><a href="{{url('login')}}">@lang('web.signin')</a></li>
-            <li><a href="{{url('register')}}">@lang('web.signup')</a></li>
+            @if(! config('demo.enabled'))
+                {{-- a demo hands out a student account to sign in with; sign-up is closed --}}
+                <li><a href="{{url('register')}}">@lang('web.signup')</a></li>
+            @endif
         @endguest
         @auth
             @if(\Illuminate\Support\Facades\Auth::user()->role->name =='student')

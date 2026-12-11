@@ -51,9 +51,7 @@
 </head>
 <body>
 
-@if(config('demo.enabled'))
-    <div class="demo-banner" role="status">{{ __('web.demoBanner') }}</div>
-@endif
+@include('components.demo-banner')
 
 <!-- Header -->
 <header id="header">
