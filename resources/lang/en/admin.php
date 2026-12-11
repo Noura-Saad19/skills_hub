@@ -61,6 +61,8 @@ return [
 
     // index pages
     'allMessages' => 'All Messages',
+    'newMessage' => 'New',
+    'unreadMessages' => 'unread messages',
     'allStudents' => 'All Students',
     'allAdmins' => 'All Admins',
     'allCategories' => 'All Categories',

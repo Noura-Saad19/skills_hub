@@ -49,7 +49,12 @@
                                     @forelse($messages as $message)
                                         <tr>
                                             <td>{{$loop->iteration}}</td>
-                                            <td>{{$message->name}}</td>
+                                            <td>
+                                                @if($message->isUnread())
+                                                    <span class="badge badge-info" data-unread-message="{{ $message->id }}">@lang('admin.newMessage')</span>
+                                                @endif
+                                                {{$message->name}}
+                                            </td>
                                             <td>{{$message->email}}</td>
                                             <td>{{$message->subject ?? "..." }}</td>
                                             <td>

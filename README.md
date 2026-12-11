@@ -2,6 +2,10 @@
 
 An online skill-assessment website built with Laravel. Students sign up, verify their email, browse categories and skills, and take timed multiple-choice exams. Admins manage the content from a dashboard.
 
+**Live demo:** https://project-demo.alwaysdata.net
+
+It runs on alwaysdata's Free plan with sample data and demo mode on, so sign-up and password recovery are closed and the banner at the top of every page prints the student and the admin account. Sign in with either one and try that side.
+
 > **Laravel 8, local use only.** Laravel 8 no longer receives security fixes, so this version is for local review and development, not public hosting. The setup below runs it on your own machine with synthetic sample data.
 
 ## Features
@@ -151,6 +155,120 @@ PUSHER_APP_CLUSTER=eu
 - `MIX_PUSHER_APP_KEY` and `MIX_PUSHER_APP_CLUSTER` in `.env.example` do nothing here. The page reads the five values above through `config/broadcasting.php`.
 - To check it: open `/` in one browser as a student, then publish an exam in another as an admin (Exams, Add New, and submit the questions page). The toast should appear in the student's window, and clicking it should open that exam.
 
+## Configuration options
+
+Every switch below lives in `.env`. That file is not tracked, so the repository cannot change yours and a copy made earlier keeps its own values. After any change in it run:
+
+```bash
+php artisan config:clear
+```
+
+A cached config file in `bootstrap/cache/` keeps the old values until you do, and the edit appears to do nothing.
+
+### Mail
+
+Three setups. Pick one.
+
+**Keep it in the log.** No server, no account, nothing to configure.
+
+```env
+MAIL_MAILER=log
+```
+
+Every message is written to `storage/logs/laravel.log`. To read a verification link out of it:
+
+```bash
+grep -o 'http://127.0.0.1:8000/email/verify/[^ ]*' storage/logs/laravel.log | tail -1
+```
+
+**Catch it in Mailtrap.** Mailtrap is plain SMTP, so the mailer stays `smtp`; there is no `mailtrap` driver in `config/mail.php` and setting one throws "Unsupported mail transport".
+
+```env
+MAIL_MAILER=smtp
+MAIL_HOST=sandbox.smtp.mailtrap.io
+MAIL_PORT=2525
+MAIL_USERNAME=your_mailtrap_username
+MAIL_PASSWORD=your_mailtrap_password
+MAIL_ENCRYPTION=tls
+MAIL_FROM_ADDRESS=hello@skillshub.test
+MAIL_FROM_NAME="${APP_NAME}"
+```
+
+Take the username and password from the Mailtrap inbox page, SMTP settings. `MAIL_PORT` and `MAIL_ENCRYPTION` are shown there too; 2525 with tls is what the sandbox uses today.
+
+**Send through a real server.** The same block with the provider's values, for example Gmail on 587 with an app password, or your host's SMTP. `MAIL_FROM_ADDRESS` must be an address the server is allowed to send as.
+
+A refused or misconfigured mailer does not break signup: the account is created, the failure goes to the log, and the verification page offers to send the mail again.
+
+### Broadcasting
+
+**Off.** This is the default and it is silent by design.
+
+```env
+BROADCAST_DRIVER=log
+```
+
+With `log` the live exam notice does not exist in the browser. `resources/views/web/layout.blade.php` prints the Pusher script tag only when the driver is `pusher` and a key is set, so there is no script tag, no console message and nothing to debug. The event is written to the log instead.
+
+**On, through Pusher.**
+
+```env
+BROADCAST_DRIVER=pusher
+PUSHER_APP_ID=your_app_id
+PUSHER_APP_KEY=your_key
+PUSHER_APP_SECRET=your_secret
+PUSHER_APP_CLUSTER=mt1
+QUEUE_CONNECTION=sync
+```
+
+- All five values come from the Pusher dashboard, App Keys.
+- `PUSHER_APP_CLUSTER` has to be the cluster the app was created in (`mt1`, `eu`, `ap2`, and so on). The view falls back to `eu` when the line is empty, so a blank cluster against an `mt1` app fails without saying so.
+- `QUEUE_CONNECTION=sync` keeps the broadcast inside the admin's request. With any other queue driver the notice is queued and never sent unless a worker runs; see below.
+- `MIX_PUSHER_APP_KEY` and `MIX_PUSHER_APP_CLUSTER` do nothing here. The page reads the server-side values through `config/broadcasting.php`.
+
+### Queue
+
+```env
+QUEUE_CONNECTION=sync
+```
+
+`sync` runs queued work inside the request that triggered it. That is the right choice on a single machine and for XAMPP.
+
+`database` stores jobs in a `jobs` table, which needs:
+
+```bash
+php artisan queue:table
+php artisan migrate
+php artisan queue:work
+```
+
+With `database` and no worker running, anything queued stays queued forever: the exam notice is never broadcast, and the admin sees a successful save while nothing reaches the browser. Restart the worker after every deploy, because it keeps the code it started with.
+
+The exam notice is queued because the event implements `ShouldBroadcast`. That is the only thing in this app that depends on the queue setting.
+
+### Other settings that fail quietly
+
+- `APP_URL`. Verification links and the broadcasting auth endpoint are built from it. Set it to the exact address you open, including the folder and `public` if you run under XAMPP (`http://localhost/skills_hub/public`). A wrong value gives links that do not open and a 404 on `/broadcasting/auth`, and the private channel is refused with nothing visible on the page.
+- `MAIL_FROM_ADDRESS`. If it is missing, Laravel sends as `hello@example.com`; the mail still leaves and the sender is wrong.
+- `SANCTUM_EXPIRATION`. Minutes an API token stays usable. Default 43200, thirty days. Set it to `null` to turn expiry off. Tokens that stop working after a month are this line.
+- `DEMO_MODE`. Off unless set to `true`. On, every page carries the demo banner, the two demo accounts are seeded and sign-up is closed.
+- `APP_DEBUG`. `true` puts stack traces and environment values in the browser. Keep it true on your own machine and false anywhere other people can reach.
+- `SESSION_DRIVER` and `CACHE_DRIVER`. `file` is fine on one server. On more than one, move both to `database` or `redis`, or people are logged out at random when their request lands on the other server.
+
+### When the Pusher notice does not appear
+
+Check these in order.
+
+1. `BROADCAST_DRIVER` is still `log` in `.env`. This is the usual cause, and it produces no error anywhere.
+2. The config cache is stale. Run `php artisan config:clear` and reload.
+3. The cluster does not match the Pusher app. Open the browser console: Pusher reports the failed connection there, and `APP_DEBUG=true` makes it log to the console.
+4. `APP_URL` is wrong, so `/broadcasting/auth` answers 404 and the private subscription is refused. The console shows the failed auth request.
+5. Nobody is listening as a student. The script is printed only for a signed-in user whose role is `student`; guests and admins get no script and cannot receive the notice.
+6. The exam was not published through the questions page. `ExamAddedEvent` is dispatched in `AdminExamController::createQuestions()` after the exam is set active, so saving the exam form alone, editing an existing exam or toggling it on the list sends nothing.
+7. The queue is not running. If `QUEUE_CONNECTION` is not `sync`, start `php artisan queue:work`.
+
+To check it end to end: open the site in one browser signed in as a student, then in another browser signed in as an admin publish an exam through Exams, Add New, and submit the questions page. The toast appears in the student's window and clicking it opens that exam.
+
 ## Database and sample data
 
 Run these from the repository root, against the dedicated local database, in this order:
@@ -175,7 +293,7 @@ The command refuses to run while demo mode is off, and it writes the same conten
 
 With the flag on, three more things change, and nothing else about auth does:
 
-- **Sign-up is closed.** `/register` and `/api/register` answer 404 and the register link is gone from the public pages. Login stays open, because a visitor needs it.
+- **Sign-up and password recovery are closed.** `/register`, `/api/register`, `/forgot-password` and `/reset-password` answer 404, and the register and "forgot password" links are gone. Recovery goes with sign-up because a demo sends no mail: with `MAIL_MAILER=log` the reset link would land in the log and the page would promise a message nobody receives. Login stays open, because a visitor needs it.
 - **Two accounts exist**, both already verified: a student at `student@skillshub.test` with the password `student123`, and an admin at `admin@skillshub.test` with `admin123`. The banner on every page prints both, in the page's language, so anyone opening the link can sign in on either side. Change them with `DEMO_STUDENT_EMAIL`, `DEMO_STUDENT_PASSWORD`, `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`, which `config/demo.php` reads in one place so the banner and the seeder cannot drift apart.
 - **The demo exam allows ten attempts** instead of one, so a visitor does not use it up for the next person.
 
@@ -189,17 +307,22 @@ A demo is open to strangers, so after a while it holds their attempts, their mes
 php artisan skills-hub:demo-reset
 ```
 
-It empties the content, attempt and message tables, seeds the sample content again, restores both accounts with their passwords and roles, and deletes every file under `public/uploads` except the demo pictures that ship with the repository. Code, `.env` and migrations are not touched, so it can run from cron. It refuses to run while demo mode is off.
+It empties the content, attempt and message tables, seeds the sample content again, restores both accounts with their passwords and roles, and deletes the pictures a visitor uploaded. Only files the uploader wrote are deleted, which it names with a UUID (`app/Services/RasterUpload.php`); the pictures the repository ships under `public/uploads` are named by hand and stay, including `exams/`, `skills/` and `demo/`. Code, `.env` and migrations are not touched, so it can run from cron. It refuses to run while demo mode is off.
 
-The demo exam is ten minutes long and ten attempts deep, so a reset in the middle of somebody's attempt closes it. Once a day, early, is enough:
-
-```cron
-17 4 * * * cd $HOME/skills_hub && php artisan skills-hub:demo-reset >> $HOME/demo-reset.log 2>&1
-```
 
 The demo pictures are two files committed under `public/uploads/demo`. They are the only pictures the demo uses, so a host that keeps `public/uploads` on a volume, or that throws the filesystem away between deploys, still shows them. Nothing in the demo depends on an image uploaded through the dashboard.
 
 `DEMO_MODE` is read through `config/demo.php`, and a cached config keeps the old value until `php artisan config:clear` or a redeploy. Turn the flag off before handing the site to real users: the banner goes away and the command stops seeding.
+
+### Keeping the demo clean
+
+The reset empties `users`, so anyone signed in when it runs is signed out, and it closes an attempt that is in progress. Once a day, early, is the right cadence. On alwaysdata that is one scheduled task:
+
+```
+cd $HOME/skills-hub && php artisan skills-hub:demo-reset >> $HOME/demo-reset.log 2>&1
+```
+
+Run it at 04:00 daily and read `demo-reset.log` if a reset ever fails. The same command works from cron on any host, as long as the working directory is the project and PHP is on the path the scheduler uses.
 
 ### Accounts you need
 
@@ -405,6 +528,12 @@ success.
 ## Contact replies
 
 An admin answering a message from `/dashboard/messages` types a title and a body. The title is the subject line of the email that goes out, and it also sits at the top of the message. It used to reach the body only, so every reply left with the default subject, which is the one line most mail clients show in a list.
+### Unread messages
+
+A contact message is unread until an admin opens it. The Messages entry in the sidebar carries a count of them, with no badge at all when there are none, and the list marks each unread row with a "New" label. Opening a message sets `messages.read_at`, which is what both the badge and the label read.
+
+In demo mode `skills-hub:demo-reset` empties `messages`, so the badge counts what visitors sent since the last reset and starts empty again after one.
+
 ## Result pages, search and waiting states
 
 Three rules are the same everywhere in the app, so no page can drift away from

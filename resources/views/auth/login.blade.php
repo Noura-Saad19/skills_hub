@@ -55,7 +55,10 @@
                             <br>
                             <button type="submit"
                                     class="main-button icon-button pull-right">{{__('web.signin')}}</button>
-                            <a href="{{url('forgot-password')}}">{{__('web.forgotQuestion')}}</a>
+                            @if(! config('demo.enabled'))
+                                {{-- a demo sends no mail, so a reset link would promise a message nobody gets --}}
+                                <a href="{{url('forgot-password')}}">{{__('web.forgotQuestion')}}</a>
+                            @endif
 
                         </form>
                     </div>

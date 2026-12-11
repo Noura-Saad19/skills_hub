@@ -61,6 +61,8 @@ return [
 
     // index pages
     'allMessages' => 'كل الرسائل',
+    'newMessage' => 'جديدة',
+    'unreadMessages' => 'رسائل غير مقروءة',
     'allStudents' => 'كل الطلاب',
     'allAdmins' => 'كل المشرفين',
     'allCategories' => 'كل التصنيفات',
