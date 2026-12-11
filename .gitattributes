@@ -1,10 +1,7 @@
-* text=auto
-
-*.blade.php diff=html
-*.css diff=css
-*.html diff=html
-*.md diff=markdown
-*.php diff=php
-
-/.github export-ignore
-CHANGELOG.md export-ignore
+# Third-party front-end assets: the public theme (Bootstrap, Font Awesome and the
+# theme's own CSS and JS) and the admin template's CSS and JS. They are shipped
+# with the templates, not written here, and by bytes they outweighed the PHP and
+# made GitHub call this repository a CSS project. Keeping them out of the
+# language statistics lets the PHP and the Blade describe it instead.
+public/web/**   linguist-detectable=false
+public/admin/** linguist-detectable=false
