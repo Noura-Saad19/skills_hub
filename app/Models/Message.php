@@ -13,4 +13,22 @@ class Message extends Model
         'created_at',
         'updated_at',
     ];
+
+    protected $casts = [
+        'read_at' => 'datetime',
+    ];
+
+    /**
+     * Messages nobody has opened yet: what the dashboard badge counts and what
+     * the list marks.
+     */
+    public function scopeUnread($query)
+    {
+        return $query->whereNull('read_at');
+    }
+
+    public function isUnread(): bool
+    {
+        return $this->read_at === null;
+    }
 }

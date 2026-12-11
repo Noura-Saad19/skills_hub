@@ -193,11 +193,18 @@ scratch. This page gets rid of all links and provides the needed markup only.
                     </li>
                     @endif
 
+                    @php($unreadMessages = \App\Models\Message::unread()->count())
                     <li class="nav-item">
                         <a href="{{url('/dashboard/messages')}}" class="nav-link {{request()->is('dashboard/messages', 'dashboard/messages/*') ? 'active' : ''}}">
                             <i class="nav-icon fas fa-envelope"></i>
                             <p>
                                 @lang('admin.messages')
+                                {{-- the count of messages nobody has opened; no badge at all when there are none --}}
+                                @if($unreadMessages > 0)
+                                    <span class="right badge badge-danger"
+                                          data-unread-messages="{{ $unreadMessages }}"
+                                          title="@lang('admin.unreadMessages')">{{ $unreadMessages }}</span>
+                                @endif
                             </p>
                         </a>
                     </li>

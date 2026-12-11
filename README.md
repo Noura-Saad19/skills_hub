@@ -528,6 +528,12 @@ success.
 ## Contact replies
 
 An admin answering a message from `/dashboard/messages` types a title and a body. The title is the subject line of the email that goes out, and it also sits at the top of the message. It used to reach the body only, so every reply left with the default subject, which is the one line most mail clients show in a list.
+### Unread messages
+
+A contact message is unread until an admin opens it. The Messages entry in the sidebar carries a count of them, with no badge at all when there are none, and the list marks each unread row with a "New" label. Opening a message sets `messages.read_at`, which is what both the badge and the label read.
+
+In demo mode `skills-hub:demo-reset` empties `messages`, so the badge counts what visitors sent since the last reset and starts empty again after one.
+
 ## Result pages, search and waiting states
 
 Three rules are the same everywhere in the app, so no page can drift away from
