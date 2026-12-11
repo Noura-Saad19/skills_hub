@@ -19,6 +19,12 @@ class MessageController extends Controller
 
     public function show(Message $message)
     {
+        // opening the message is what marks it read; the badge and the list
+        // both read this column
+        if ($message->isUnread()) {
+            $message->update(['read_at' => now()]);
+        }
+
         $data['messages'] = $message;
         return view('admin.messages.show')->with($data);
     }
