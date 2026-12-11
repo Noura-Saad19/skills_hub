@@ -32,7 +32,6 @@ return [
     'duration' => 'Duration',
     'difficulty' => 'Difficulty',
     'startExamBtn' => 'Start Exam',
-    'cancelBtn' => 'Cancel',
     'submitBtn' => 'Submit',
 
 
@@ -70,23 +69,34 @@ return [
     //profile page
     'exam' => 'Exam',
     'score' => 'Score',
-    'timeMins' => 'Time (mins.)',
+    'timeMins' => 'Time used',
     'date' => 'Date',
     'noExams' => 'You have not taken any exam yet.',
     'resultLink' => 'View result',
     'examAlreadySubmitted' => 'You have already submitted this exam.',
-    'examAttemptClosed' => 'This attempt is closed. Ask an administrator to reopen it if you need to retry.',
-    'examTimeEnded' => 'Time ran out before you submitted. Ask an administrator to reopen the exam if you need to retry.',
-    'examExpired' => 'The exam session ended before you submitted. Please start the exam again.',
+    'examAttemptClosed' => 'This attempt is closed.',
+    'examTimeEnded' => 'Time ran out before you submitted, so your answers were not graded.',
+    'examStateOpen' => 'You have an attempt in progress. Continue where you stopped; the clock keeps running while you are away.',
+    'examRetryAvailable' => 'You have another attempt available for this exam.',
+    'examAskAdminToReopen' => 'To try again, ask an administrator to reopen the exam.',
+    'continueExamBtn' => 'Continue exam',
+    'attemptsAllowed' => 'Attempts allowed',
+    // leaving the exam page: it does not cancel anything, and it says so
+    'examExitBtn' => 'Leave the exam',
+    'examExitNote' => 'Leaving does not cancel the attempt: the timer keeps running and your answers are saved until you come back.',
+    'examExitConfirm' => 'The exam timer keeps running while you are away and the attempt is not cancelled. Your answers are saved, and you can come back before the time runs out. Leave now?',
+    // answers are kept as they are picked
+    'answerSaving' => 'Saving your answer...',
+    'answerSaved' => 'Answer saved.',
+    'answerSaveFailed' => 'The answer could not be saved. Check your connection; it is sent again automatically.',
 
     //exam result page
     'resultTitle' => 'Exam result',
-    'correct' => 'Correct answers',
-    'wrong' => 'Wrong answers',
-    'unanswered' => 'Not answered',
+    'correct' => '{0} Correct answers|{1} Correct answer|[2,*] Correct answers',
+    'wrong' => '{0} Wrong answers|{1} Wrong answer|[2,*] Wrong answers',
+    'unanswered' => '{0} Not answered|{1} Not answered|[2,*] Not answered',
     'backToProfile' => 'Profile',
     'backToExams' => 'Skill exams',
-    'examNotSubmitted' => 'You have not submitted this exam yet.',
 
     //exam review on the result page
     'reviewTitle' => 'Question review',
@@ -95,6 +105,14 @@ return [
     'answerCorrect' => 'Correct',
     'answerWrong' => 'Wrong',
     'notAnswered' => 'Not answered',
+    'verdict' => 'Result',
+    'resultPassed' => 'Passed',
+    'resultFailed' => 'Failed',
+    'passingScore' => 'Passing mark',
+    'timeValue' => '{0} Time: :used of :allowed mins|{1} Time: :used of :allowed min|[2,*] Time: :used of :allowed mins',
+    'timeUnit' => '{0} :count mins|{1} :count min|[2,*] :count mins',
+    'attemptValue' => 'Attempt :used of :allowed',
+    'keyAfterLastAttempt' => 'The correct answer shows once no attempts are left.',
 
     //back buttons
     'backToCategory' => 'Back to categories',

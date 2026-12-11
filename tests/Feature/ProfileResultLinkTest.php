@@ -80,8 +80,7 @@ class ProfileResultLinkTest extends TestCase
 
         $other = $this->makeUser('student');
         $this->actingAs($other)->get('/exams/result/1')
-            ->assertRedirect(url('exams/show/1'))
-            ->assertSessionHasErrors();
+            ->assertRedirect(url('exams/show/1'));
 
         $this->actingAs($other)->get('/profile')
             ->assertOk()

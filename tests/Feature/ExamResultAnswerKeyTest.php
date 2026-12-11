@@ -10,9 +10,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
 /**
- * An exam can be reopened, so a result page that shows which option was correct
- * hands the answer key to anyone the student shows it to. The page keeps the
- * verdict per question and the option the student picked, and nothing else.
+ * An exam can be reopened, so the result page carries the answer key only when
+ * no attempt is left.
+ *
+ * The key is dropped on the server before the page is built, so the markup of a
+ * student who still has an attempt in hand never contains it. What the page
+ * always keeps is the question, the option the student picked and whether it was
+ * right.
  */
 class ExamResultAnswerKeyTest extends TestCase
 {
@@ -44,6 +48,7 @@ class ExamResultAnswerKeyTest extends TestCase
             'question_no' => 2,
             'difficulty' => 1,
             'duration_mins' => 10,
+            'attempts_allowed' => 1,
             'active' => true,
         ]);
 
@@ -61,39 +66,58 @@ class ExamResultAnswerKeyTest extends TestCase
         ]);
     }
 
-    public function test_a_wrong_answer_shows_the_chosen_option_and_never_the_correct_one()
+    /** question one answered wrongly, question two left alone */
+    private function submitWrongFirstOnly($student)
     {
-        $student = $this->makeUser('student');
         $this->actingAs($student)->post('/exams/start/'.$this->exam->id)->assertRedirect();
-        // question one answered wrongly, question two left alone
-        $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 2]])
-            ->assertRedirect('/exams/result/'.$this->exam->id);
+
+        return $this->actingAs($student)
+            ->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 2]]);
+    }
+
+    public function test_the_key_stays_off_the_page_while_an_attempt_remains(): void
+    {
+        $this->exam->update(['attempts_allowed' => 2]);
+        $student = $this->makeUser('student');
+        $this->submitWrongFirstOnly($student)->assertRedirect('/exams/result/'.$this->exam->id);
 
         $response = $this->actingAs($student)->get('/exams/result/'.$this->exam->id);
         $response->assertOk();
 
         // what the student picked is on the page
         $response->assertSee('WRONG-TWO');
-        // neither correct option is
-        $response->assertDontSee('RIGHT-ONE');
-        $response->assertDontSee('RIGHT-C');
-        // and no other option of either question either
-        $response->assertDontSee('WRONG-THREE');
-        $response->assertDontSee('WRONG-FOUR');
-        $response->assertDontSee('WRONG-A');
-        $response->assertDontSee('WRONG-B');
-        $response->assertDontSee('WRONG-D');
+        // no right option, and no other option of either question
+        foreach (['RIGHT-ONE', 'RIGHT-C', 'WRONG-THREE', 'WRONG-FOUR', 'WRONG-A', 'WRONG-B', 'WRONG-D'] as $hidden) {
+            $response->assertDontSee($hidden);
+        }
 
         // the verdicts are there
-        $response->assertSee(__('web.answerWrong'));
-        $response->assertSee(__('web.notAnswered'));
-        // one wrong verdict, one not-answered, and no correct verdict in the markup
         $response->assertSee('<span class="review-verdict review-verdict-wrong">', false);
         $response->assertSee('<span class="review-verdict review-verdict-skipped">', false);
         $response->assertDontSee('<span class="review-verdict review-verdict-right">', false);
+        // and the page says when the key appears
+        $response->assertSee(__('web.keyAfterLastAttempt'));
     }
 
-    public function test_a_correct_answer_is_marked_correct()
+    public function test_the_key_shows_once_no_attempt_is_left(): void
+    {
+        $student = $this->makeUser('student');
+        $this->submitWrongFirstOnly($student)->assertRedirect('/exams/result/'.$this->exam->id);
+
+        $response = $this->actingAs($student)->get('/exams/result/'.$this->exam->id);
+        $response->assertOk();
+
+        // the one attempt this exam allows is spent, so both right options show
+        $response->assertSee('RIGHT-ONE');
+        $response->assertSee('RIGHT-C');
+        $response->assertSee(__('web.correctAnswer'));
+        // the options the student did not pick stay off the page
+        $response->assertDontSee('WRONG-THREE');
+        $response->assertDontSee('WRONG-A');
+        $response->assertDontSee(__('web.keyAfterLastAttempt'));
+    }
+
+    public function test_a_final_attempt_answered_right_marks_every_answer_correct(): void
     {
         $student = $this->makeUser('student');
         $this->actingAs($student)->post('/exams/start/'.$this->exam->id)->assertRedirect();
@@ -109,23 +133,38 @@ class ExamResultAnswerKeyTest extends TestCase
         $response->assertSee('100%');
     }
 
-    public function test_the_page_still_opens_for_an_attempt_from_an_earlier_session()
+    public function test_an_admin_reopen_hides_the_key_again(): void
     {
         $student = $this->makeUser('student');
-        $this->actingAs($student)->post('/exams/start/'.$this->exam->id)->assertRedirect();
-        $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, [
-            'answers' => [$this->questionOne->id => 1, $this->questionTwo->id => 3],
+        $this->submitWrongFirstOnly($student);
+
+        // the last attempt is spent, so the key is on the page
+        $this->actingAs($student)->get('/exams/result/'.$this->exam->id)->assertOk()->assertSee('RIGHT-ONE');
+
+        $admin = $this->makeUser('admin');
+        $this->actingAs($admin)
+            ->post('/dashboard/students/open-exam/'.$student->id.'/'.$this->exam->id)
+            ->assertRedirect();
+
+        // the attempt is open again, so the result page has nothing to show and
+        // sends the student back to the exam
+        $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
+            ->assertRedirect('/exams/show/'.$this->exam->id);
+        $this->assertDatabaseHas('exam_user', [
+            'user_id' => $student->id, 'exam_id' => $this->exam->id, 'review' => null,
         ]);
 
-        // a later visit has no submit summary in the session; the score still shows
-        $this->flushSession();
+        // the reopened attempt is a real one again: it starts, and when it is
+        // submitted the key is back off the page, because that was the last one
+        $this->actingAs($student)->post('/exams/start/'.$this->exam->id)->assertRedirect('/exams/questions/'.$this->exam->id);
+        $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 2]]);
         $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
             ->assertOk()
-            ->assertSee('100%')
-            ->assertDontSee('RIGHT-C');
+            ->assertSee('WRONG-TWO')
+            ->assertSee('RIGHT-ONE');
     }
 
-    public function test_the_verdicts_speak_the_page_language()
+    public function test_the_verdicts_speak_the_page_language(): void
     {
         $student = $this->makeUser('student');
         $this->actingAs($student)->post('/exams/start/'.$this->exam->id)->assertRedirect();
@@ -135,6 +174,7 @@ class ExamResultAnswerKeyTest extends TestCase
         $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
             ->assertOk()
             ->assertSee(__('web.answerWrong', [], 'ar'))
-            ->assertDontSee('RIGHT-ONE');
+            ->assertSee(__('web.correctAnswer', [], 'ar'))
+            ->assertSee(__('web.resultFailed', [], 'ar'));
     }
 }

@@ -75,27 +75,30 @@ class ExamPolicyTest extends TestCase
         $attempts->setAvailability($student, $exam, true);
         $this->get('/exams/result/1')->assertRedirect('/exams/show/1');
         $attempts->start($student, $exam);
+        // the reopened attempt is open, so there is no result to show yet
+        $this->get('/exams/result/1')->assertRedirect('/exams/show/1');
         $attempts->grade($student, $exam, [1 => 2]);
-        $this->get('/exams/result/1')->assertOk()->assertDontSee(__('web.correctAnswer'));
+        // that was the last attempt the exam allows, so the key comes back
+        $this->get('/exams/result/1')->assertOk()->assertSee(__('web.correctAnswer'));
     }
 
-    public function test_web_start_explains_why_a_closed_attempt_cannot_restart(): void
+    public function test_web_start_refuses_a_closed_attempt_and_the_exam_page_says_why(): void
     {
         $student = $this->makeUser('student');
         $this->actingAs($student);
         $student->exams()->attach(1, ['status' => 'closed', 'score' => 100]);
-        $this->post('/exams/start/1')->assertRedirect('/exams/show/1')
-            ->assertSessionHas('errors', fn ($errors) => in_array(__('web.examAlreadySubmitted'), $errors->getBag('default')->all(), true));
+        $this->post('/exams/start/1')->assertRedirect('/exams/show/1');
+        $this->get('/exams/show/1')->assertOk()->assertSee(__('web.examAlreadySubmitted'));
         Sanctum::actingAs($student);
         $this->postJson('/api/exams/start/1')->assertStatus(409)
             ->assertJsonPath('state', 'submitted')->assertJsonPath('message', __('web.examAlreadySubmitted'));
         $this->actingAs($student, 'web');
         $student->exams()->updateExistingPivot(1, ['score' => null]);
-        $this->post('/exams/start/1')->assertRedirect('/exams/show/1')
-            ->assertSessionHas('errors', fn ($errors) => in_array(__('web.examAttemptClosed'), $errors->getBag('default')->all(), true));
+        $this->post('/exams/start/1')->assertRedirect('/exams/show/1');
+        $this->get('/exams/show/1')->assertOk()->assertSee(__('web.examTimeEnded'));
         $student->exams()->updateExistingPivot(1, ['status' => 'opened', 'started_at' => now()->subMinutes(11)]);
-        $this->post('/exams/start/1')->assertRedirect('/exams/show/1')
-            ->assertSessionHas('errors', fn ($errors) => in_array(__('web.examTimeEnded'), $errors->getBag('default')->all(), true));
+        $this->post('/exams/start/1')->assertRedirect('/exams/show/1');
+        $this->get('/exams/show/1')->assertOk()->assertSee(__('web.examTimeEnded'));
     }
 
     public function test_api_signup_uses_student_role_and_dispatches_registration_event(): void
