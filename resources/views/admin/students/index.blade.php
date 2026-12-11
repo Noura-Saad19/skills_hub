@@ -31,7 +31,7 @@
                                 <h3 class="card-title">@lang('admin.allStudents')</h3>
                             </div>
 
-                            <div class="card-body p-0">
+                            <div class="card-body table-responsive p-0">
                                 <table class="table table-md">
                                     <thead>
                                     <th>@lang('admin.id')</th>

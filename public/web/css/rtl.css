@@ -121,8 +121,12 @@
     float: right;
 }
 
+/* The menu toggle is fixed to the right edge, so in Arabic it lands on top of the
+   logo, which has moved to the right. Mirror it to the left edge instead. */
 [dir="rtl"] #header .navbar-toggle {
     float: left;
+    right: auto;
+    left: 0;
     margin-right: 0;
     margin-left: 15px;
 }
