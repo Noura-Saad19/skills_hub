@@ -191,6 +191,14 @@ return[
     'newPassword' => 'كلمة المرور الجديدة',
     'confirmNewPassword' => 'تأكيد كلمة المرور الجديدة',
     'passwordHint' => 'يجب أن تكون كلمة المرور 8 أحرف على الأقل، وأن تُكتب مرتين متطابقتين.',
+    'myMessages' => 'رسائلي',
+    'myMessagesHint' => 'الرسائل التي أرسلتها من صفحة التواصل، والردود عليها.',
+    'myMessagesOpen' => 'عرض رسائلي',
+    'noMyMessages' => 'لم ترسل أي رسالة بعد',
+    'noSubject' => 'بدون عنوان',
+    'youWrote' => 'أنت',
+    'supportReply' => 'رد المشرف',
+    'noReplyYet' => 'لم يُرد على هذه الرسالة بعد',
     'passwordUpdated' => 'تم تغيير كلمة المرور.',
 
     // demo mode: the banner on every page while DEMO_MODE is on

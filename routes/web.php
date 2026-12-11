@@ -36,6 +36,10 @@ Route::middleware('lang')->group(function () {
 
     Route::get('/profile', [\App\Http\Controllers\Web\ProfileController::class, 'index'])->middleware(['auth', 'verified', 'student']);
 
+    // the student's own contact messages and the admin answers to them
+    Route::get('/profile/messages', [\App\Http\Controllers\Web\MessageController::class, 'index'])
+        ->middleware(['auth', 'verified', 'student']);
+
     // a student changes their own password here: the same shared rule as every
     // other entry point, and the current password has to be given first
     Route::post('/profile/update-password', [\App\Http\Controllers\Web\ProfileController::class, 'updatePassword'])
