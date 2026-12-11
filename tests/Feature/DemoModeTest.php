@@ -289,8 +289,14 @@ class DemoModeTest extends TestCase
         $previous = public_path();
         $root = sys_get_temp_dir().'/skills-demo-reset-'.uniqid();
         File::makeDirectory($root.'/uploads/demo', 0700, true);
+        File::makeDirectory($root.'/uploads/exams', 0700, true);
         file_put_contents($root.'/uploads/demo/demo-skill.jpg', 'demo');
-        file_put_contents($root.'/uploads/stray.png', 'visitor upload');
+        file_put_contents($root.'/uploads/exams/exam1.jpg', 'shipped');
+        // the name the uploader gives a file a visitor uploads
+        file_put_contents($root.'/uploads/8f14e45f-ceea-467a-9575-9b0d5c2b3f1a.png', 'visitor upload');
+        // the names the repository ships, which must survive
+        file_put_contents($root.'/uploads/skill1.jpg', 'shipped');
+        file_put_contents($root.'/uploads/1661964464.png', 'shipped');
         file_put_contents($root.'/uploads/.htaccess', 'deny');
         $this->app->instance('path.public', $root);
 
@@ -310,7 +316,10 @@ class DemoModeTest extends TestCase
 
             $this->artisan('skills-hub:demo-reset')->assertExitCode(0);
 
-            $this->assertFileDoesNotExist($root.'/uploads/stray.png', 'the visitor upload is gone');
+            $this->assertFileDoesNotExist($root.'/uploads/8f14e45f-ceea-467a-9575-9b0d5c2b3f1a.png', 'the visitor upload is gone');
+            $this->assertFileExists($root.'/uploads/skill1.jpg', 'a shipped picture in the uploads root stays');
+            $this->assertFileExists($root.'/uploads/1661964464.png', 'a shipped picture with an old-style name stays');
+            $this->assertFileExists($root.'/uploads/exams/exam1.jpg', 'a shipped picture in a folder stays');
             $this->assertFileExists($root.'/uploads/demo/demo-skill.jpg', 'the demo picture stays');
             $this->assertFileExists($root.'/uploads/.htaccess', 'the uploads rules stay');
         } finally {

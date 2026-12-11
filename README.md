@@ -307,7 +307,7 @@ A demo is open to strangers, so after a while it holds their attempts, their mes
 php artisan skills-hub:demo-reset
 ```
 
-It empties the content, attempt and message tables, seeds the sample content again, restores both accounts with their passwords and roles, and deletes every file under `public/uploads` except the demo pictures that ship with the repository. Code, `.env` and migrations are not touched, so it can run from cron. It refuses to run while demo mode is off.
+It empties the content, attempt and message tables, seeds the sample content again, restores both accounts with their passwords and roles, and deletes the pictures a visitor uploaded. Only files the uploader wrote are deleted, which it names with a UUID (`app/Services/RasterUpload.php`); the pictures the repository ships under `public/uploads` are named by hand and stay, including `exams/`, `skills/` and `demo/`. Code, `.env` and migrations are not touched, so it can run from cron. It refuses to run while demo mode is off.
 
 
 The demo pictures are two files committed under `public/uploads/demo`. They are the only pictures the demo uses, so a host that keeps `public/uploads` on a volume, or that throws the filesystem away between deploys, still shows them. Nothing in the demo depends on an image uploaded through the dashboard.

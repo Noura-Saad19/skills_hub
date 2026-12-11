@@ -17,9 +17,13 @@ use Illuminate\Support\Facades\Schema;
  * A demo is open to strangers, so by the end of a week it holds other people's
  * attempts, messages and uploads, and the two accounts may have had their
  * passwords changed. This command empties what a visitor can add, seeds the
- * sample content again, and drops every uploaded file except the pictures that
- * ship with the demo. Code, .env and migrations are not touched, so it is safe
- * to run from cron.
+ * sample content again, and deletes the pictures a visitor uploaded. Code, .env
+ * and migrations are not touched, so it is safe to run from cron.
+ *
+ * Only files the application itself wrote are deleted. The uploader names every
+ * file Str::uuid() plus its extension (app/Services/RasterUpload.php), so a name
+ * that matches that pattern is a visitor's upload and nothing else. The pictures
+ * this repository ships in public/uploads are named by hand, and they stay.
  */
 class ResetDemo extends Command
 {
@@ -79,29 +83,29 @@ class ResetDemo extends Command
     }
 
     /**
-     * Delete everything under public/uploads except the pictures the demo ships
-     * with, which are tracked in the repository.
+     * The name the uploader gives every file it saves: a UUID and an extension.
+     */
+    private const UPLOADED_NAME = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]+$/i';
+
+    /**
+     * Delete the files a visitor uploaded, and nothing else.
+     *
+     * The check is on the name, not on the folder: public/uploads also holds the
+     * pictures this repository ships, in the root and in exams/, skills/ and
+     * demo/, and those must survive every run.
      */
     private function clearUploads(): int
     {
         $root = public_path('uploads');
-        $removed = 0;
 
         if (! File::isDirectory($root)) {
             return 0;
         }
 
-        foreach (File::directories($root) as $directory) {
-            if (basename($directory) === 'demo') {
-                continue;
-            }
-
-            $removed += count(File::allFiles($directory));
-            File::deleteDirectory($directory);
-        }
+        $removed = 0;
 
         foreach (File::files($root) as $file) {
-            if ($file->getFilename() === '.htaccess') {
+            if (! preg_match(self::UPLOADED_NAME, $file->getFilename())) {
                 continue;
             }
 
