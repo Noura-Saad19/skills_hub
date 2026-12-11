@@ -29,6 +29,9 @@ class ContactController extends Controller
             return redirect(url('contact'))->withErrors($errors)->withInput();
         }
         Message::create([
+            // a signed-in sender keeps the message in their own thread; a
+            // visitor stays anonymous and is answered by email only
+            'user_id' => $request->user() ? $request->user()->id : null,
             'name' => $request->name,
             'email' => $request->email,
             'subject' => $request->subject,

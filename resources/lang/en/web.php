@@ -191,6 +191,14 @@ return [
     'newPassword' => 'New password',
     'confirmNewPassword' => 'Confirm new password',
     'passwordHint' => 'At least 8 characters, typed the same way twice.',
+    'myMessages' => 'My messages',
+    'myMessagesHint' => 'The messages you sent from the contact page, with the replies to them.',
+    'myMessagesOpen' => 'Open my messages',
+    'noMyMessages' => 'You have not sent us a message yet',
+    'noSubject' => 'No subject',
+    'youWrote' => 'You wrote',
+    'supportReply' => 'Support reply',
+    'noReplyYet' => 'No reply yet',
     'passwordUpdated' => 'Your password has been changed.',
 
     // demo mode: the banner on every page while DEMO_MODE is on
