@@ -195,4 +195,5 @@ return [
 
     // demo mode: the banner on every page while DEMO_MODE is on
     'demoBanner' => 'This is a demo. The content and the pictures are samples, and they may be replaced at any time.',
+    'demoLogin' => 'To try the site, sign in as a student with :student_email and the password :student_password, or as an admin with :admin_email and the password :admin_password.',
 ];
