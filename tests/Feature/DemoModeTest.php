@@ -153,6 +153,42 @@ class DemoModeTest extends TestCase
         $this->get('/register')->assertOk();
     }
 
+    public function test_password_recovery_is_closed_while_demo_mode_is_on(): void
+    {
+        config(['demo.enabled' => true]);
+        $this->makeSettings();
+
+        $this->get('/forgot-password')->assertNotFound();
+        $this->post('/forgot-password', ['email' => 'someone@example.test'])->assertNotFound();
+        $this->get('/reset-password/any-token')->assertNotFound();
+        $this->post('/reset-password', [
+            'token' => 'any-token',
+            'email' => 'someone@example.test',
+            'password' => 'password123',
+            'password_confirmation' => 'password123',
+        ])->assertNotFound();
+    }
+
+    public function test_password_recovery_is_open_when_demo_mode_is_off(): void
+    {
+        $this->makeSettings();
+
+        $this->get('/forgot-password')->assertOk();
+        $this->get('/reset-password/any-token')->assertOk();
+    }
+
+    public function test_the_forgot_password_link_is_gone_from_the_sign_in_page(): void
+    {
+        config(['demo.enabled' => true]);
+        $this->makeSettings();
+
+        $this->get('/login')->assertOk()->assertDontSee(url('forgot-password'), false);
+
+        config(['demo.enabled' => false]);
+
+        $this->get('/login')->assertOk()->assertSee(url('forgot-password'), false);
+    }
+
     public function test_the_register_link_is_gone_from_the_public_pages_while_the_demo_is_on(): void
     {
         config(['demo.enabled' => true]);

@@ -4,7 +4,7 @@ An online skill-assessment website built with Laravel. Students sign up, verify 
 
 **Live demo:** https://project-demo.alwaysdata.net
 
-It runs on alwaysdata's Free plan with sample data and demo mode on, so sign-up is closed and the banner at the top of every page prints the student and the admin account. Sign in with either one and try that side.
+It runs on alwaysdata's Free plan with sample data and demo mode on, so sign-up and password recovery are closed and the banner at the top of every page prints the student and the admin account. Sign in with either one and try that side.
 
 > **Laravel 8, local use only.** Laravel 8 no longer receives security fixes, so this version is for local review and development, not public hosting. The setup below runs it on your own machine with synthetic sample data.
 
@@ -293,7 +293,7 @@ The command refuses to run while demo mode is off, and it writes the same conten
 
 With the flag on, three more things change, and nothing else about auth does:
 
-- **Sign-up is closed.** `/register` and `/api/register` answer 404 and the register link is gone from the public pages. Login stays open, because a visitor needs it.
+- **Sign-up and password recovery are closed.** `/register`, `/api/register`, `/forgot-password` and `/reset-password` answer 404, and the register and "forgot password" links are gone. Recovery goes with sign-up because a demo sends no mail: with `MAIL_MAILER=log` the reset link would land in the log and the page would promise a message nobody receives. Login stays open, because a visitor needs it.
 - **Two accounts exist**, both already verified: a student at `student@skillshub.test` with the password `student123`, and an admin at `admin@skillshub.test` with `admin123`. The banner on every page prints both, in the page's language, so anyone opening the link can sign in on either side. Change them with `DEMO_STUDENT_EMAIL`, `DEMO_STUDENT_PASSWORD`, `DEMO_ADMIN_EMAIL` and `DEMO_ADMIN_PASSWORD`, which `config/demo.php` reads in one place so the banner and the seeder cannot drift apart.
 - **The demo exam allows ten attempts** instead of one, so a visitor does not use it up for the next person.
 
