@@ -162,6 +162,21 @@ Run these from the repository root, against the dedicated local database, in thi
 
 The seeder adds the three role rows (`student`, `admin`, `superadmin`), the contact settings, and one sample bilingual quiz: one category, one skill, one exam with three questions. It creates no user accounts at all, so an empty `users` table after seeding is expected. It runs only with `APP_ENV=local`, sends no mail, and can be rerun without duplicating its own records.
 
+The rows themselves live in `Database\Seeders\DemoSeeder`, so the local fixtures and the demo command below cannot drift apart.
+
+### Demo mode
+
+A deployment can run as a demo of the site: a banner on every page says so, and one command fills it with the sample content. Both are off unless `DEMO_MODE` is on, so a normal installation behaves exactly as it did before the flag existed.
+
+1. Set `DEMO_MODE=true` in the environment.
+2. Run `php artisan skills-hub:demo-seed`.
+
+The command refuses to run while demo mode is off, and it writes the same content as the local fixtures. It is safe to run more than once: a second run leaves one copy of everything.
+
+The demo pictures are two files committed under `public/uploads/demo`. They are the only pictures the demo uses, so a host that keeps `public/uploads` on a volume, or that throws the filesystem away between deploys, still shows them. Nothing in the demo depends on an image uploaded through the dashboard.
+
+`DEMO_MODE` is read through `config/demo.php`, and a cached config keeps the old value until `php artisan config:clear` or a redeploy. Turn the flag off before handing the site to real users: the banner goes away and the command stops seeding.
+
 ### Accounts you need
 
 - **Student:** register at http://127.0.0.1:8000/register and verify the email before taking a quiz. Mailtrap delivers the link if you fill in the mail settings in `.env`; if you'd rather skip that, set `MAIL_MAILER=log` and read the link from `storage/logs/laravel.log`.
