@@ -26,6 +26,9 @@
     <link type="text/css" rel="stylesheet" href="{{asset('css/form-busy.css')}}"/>
     <!-- button states: fixes the danger button's unreadable pressed colour -->
     <link type="text/css" rel="stylesheet" href="{{asset('web/css/buttons.css')}}"/>
+    @if(config('demo.enabled'))
+        <link type="text/css" rel="stylesheet" href="{{asset('css/demo-banner.css')}}"/>
+    @endif
     @if(app()->getLocale() == 'ar')
         <!-- RTL shim, Arabic only -->
         <link type="text/css" rel="stylesheet" href="{{asset('web/css/rtl.css')}}"/>
@@ -47,6 +50,10 @@
 
 </head>
 <body>
+
+@if(config('demo.enabled'))
+    <div class="demo-banner" role="status">{{ __('web.demoBanner') }}</div>
+@endif
 
 <!-- Header -->
 <header id="header">

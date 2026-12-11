@@ -192,4 +192,7 @@ return [
     'confirmNewPassword' => 'Confirm new password',
     'passwordHint' => 'At least 8 characters, typed the same way twice.',
     'passwordUpdated' => 'Your password has been changed.',
+
+    // demo mode: the banner on every page while DEMO_MODE is on
+    'demoBanner' => 'This is a demo. The content and the pictures are samples, and they may be replaced at any time.',
 ];
