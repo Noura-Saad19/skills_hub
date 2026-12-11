@@ -1,0 +1,11 @@
+/* The demo banner: on every page of an installation running with DEMO_MODE on. */
+.demo-banner {
+    margin: 0;
+    padding: 10px 16px;
+    background: #fff3cd;
+    color: #856404;
+    border-bottom: 1px solid #f0dfa8;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.6;
+}

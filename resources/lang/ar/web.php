@@ -192,4 +192,7 @@ return[
     'confirmNewPassword' => 'تأكيد كلمة المرور الجديدة',
     'passwordHint' => 'يجب أن تكون كلمة المرور 8 أحرف على الأقل، وأن تُكتب مرتين متطابقتين.',
     'passwordUpdated' => 'تم تغيير كلمة المرور.',
+
+    // demo mode: the banner on every page while DEMO_MODE is on
+    'demoBanner' => 'هذه نسخة تجريبية للعرض. المحتوى والصور أمثلة توضيحية، وقد تُستبدل في أي وقت.',
 ];
