@@ -91,6 +91,24 @@
                                     </div>
                                 </div>
                             </div>
+                            <div class="row">
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label for="create-attempts-allowed">@lang('admin.attemptsAllowed') <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input id="create-attempts-allowed" type="number" class="form-control" name="attempts_allowed"
+                                               min="1" max="10" value="{{ old('attempts_allowed', 1) }}" required>
+                                        <small class="form-text text-muted">@lang('admin.attemptsAllowedHint')</small>
+                                    </div>
+                                </div>
+                                <div class="col-4">
+                                    <div class="form-group">
+                                        <label for="create-passing-score">@lang('admin.passingScore') <span class="text-danger" aria-hidden="true">*</span></label>
+                                        <input id="create-passing-score" type="number" class="form-control" name="passing_score"
+                                               min="0" max="100" value="{{ old('passing_score', 60) }}" required>
+                                        <small class="form-text text-muted">@lang('admin.passingScoreHint')</small>
+                                    </div>
+                                </div>
+                            </div>
                                 <div class="form-group">
                                     <label for="create-desc-en">@lang('admin.descriptionEn') <span class="text-danger" aria-hidden="true">*</span></label>
                                     <textarea id="create-desc-en" rows="5" class="form-control" name="desc_en" required>{{ old('desc_en') }}</textarea>

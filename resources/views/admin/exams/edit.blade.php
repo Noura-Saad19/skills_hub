@@ -75,18 +75,34 @@
                                 <div class="row">
 
 
-                                    <div class="col-6">
+                                    <div class="col-3">
                                         <div class="form-group">
                                             <label for="edit-difficulty">@lang('admin.difficulty') <span class="text-danger" aria-hidden="true">*</span></label>
                                             <input id="edit-difficulty" type="number" class="form-control" name="difficulty"
                                                    value="{{ old('difficulty', $exam->difficulty) }}" required>
                                         </div>
                                     </div>
-                                    <div class="col-6">
+                                    <div class="col-3">
                                         <div class="form-group">
                                             <label for="edit-duration-mins">@lang('admin.durationMins') <span class="text-danger" aria-hidden="true">*</span></label>
                                             <input id="edit-duration-mins" type="number" class="form-control"
                                                    value="{{ old('duration_mins', $exam->duration_mins) }}" name="duration_mins" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="form-group">
+                                            <label for="edit-attempts-allowed">@lang('admin.attemptsAllowed')</label>
+                                            <input id="edit-attempts-allowed" type="number" class="form-control" name="attempts_allowed"
+                                                   min="1" max="10" value="{{ old('attempts_allowed', $exam->attempts_allowed) }}" required>
+                                            <small class="form-text text-muted">@lang('admin.attemptsAllowedHint')</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-3">
+                                        <div class="form-group">
+                                            <label for="edit-passing-score">@lang('admin.passingScore')</label>
+                                            <input id="edit-passing-score" type="number" class="form-control" name="passing_score"
+                                                   min="0" max="100" value="{{ old('passing_score', $exam->passing_score) }}" required>
+                                            <small class="form-text text-muted">@lang('admin.passingScoreHint')</small>
                                         </div>
                                     </div>
                                 </div>

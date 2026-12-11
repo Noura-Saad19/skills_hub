@@ -63,6 +63,18 @@ class RoleGuardTest extends TestCase
         $this->assertStringContainsString('/email/verify', $response->headers->get('Location'));
     }
 
+    public function test_a_guest_cannot_start_or_submit_an_exam()
+    {
+        $this->post('/exams/start/1')->assertRedirect(route('login'));
+        $this->post('/exams/submit/1')->assertRedirect(route('login'));
+        $this->assertDatabaseCount('exam_user', 0);
+    }
+
+    public function test_the_api_exam_questions_need_a_token()
+    {
+        $this->getJson('/api/exams/show-questions/1')->assertStatus(401);
+    }
+
     public function test_a_json_caller_gets_a_404_and_not_a_403()
     {
         $student = $this->makeUser('student');

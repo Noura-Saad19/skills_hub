@@ -65,6 +65,42 @@
             color: #C62828;
         }
 
+        /* a card that holds one sentence instead of a number and a label */
+        .result-stat-sentence {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .result-value-sentence {
+            font-size: 19px;
+            line-height: 1.5;
+        }
+
+        .result-verdict {
+            display: inline-block;
+            margin-top: 18px;
+            padding: 6px 22px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #FFF;
+        }
+
+        .result-verdict-passed {
+            background: #2E7D32;
+        }
+
+        .result-verdict-failed {
+            background: #C62828;
+        }
+
+        .result-pass-mark {
+            margin-top: 10px;
+            font-size: 14px;
+            color: #798696;
+        }
+
         .result-actions {
             margin-top: 12px;
         }
@@ -102,6 +138,12 @@
             margin: 0;
             font-size: 15px;
             color: #374050;
+        }
+
+        .review-note {
+            margin: -12px 0 24px;
+            font-size: 14px;
+            color: #798696;
         }
 
         .review-answers-label {
@@ -188,48 +230,50 @@
 
                         <h3 class="result-exam" dir="auto">{{$exam->name()}}</h3>
 
+                        {{-- pass or fail against this exam's own passing mark --}}
+                        <div class="result-verdict result-verdict-{{$result['passed'] ? 'passed' : 'failed'}}">
+                            {{$result['passed'] ? __('web.resultPassed') : __('web.resultFailed')}}
+                        </div>
+                        <p class="result-pass-mark">
+                            {{__('web.passingScore')}}: <span dir="ltr">{{$result['passing_score']}}%</span>
+                        </p>
+
                         <div class="result-stats">
 
                             <div class="result-stat result-score">
-                                <span class="result-value">
-                                    @if($result['score'] === null)
-                                        -
-                                    @else
-                                        {{rtrim(rtrim(number_format((float) $result['score'], 2, '.', ''), '0'), '.')}}%
-                                    @endif
-                                </span>
+                                <span class="result-value" dir="ltr">{{rtrim(rtrim(number_format($result['score'], 2, '.', ''), '0'), '.')}}%</span>
                                 <span class="result-label">{{__('web.score')}}</span>
-                            </div>
-
-                            <div class="result-stat">
-                                <span class="result-value">
-                                    @if($result['time_mins'] === null)
-                                        -
-                                    @else
-                                        {{$result['time_mins']}}
-                                    @endif
-                                </span>
-                                <span class="result-label">{{__('web.timeMins')}}</span>
                             </div>
 
                             @if($result['correct'] !== null)
                                 <div class="result-stat result-ok">
                                     <span class="result-value" dir="ltr">{{$result['correct']}} / {{$result['total']}}</span>
-                                    <span class="result-label">{{__('web.correct')}}</span>
+                                    <span class="result-label">{{trans_choice('web.correct', $result['correct'])}}</span>
                                 </div>
 
                                 <div class="result-stat result-bad">
                                     <span class="result-value">{{$result['wrong']}}</span>
-                                    <span class="result-label">{{__('web.wrong')}}</span>
+                                    <span class="result-label">{{trans_choice('web.wrong', $result['wrong'])}}</span>
                                 </div>
 
                                 @if($result['unanswered'] > 0)
                                     <div class="result-stat">
                                         <span class="result-value">{{$result['unanswered']}}</span>
-                                        <span class="result-label">{{__('web.unanswered')}}</span>
+                                        <span class="result-label">{{trans_choice('web.unanswered', $result['unanswered'])}}</span>
                                     </div>
                                 @endif
                             @endif
+
+                            {{-- the clock and the attempt read as sentences: the numbers
+                                 are said the way a person says them, not as a fraction
+                                 with a label under it --}}
+                            <div class="result-stat result-stat-sentence">
+                                <span class="result-value result-value-sentence">{{trans_choice('web.timeValue', $exam->duration_mins, ['used' => $result['time_mins'], 'allowed' => $exam->duration_mins])}}</span>
+                            </div>
+
+                            <div class="result-stat result-stat-sentence">
+                                <span class="result-value result-value-sentence">{{__('web.attemptValue', ['used' => $result['attempt'], 'allowed' => $result['attempts_allowed']])}}</span>
+                            </div>
 
                         </div>
 
@@ -240,15 +284,20 @@
 
                     </div>
 
-                    {{-- the review needs the answers kept at submit time; in a brand
-                         new session only the score and time are known, and this
-                         whole block stays hidden --}}
-                    @if($result['review'] !== null)
+                    {{-- the review is the one kept with the attempt, so it is here on
+                         every visit. The right option reaches the page only when no
+                         attempt is left: a page that carries the key can be shown to
+                         whoever sits the exam next --}}
+                    @if($review !== null)
                         <div class="review-block">
 
                             <h3 class="review-title">{{__('web.reviewTitle')}}</h3>
 
-                            @foreach($result['review'] as $index => $item)
+                            @if($result['attempts_left'] > 0)
+                                <p class="review-note">{{__('web.keyAfterLastAttempt')}}</p>
+                            @endif
+
+                            @foreach($review as $index => $item)
                                 @php
                                     $verdict = $item['chosen'] === null ? 'skipped' : ($item['correct'] ? 'right' : 'wrong');
                                 @endphp
@@ -261,9 +310,6 @@
                                     </div>
 
                                     <div class="panel-body">
-                                        {{-- the question, what the student picked and whether it was
-                                             right. The other options never reach this page, so the
-                                             page cannot be used as an answer key for a retake. --}}
                                         <p class="review-answers">
                                             <span class="review-answers-label">{{__('web.yourAnswer')}}:</span>
                                             @if($item['chosen'] === null)
@@ -272,6 +318,13 @@
                                                 <span dir="auto">{{$item['chosen']}}</span>
                                             @endif
                                         </p>
+
+                                        @if($item['answer'] !== null)
+                                            <p class="review-answers">
+                                                <span class="review-answers-label">{{__('web.correctAnswer')}}:</span>
+                                                <span dir="auto">{{$item['answer']}}</span>
+                                            </p>
+                                        @endif
                                     </div>
                                 </div>
                             @endforeach

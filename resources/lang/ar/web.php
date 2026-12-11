@@ -30,7 +30,6 @@ return[
     'duration'=>'المدة',
     'difficulty'=>'المستوى',
     'startExamBtn'=>'ابدأ الاختبار',
-    'cancelBtn'=>'إلغاء',
     'submitBtn'=>'إرسال الإجابات',
 
     'getInTouch' => 'كن على تواصل معنا',
@@ -67,23 +66,34 @@ return[
     //profile page
     'exam' => 'الاختبار',
     'score' => 'الدرجة',
-    'timeMins' => 'الوقت (بالدقائق)',
+    'timeMins' => 'الوقت المستغرق',
     'date' => 'التاريخ',
     'noExams' => 'لم تدخل أي اختبار حتى الآن.',
     'resultLink' => 'عرض النتيجة',
     'examAlreadySubmitted' => 'لقد سلّمت هذا الاختبار بالفعل.',
-    'examAttemptClosed' => 'هذه المحاولة مغلقة. إذا أردت إعادة المحاولة، فاطلب من المسؤول إعادة فتحها.',
-    'examTimeEnded' => 'انتهى وقت الاختبار قبل التسليم. إذا أردت إعادة المحاولة، فاطلب من المسؤول إعادة فتحه.',
-    'examExpired' => 'انتهت الجلسة قبل التسليم، يُرجى بدء الاختبار مرة أخرى.',
+    'examAttemptClosed' => 'هذه المحاولة مغلقة.',
+    'examTimeEnded' => 'انتهى وقت الاختبار قبل التسليم، ولم تُحفظ إجاباتك.',
+    'examStateOpen' => 'لديك محاولة جارية في هذا الاختبار. تابعها من حيث توقفت، ويستمر احتساب الوقت أثناء غيابك.',
+    'examRetryAvailable' => 'لديك محاولة أخرى متاحة في هذا الاختبار.',
+    'examAskAdminToReopen' => 'لإعادة المحاولة، اطلب من المسؤول إعادة فتح الاختبار.',
+    'continueExamBtn' => 'متابعة الاختبار',
+    'attemptsAllowed' => 'المحاولات المسموحة',
+    // leaving the exam page: it does not cancel anything, and it says so
+    'examExitBtn' => 'الخروج من الاختبار',
+    'examExitNote' => 'الخروج لا يلغي المحاولة: يستمر المؤقت، وتُحفظ إجاباتك حتى تعود.',
+    'examExitConfirm' => 'يستمر مؤقت الاختبار أثناء خروجك، ولن تُلغى المحاولة. إجاباتك محفوظة، ويمكنك العودة للمتابعة قبل انتهاء الوقت. هل تريد الخروج؟',
+    // answers are kept as they are picked
+    'answerSaving' => 'جارٍ حفظ الإجابة...',
+    'answerSaved' => 'تم حفظ الإجابة.',
+    'answerSaveFailed' => 'تعذر حفظ الإجابة. تحقق من اتصالك، وسيُعاد الإرسال تلقائيًا.',
 
     //exam result page
     'resultTitle' => 'نتيجة الاختبار',
-    'correct' => 'إجابات صحيحة',
-    'wrong' => 'إجابات خاطئة',
-    'unanswered' => 'أسئلة بدون إجابة',
+    'correct' => '{0} إجابات صحيحة|{1} إجابة صحيحة|[2,2] إجابتان صحيحتان|[3,*] إجابات صحيحة',
+    'wrong' => '{0} إجابات خاطئة|{1} إجابة خاطئة|[2,2] إجابتان خاطئتان|[3,*] إجابات خاطئة',
+    'unanswered' => '{0} أسئلة بدون إجابة|{1} سؤال بدون إجابة|[2,2] سؤالان بدون إجابة|[3,*] أسئلة بدون إجابة',
     'backToProfile' => 'الملف الشخصي',
     'backToExams' => 'اختبارات المهارة',
-    'examNotSubmitted' => 'لم يتم تسليم هذا الاختبار بعد.',
 
     //exam review on the result page
     'reviewTitle' => 'مراجعة الأسئلة',
@@ -92,6 +102,16 @@ return[
     'answerCorrect' => 'صحيحة',
     'answerWrong' => 'خاطئة',
     'notAnswered' => 'لم تُجب',
+    'verdict' => 'النتيجة',
+    'resultPassed' => 'ناجح',
+    'resultFailed' => 'راسب',
+    'passingScore' => 'درجة النجاح',
+    // one and two carry their number in the word itself, so no numeral goes with
+    // them: 1 دقيقة, 2 دقيقتين (دقيقتان standing alone), 3-10 دقائق, 11+ دقيقة
+    'timeValue' => '{0} الوقت: :used من دقيقة|{1} الوقت: :used من دقيقة|[2,2] الوقت: :used من دقيقتين|[3,10] الوقت: :used من :allowed دقائق|[11,*] الوقت: :used من :allowed دقيقة',
+    'timeUnit' => '{0} :count دقيقة|{1} دقيقة|[2,2] دقيقتان|[3,10] :count دقائق|[11,*] :count دقيقة',
+    'attemptValue' => 'المحاولة :used من :allowed',
+    'keyAfterLastAttempt' => 'تظهر الإجابة الصحيحة بعد استهلاك المحاولات المتاحة.',
 
     //back buttons
     'backToCategory' => 'العودة إلى التصنيفات',
