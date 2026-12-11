@@ -55,14 +55,24 @@ class AdminBreadcrumbTest extends TestCase
         return $matches[1] ?? '';
     }
 
+    /** The href of the Home crumb, which is the first item in the breadcrumb. */
+    private function homeCrumbHref(string $crumb): string
+    {
+        preg_match('/<li class="breadcrumb-item[^"]*">\s*<a[^>]*href="([^"]*)"/', $crumb, $matches);
+
+        return $matches[1] ?? '';
+    }
+
     private function assertHomeCrumbLeadsToDashboard(string $label, string $body): void
     {
         $crumb = $this->breadcrumb($body);
 
         $this->assertNotSame('', $crumb, $label . ' has no breadcrumb');
-        $this->assertStringContainsString(
-            'href="' . url('dashboard') . '"',
-            $crumb,
+        // Compared exactly: a substring check would pass on a page whose other
+        // crumb happens to start with the dashboard URL.
+        $this->assertSame(
+            url('dashboard'),
+            $this->homeCrumbHref($crumb),
             $label . ' Home crumb does not lead to the dashboard'
         );
         $this->assertStringNotContainsString(
