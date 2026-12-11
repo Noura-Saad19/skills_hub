@@ -8,8 +8,10 @@ use App\Models\Question;
 use App\Models\Role;
 use App\Models\Setting;
 use App\Models\Skill;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 
 /**
  * The sample content a demo installation shows.
@@ -32,8 +34,21 @@ class DemoSeeder extends Seeder
     public function run(): void
     {
         DB::transaction(function () {
+            $roles = [];
+
             foreach (['superadmin', 'admin', 'student'] as $name) {
-                Role::firstOrCreate(['name' => $name]);
+                $roles[$name] = Role::firstOrCreate(['name' => $name]);
+            }
+
+            // The demo student. The banner prints these credentials, so the
+            // account has to exist for anyone who opens the link. It is made
+            // only while demo mode is on, which keeps the local fixtures free
+            // of accounts, and an account that already exists is left as it is,
+            // so a password changed on the demo survives the next seed run.
+            if (config('demo.enabled')) {
+                foreach (config('demo.accounts') as $account) {
+                    $this->demoAccount($roles[$account['role']], $account);
+                }
             }
 
             if (! Setting::exists()) {
@@ -64,6 +79,10 @@ class DemoSeeder extends Seeder
                 'question_no' => count($questions),
                 'difficulty' => 1,
                 'duration_mins' => 10,
+                // on a demo the exam takes several attempts, so one visitor does
+                // not use it up for the next one; the local fixtures keep the
+                // default of one
+                'attempts_allowed' => config('demo.enabled') ? 10 : 1,
                 'active' => true,
             ]);
 
@@ -77,6 +96,28 @@ class DemoSeeder extends Seeder
                 ]);
             }
         });
+    }
+
+    /**
+     * An account a visitor signs in with on a demo.
+     *
+     * An account that already exists is left as it is, so a password changed on
+     * the demo survives the next seed run. skills-hub:demo-reset is the command
+     * that puts the accounts back.
+     */
+    private function demoAccount(Role $role, array $account): void
+    {
+        if (User::where('email', $account['email'])->exists()) {
+            return;
+        }
+
+        User::forceCreate([
+            'name' => $account['name'],
+            'email' => $account['email'],
+            'password' => Hash::make($account['password']),
+            'role_id' => $role->id,
+            'email_verified_at' => now(),
+        ]);
     }
 
     private function translated(string $english, string $arabic): string
