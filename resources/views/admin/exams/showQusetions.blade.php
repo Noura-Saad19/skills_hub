@@ -12,7 +12,7 @@
                     </div><!-- /.col -->
                     <div class="col-sm-6">
                         <ol class="breadcrumb float-sm-right">
-                            <li class="breadcrumb-item"><a href="#">@lang('admin.home')</a></li>
+                            <li class="breadcrumb-item"><a href="{{url('dashboard')}}">@lang('admin.home')</a></li>
                             <li class="breadcrumb-item active"><a href="{{url("dashboard/exams")}}">@lang('admin.exams')</a> </li>
                             <li class="breadcrumb-item active"><a href="{{url("dashboard/exams/show/$exams->id")}}">{{$exams->name('en')}}</a></li>
                             <li class="breadcrumb-item active">@lang('admin.questions')</li>

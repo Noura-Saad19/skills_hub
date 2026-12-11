@@ -15,7 +15,7 @@ Sign-up and password recovery are closed on the demo, and the banner on every pa
 - Catalogue of categories and skills, with search and a category filter.
 - Timed exams: several attempts, an answer saved as soon as it is picked, a warning before leaving the page.
 - Result page with score, pass mark, time taken and a per-question review.
-- Admin dashboard for categories, skills, exams and questions, with image uploads.
+- Admin dashboard for categories, skills, exams and questions, with image uploads and a breadcrumb back to the dashboard on every page.
 - Contact messages with an email reply and an unread count in the sidebar.
 - A JSON API with Sanctum tokens the user can list and revoke.
 - Arabic and English throughout, switchable per visitor.
