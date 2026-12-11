@@ -522,7 +522,6 @@ What is covered:
 - **Feature**: access control (guest, student, admin and super admin boundaries, unverified email, API guest rejection), a page a role may not open answering 404 while guests still go to the login page, registration and the resend button surviving a missing student role and a mail server that refuses the verification email, the admin pages loading when a role row is missing, the contact form (stores a message, rejects bad input, rate limit), language switching, category search, the image files behind skills and exams being removed from disk when the row is deleted or the picture replaced, an admin reply carrying the typed title as its subject, the local seeder (repeatability, no created accounts, and non-local refusal), and a result page still opening when the stored review of an attempt cannot be read.
 - **Dashboard refusals**: a rejected create reopening its dialog with the reason, create then delete then create the same name, a duplicate refused by a unique index reported instead of a 500, and a failed delete naming its reason.
 - **Image field**: the add and edit dialogs carrying the chosen-file status line, the clear control, the stored picture on an edit page, and the sentences in both languages.
-- **Arabic text**: no Egyptian dialect word in the Arabic language files, no mention of a phone the app does not have, and the token card wording identical on the student and the admin profile.
 - **The exam attempt**: an answer kept as it is picked and drawn back on the next visit, a question of another exam refused, an answer refused once the attempt is over, the kept answers dropped when the attempt is graded or reopened, the attempt count enforced on start and reset by the admin's reopen, an attempt the admin closed staying closed, and the exam page showing one message with no control it cannot honour.
 - **The result**: the score as a fraction and a percentage, pass or fail against the exam's own passing mark on the result page and on the profile row, the minutes used out of the minutes allowed, the attempt number, the review surviving a new session, an unreadable stored review falling back to the numbers, and the answer key absent while an attempt remains and back after the last one, including after an admin reopen.
 - **The exam form**: the passing mark set on the exam, defaulting to 60, refused outside 0 to 100, kept when a form omits it, and returned by the API; and editing an exam leaving its visibility alone.
@@ -578,25 +577,6 @@ Worth knowing for anyone changing this later: `role_id` is a required foreign
 key, so removing it from `$fillable` without touching the code that sets it does
 not quietly create role-less accounts, it makes every sign-up fail at the insert.
 The code and the model have to change together.
-
-## Arabic text
-
-The app's Arabic is Modern Standard Arabic. The Egyptian dialect is not used,
-even where it would read friendlier: this text is the app's own voice, the owner
-corrected it more than once, and the rule reaches the short strings a page shows
-on its own, the validation messages and the mail as much as the long paragraphs.
-
-`ArabicLocaleIsFushaTest` reads every string in `resources/lang/ar/` and fails on
-a list of dialect words, matched as whole words so a longer word that happens to
-share the letters is left alone, and it names the file and the key. It also fails
-if an Arabic string mentions a phone or a mobile app: the app has neither, so
-that sentence would describe something that does not exist.
-
-The token card on both profile pages keeps the owner's own wording, and the same
-sentence on both pages: the empty state is «لا توجد رموز دخول نشطة.» and the
-explanation starts «رمز الدخول (Token) يسمح...». The keys are `apiTokensCount`
-and `apiTokensHint`, in `ar/admin.php` and `ar/web.php`, and a test asserts the
-two files agree.
 
 ## Local use only
 
