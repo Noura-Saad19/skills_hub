@@ -18,6 +18,9 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <link rel="stylesheet" href="{{asset(url('admin/css/adminlte.css'))}}">
     <link rel="stylesheet" href="{{asset('css/form-busy.css')}}">
     <link rel="stylesheet" href="{{asset('css/image-input.css')}}">
+    @if(config('demo.enabled'))
+        <link rel="stylesheet" href="{{asset('css/demo-banner.css')}}">
+    @endif
     @if(app()->getLocale() == 'ar')
         <!-- RTL overrides, Arabic only -->
         <link rel="stylesheet" href="{{asset(url('admin/css/rtl.css'))}}">
@@ -61,6 +64,9 @@ scratch. This page gets rid of all links and provides the needed markup only.
 
 </head>
 <body class="hold-transition sidebar-mini">
+@if(config('demo.enabled'))
+    <div class="demo-banner" role="status">{{ __('web.demoBanner') }}</div>
+@endif
 <div class="wrapper">
 @php
     $roleName = optional(Auth::user()->role)->name;
