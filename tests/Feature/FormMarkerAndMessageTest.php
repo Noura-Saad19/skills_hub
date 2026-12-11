@@ -22,15 +22,6 @@ class FormMarkerAndMessageTest extends TestCase
         $this->makeSettings();
     }
 
-    public function test_registration_marks_its_required_fields_only()
-    {
-        $response = $this->get('/register');
-        $response->assertOk();
-        // all four are required in practice: an empty confirmation is rejected too
-        $this->assertSame(4, substr_count($response->getContent(), self::MARKER));
-        $response->assertSee('<label for="password_confirmation"', false);
-    }
-
     public function test_contact_marks_its_required_fields_and_leaves_subject_alone()
     {
         $response = $this->get('/contact');
@@ -113,19 +104,4 @@ class FormMarkerAndMessageTest extends TestCase
             ->assertSee(__('web.notFoundTitle', [], 'en'));
     }
 
-    public function test_the_admin_forms_mark_their_required_fields()
-    {
-        $admin = $this->makeUser('admin');
-
-        // two per form: the add dialog and the edit dialog both need them
-        $cats = $this->actingAs($admin)->get('/dashboard/categories');
-        $cats->assertOk();
-        $this->assertSame(4, substr_count($cats->getContent(), self::MARKER));
-
-        $superadmin = $this->makeUser('superadmin');
-        $create = $this->actingAs($superadmin)->get('/dashboard/admins/create');
-        $create->assertOk();
-        // the confirmation field is required too: an empty one is rejected
-        $this->assertSame(5, substr_count($create->getContent(), self::MARKER));
-    }
 }

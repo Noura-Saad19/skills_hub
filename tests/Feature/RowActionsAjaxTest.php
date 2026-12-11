@@ -113,6 +113,25 @@ class RowActionsAjaxTest extends TestCase
         $this->assertDatabaseMissing('cats', ['id' => $cat->id]);
     }
 
+    public function test_a_toggle_is_a_post_and_a_get_changes_nothing(): void
+    {
+        $admin = $this->makeUser('admin');
+        $this->app->instance('env', 'local');
+        $this->seed(\Database\Seeders\LocalDemoSeeder::class);
+        $this->app->instance('env', 'testing');
+
+        $page = $this->actingAs($admin)->get('/dashboard/categories')->assertOk();
+        $page->assertSee('method="post" action="'.url('/dashboard/categories/toggle/1').'"', false);
+        $page->assertSee('name="_token"', false);
+
+        // a link would change the row on a GET, and a crawler follows links
+        $this->actingAs($admin)->get('/dashboard/categories/toggle/1')->assertStatus(405);
+        $this->assertTrue((bool) \App\Models\Cat::findOrFail(1)->active);
+
+        $this->actingAs($admin)->post('/dashboard/categories/toggle/1')->assertRedirect();
+        $this->assertFalse((bool) \App\Models\Cat::findOrFail(1)->active);
+    }
+
     public function test_without_the_script_the_same_button_still_works(): void
     {
         $admin = $this->makeUser('superadmin');

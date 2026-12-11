@@ -6,29 +6,140 @@ use App\Models\Exam;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 
+/**
+ * The attempt lifecycle for one student and one exam.
+ *
+ * There is a single row per student and exam in `exam_user`, and it holds the
+ * attempt that is running or the one that ended last. An exam allows a set
+ * number of attempts (`exams.attempts_allowed`, one by default), so starting
+ * again reuses that row with a fresh clock rather than adding a second one.
+ * Only an admin closes or reopens an attempt.
+ */
 class ExamAttempts
 {
     public function start(User $student, Exam $exam): array
     {
         abort_unless((int) $exam->duration_mins > 0 && $exam->questions()->exists(), 422, 'This exam is not ready to start.');
+
         return $this->locked($student, $exam, function ($attempt) use ($student, $exam) {
             if ($attempt === null) {
-                $student->exams()->attach($exam->id, ['status' => 'opened', 'started_at' => now()]);
+                $student->exams()->attach($exam->id, [
+                    'status' => 'opened',
+                    'started_at' => now(),
+                    'attempts_used' => 1,
+                ]);
+
                 return ['state' => 'open', 'remaining' => $this->remaining($exam, now())];
             }
-            if ($attempt->status === 'opened' && $attempt->started_at === null) {
-                $this->update($attempt, ['started_at' => now(), 'score' => null, 'time_mins' => null]);
-                return ['state' => 'open', 'remaining' => $this->remaining($exam, now())];
+
+            $state = $this->state($exam, $attempt);
+            if ($state['state'] === 'open') {
+                // the attempt is still running: the student resumes it, with the
+                // clock where they left it
+                return $state;
             }
-            return $this->state($exam, $attempt);
+            if ($state['state'] === 'ready' || $this->mayRetry($exam, $attempt)) {
+                return $this->begin($attempt, $exam);
+            }
+
+            return $state;
         });
     }
 
     public function inspect(User $student, Exam $exam): array
     {
         return $this->locked($student, $exam, fn ($attempt) => $this->state($exam, $attempt, false));
+    }
+
+    /**
+     * What the exam page shows: the real state of the attempt, with one whose
+     * clock ran out closed here rather than left looking open, and whether the
+     * start button belongs on the page.
+     *
+     * The page used to read the raw status, so an attempt that had run out of
+     * time still looked open and the page offered a start button next to a
+     * message saying the session had ended. The button then only led to a
+     * refusal.
+     */
+    public function page(User $student, Exam $exam): array
+    {
+        return $this->locked($student, $exam, function ($attempt) use ($exam) {
+            $state = $this->state($exam, $attempt);
+            // closed with no score is how an attempt that ran out of time ends up
+            // once it has been settled; the admin's close is the other way, and
+            // it keeps its own wording
+            if ($state['state'] === 'closed' && ! $attempt->admin_closed) {
+                $state = ['state' => 'expired'];
+            }
+            $canStart = in_array($state['state'], ['ready', 'open'], true)
+                || ($attempt !== null && $this->mayRetry($exam, $attempt));
+
+            return ['state' => $state['state'], 'can_start' => $canStart] + $state;
+        });
+    }
+
+    /**
+     * Keep the answers picked so far on the running attempt.
+     *
+     * The questions page sends one of these in the background for every choice,
+     * so a closed tab or a dropped connection costs nothing. Nothing is graded
+     * here: the score still comes from the submitted form.
+     */
+    public function saveAnswers(User $student, Exam $exam, array $answers): array
+    {
+        return $this->locked($student, $exam, function ($attempt) use ($exam, $answers) {
+            $state = $this->state($exam, $attempt, false);
+            if ($state['state'] !== 'open') {
+                return ['state' => $state['state'], 'saved' => 0];
+            }
+
+            // only questions of this exam can be answered, whatever the request says
+            $questions = $exam->questions()->whereIn('id', array_keys($answers))->pluck('id')->all();
+            $saved = 0;
+
+            foreach ($questions as $questionId) {
+                $choice = (int) $answers[$questionId];
+                $kept = DB::table('exam_answers')
+                    ->where('exam_user_id', $attempt->id)
+                    ->where('question_id', $questionId)
+                    ->first();
+
+                if ($kept === null) {
+                    DB::table('exam_answers')->insert([
+                        'exam_user_id' => $attempt->id,
+                        'question_id' => $questionId,
+                        'choice' => $choice,
+                        'created_at' => now(),
+                        'updated_at' => now(),
+                    ]);
+                } else {
+                    DB::table('exam_answers')->where('id', $kept->id)
+                        ->update(['choice' => $choice, 'updated_at' => now()]);
+                }
+
+                $saved++;
+            }
+
+            return ['state' => 'open', 'saved' => $saved];
+        });
+    }
+
+    /**
+     * The answers kept for the current attempt, keyed by question.
+     */
+    public function savedAnswers(User $student, Exam $exam): array
+    {
+        $attempt = $this->attemptRow($student, $exam);
+
+        if ($attempt === null) {
+            return [];
+        }
+
+        return DB::table('exam_answers')
+            ->where('exam_user_id', $attempt->id)
+            ->pluck('choice', 'question_id')
+            ->all();
     }
 
     public function grade(User $student, Exam $exam, array $answers, bool $withWebReview = false): array
@@ -50,40 +161,117 @@ class ExamAttempts
                     $answered++;
                     $points += $chosen === $right ? 1 : 0;
                 }
-                if ($withWebReview) {
-                    // the review carries the question, the option the student picked
-                    // and whether it was right. It carries no option list and no key:
-                    // an exam can be reopened, so anything here travels to whoever the
-                    // student shows the page to.
-                    $review[] = [
-                        'title' => $question->title,
-                        'chosen' => $chosen === null ? null : (string) $question->{'option_'.$chosen},
-                        'correct' => $chosen !== null && $chosen === $right,
-                    ];
-                }
+                // the review carries the question, the option the student picked,
+                // whether it was right, and the right option as it read at grading
+                // time. The right option stays in the database and is only handed to
+                // the page when no attempt is left: an exam can be reopened, so
+                // anything the page carries travels to whoever the student shows it to.
+                $review[] = [
+                    'title' => $question->title,
+                    'chosen' => $chosen === null ? null : (string) $question->{'option_'.$chosen},
+                    'correct' => $chosen !== null && $chosen === $right,
+                    'answer' => (string) $question->{'option_'.$right},
+                ];
             }
             $result = [
                 'state' => 'submitted', 'score' => round($points * 100 / $total, 2),
                 'time_mins' => $this->minutes($attempt->started_at), 'correct' => $points,
                 'wrong' => $answered - $points, 'unanswered' => $total - $answered, 'total' => $total,
             ];
-            $reviewId = $withWebReview ? (string) Str::uuid() : null;
+            // the review is stored with the attempt, not left in the session: a
+            // student who comes back later still gets it, and the result page
+            // stops degrading to a score and a time
+            $document = [
+                'correct' => $points, 'wrong' => $answered - $points,
+                'unanswered' => $total - $answered, 'total' => $total, 'items' => $review,
+            ];
             $this->update($attempt, [
                 'score' => $result['score'], 'time_mins' => $result['time_mins'],
-                'status' => 'closed', 'review_id' => $reviewId,
+                'status' => 'closed', 'review' => json_encode($document),
             ]);
-            return $withWebReview ? $result + ['review' => $review, 'review_id' => $reviewId] : $result;
+            // the answers were graded into the score, so the drafts are done
+            $this->forgetAnswers($attempt->id);
+
+            return $withWebReview ? $result + ['review' => $document] : $result;
         });
     }
 
+    /**
+     * Close an attempt, or reopen it for one more try. Admin only: this is the
+     * one place an attempt ends other than by submitting or running out of time.
+     */
     public function setAvailability(User $student, Exam $exam, bool $reopen): void
     {
-        $this->locked($student, $exam, function ($attempt) use ($reopen) {
+        $this->locked($student, $exam, function ($attempt) use ($reopen, $exam) {
             abort_if($attempt === null, 404);
-            $this->update($attempt, $reopen
-                ? ['status' => 'opened', 'started_at' => null, 'review_id' => null]
-                : ['status' => 'closed']);
+
+            if ($reopen) {
+                // exactly one more attempt: the count goes one below the limit so
+                // the next start lands on it, and the clock has not started yet
+                $this->update($attempt, [
+                    'status' => 'opened',
+                    'started_at' => null,
+                    'review' => null,
+                    'admin_closed' => false,
+                    'attempts_used' => max(0, $this->allowed($exam) - 1),
+                ]);
+                $this->forgetAnswers($attempt->id);
+
+                return;
+            }
+
+            $this->update($attempt, ['status' => 'closed', 'admin_closed' => true]);
         });
+    }
+
+    /**
+     * Open a new attempt on the row that already exists: a full clock, no score
+     * and no answers carried over.
+     */
+    private function begin(object $attempt, Exam $exam): array
+    {
+        $this->update($attempt, [
+            'status' => 'opened',
+            'started_at' => now(),
+            'score' => null,
+            'time_mins' => null,
+            'review' => null,
+            'admin_closed' => false,
+            'attempts_used' => (int) $attempt->attempts_used + 1,
+        ]);
+        $this->forgetAnswers($attempt->id);
+
+        return ['state' => 'open', 'remaining' => $this->remaining($exam, now())];
+    }
+
+    /**
+     * Whether the student still has an attempt to spend.
+     *
+     * An attempt the admin closed does not count as a spent one: it is a hold,
+     * and it stays one until the admin reopens it.
+     */
+    private function mayRetry(Exam $exam, object $attempt): bool
+    {
+        return ! $attempt->admin_closed && (int) $attempt->attempts_used < $this->allowed($exam);
+    }
+
+    private function allowed(Exam $exam): int
+    {
+        return max(1, (int) ($exam->attempts_allowed ?? 1));
+    }
+
+    private function attemptRow(User $student, Exam $exam): ?object
+    {
+        return DB::table('exam_user')
+            ->where('user_id', $student->id)
+            ->where('exam_id', $exam->id)
+            ->orderBy('id')
+            ->first();
+    }
+
+    private function forgetAnswers(int $attemptId): void
+    {
+        DB::table('exam_answers')->where('exam_user_id', $attemptId)->delete();
     }
 
     private function locked(User $student, Exam $exam, callable $action): array|null
@@ -105,17 +293,72 @@ class ExamAttempts
         if ($attempt->status === 'closed') {
             return $attempt->score === null ? ['state' => 'closed'] : [
                 'state' => 'submitted', 'score' => $attempt->score, 'time_mins' => $attempt->time_mins,
-                'review_id' => $attempt->review_id,
+                'attempts_used' => (int) $attempt->attempts_used,
+                'attempts_allowed' => $this->allowed($exam),
+                'admin_closed' => (bool) $attempt->admin_closed,
             ];
         }
         $remaining = $this->remaining($exam, $attempt->started_at);
         if ($remaining <= 0) {
             if ($closeExpired) {
                 $this->update($attempt, ['score' => null, 'time_mins' => $this->minutes($attempt->started_at), 'status' => 'closed']);
+                // nothing will be graded from them, so the drafts can go
+                $this->forgetAnswers($attempt->id);
             }
             return ['state' => 'expired'];
         }
         return ['state' => 'open', 'remaining' => $remaining];
+    }
+
+    /**
+     * The review kept with the student's graded attempt, or null when there is
+     * nothing usable. It holds the right option, so only the result page asks
+     * for it, and only hands it on when no attempt is left.
+     */
+    public function review(User $student, Exam $exam): ?array
+    {
+        $attempt = $this->attemptRow($student, $exam);
+
+        return $attempt === null || $attempt->status !== 'closed' ? null : $this->storedReview($attempt);
+    }
+
+    /**
+     * The review kept on the attempt, or null when there is nothing usable.
+     *
+     * A stored document is read item by item by the result page, so its shape is
+     * checked here rather than trusted.
+     */
+    private function storedReview(object $attempt): ?array
+    {
+        if (! isset($attempt->review) || ! is_string($attempt->review) || $attempt->review === '') {
+            return null;
+        }
+
+        $document = json_decode($attempt->review, true);
+        if (! is_array($document) || ! isset($document['items']) || ! is_array($document['items']) || $document['items'] === []) {
+            return null;
+        }
+
+        foreach ($document['items'] as $item) {
+            if (! is_array($item)
+                || ! array_key_exists('title', $item)
+                || ! array_key_exists('correct', $item)
+                || ! array_key_exists('chosen', $item)
+                || ! array_key_exists('answer', $item)
+                || ! (is_string($item['chosen']) || $item['chosen'] === null)
+                || ! is_string($item['title'])
+                || ! is_string($item['answer'])) {
+                return null;
+            }
+        }
+
+        return [
+            'correct' => (int) ($document['correct'] ?? 0),
+            'wrong' => (int) ($document['wrong'] ?? 0),
+            'unanswered' => (int) ($document['unanswered'] ?? 0),
+            'total' => (int) ($document['total'] ?? count($document['items'])),
+            'items' => $document['items'],
+        ];
     }
 
     private function remaining(Exam $exam, $startedAt): int

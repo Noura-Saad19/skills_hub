@@ -136,6 +136,10 @@ return [
     'sendResponse' => 'Send Response',
     'difficulty' => 'Difficulty',
     'durationMins' => 'Duration (mins.)',
+    'attemptsAllowed' => 'Attempts allowed',
+    'passingScore' => 'Passing mark (%)',
+    'passingScoreHint' => 'The score a student has to reach to pass. Defaults to 60.',
+    'attemptsAllowedHint' => 'How many times a student may take this exam. 1 means a single attempt, and an administrator can always reopen one.',
     'descriptionEn' => 'Description (en)',
     'descriptionAr' => 'Description (ar)',
 

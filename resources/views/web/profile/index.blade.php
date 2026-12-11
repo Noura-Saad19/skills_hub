@@ -69,16 +69,20 @@
         /* widths live on the header row, so the stacked mobile rows are not
            squeezed to a share of the screen */
         .profile-table th.cell-exam {
-            width: 38%;
+            width: 30%;
         }
 
         .profile-table th.cell-score,
         .profile-table th.cell-time {
+            width: 12%;
+        }
+
+        .profile-table th.cell-verdict {
             width: 14%;
         }
 
         .profile-table th.cell-date {
-            width: 18%;
+            width: 16%;
         }
 
         .profile-table th.cell-action {
@@ -94,6 +98,25 @@
 
         .profile-table td.cell-date {
             color: #798696;
+        }
+
+        /* pass or fail, the same two colours the result page uses */
+        .profile-table .verdict {
+            display: inline-block;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            color: #FFF;
+            white-space: nowrap;
+        }
+
+        .profile-table .verdict-passed {
+            background: #2E7D32;
+        }
+
+        .profile-table .verdict-failed {
+            background: #C62828;
         }
 
         .profile-table .cell-empty {
@@ -278,6 +301,7 @@
                                 <tr>
                                     <th class="cell-exam">{{__('web.exam')}}</th>
                                     <th class="cell-score">{{__('web.score')}}</th>
+                                    <th class="cell-verdict">{{__('web.verdict')}}</th>
                                     <th class="cell-time">{{__('web.timeMins')}}</th>
                                     <th class="cell-date">{{__('web.date')}}</th>
                                     <th class="cell-action">{{__('web.resultLink')}}</th>
@@ -295,11 +319,22 @@
                                                 {{rtrim(rtrim(number_format((float) $exam->pivot->score, 2, '.', ''), '0'), '.')}}%
                                             @endif
                                         </td>
+                                        <td class="cell-verdict" data-label="{{__('web.verdict')}}">
+                                            @if($exam->pivot->status === 'closed' && $exam->pivot->score !== null)
+                                                @if((float) $exam->pivot->score >= (int) $exam->passing_score)
+                                                    <span class="verdict verdict-passed">{{__('web.resultPassed')}}</span>
+                                                @else
+                                                    <span class="verdict verdict-failed">{{__('web.resultFailed')}}</span>
+                                                @endif
+                                            @else
+                                                <span class="cell-empty">-</span>
+                                            @endif
+                                        </td>
                                         <td class="cell-time" data-label="{{__('web.timeMins')}}">
                                             @if($exam->pivot->time_mins === null)
                                                 <span class="cell-empty">-</span>
                                             @else
-                                                {{$exam->pivot->time_mins}}
+                                                {{trans_choice('web.timeUnit', (int) $exam->pivot->time_mins, ['count' => (int) $exam->pivot->time_mins])}}
                                             @endif
                                         </td>
                                         <td class="cell-date" dir="auto" data-label="{{__('web.date')}}">
@@ -319,7 +354,7 @@
                                     </tr>
                                 @empty
                                     <tr>
-                                        <td colspan="5" class="table-empty">{{__('web.noExams')}}</td>
+                                        <td colspan="6" class="table-empty">{{__('web.noExams')}}</td>
                                     </tr>
                                 @endforelse
                                 </tbody>

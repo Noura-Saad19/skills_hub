@@ -7,6 +7,13 @@
 
 @section('styles')
     <link href="{{asset('web/css/TimeCircles.css')}}" rel="stylesheet">
+    <style>
+        /* the two buttons float, so the note under them has to clear both */
+        .exam-actions { overflow: hidden; }
+        .exam-autosave-status { margin: 10px 0 0; font-size: 13px; }
+        .exam-autosave-status[data-state="failed"] { color: #a94442; }
+        .exam-exit-note { margin: 8px 0 0; font-size: 13px; color: #6b7280; }
+    </style>
 @endsection
 @section('main')
     <!-- Hero-area -->
@@ -56,52 +63,52 @@
                     </form>
 
                     <!-- blog post -->
-                    <div class="blog-post mb-5">
+                    <div class="blog-post mb-5"
+                         data-exam-autosave="{{url("exams/answer/{$exam->id}")}}"
+                         data-exam-autosave-token="{{ csrf_token() }}"
+                         data-msg-saving="{{__('web.answerSaving')}}"
+                         data-msg-saved="{{__('web.answerSaved')}}"
+                         data-msg-failed="{{__('web.answerSaveFailed')}}">
                         @foreach($exam->questions as $index => $ques )
+                            @php
+                                // what the student picked before, unless the form came back
+                                // with a validation error carrying the newer choice
+                                $chosen = (string) old("answers.".$ques->id, $savedAnswers[$ques->id] ?? '');
+                            @endphp
                             <div class="panel panel-default">
                                 <div class="panel-heading">
                                     <h3 class="panel-title">{{$index+1}} - <span dir="auto">{{$ques->title}}</span></h3>
                                 </div>
                                 <div class="panel-body">
-                                    <div class="radio">
-                                        <label>
-                                            <input type="radio" name="answers[{{$ques->id}}]" id="optionsRadios1"
-                                                   value="1" form="exam-submit-form">
-                                            <span dir="auto">{{$ques->option_1}}</span>
-                                        </label>
-                                    </div>
-                                    <div class="radio">
-                                        <label>
-                                            <input type="radio" name="answers[{{$ques->id}}]" id="optionsRadios2"
-                                                   value="2" form="exam-submit-form">
-                                            <span dir="auto">{{$ques->option_2}}</span>
-                                        </label>
-                                    </div>
-                                    <div class="radio">
-                                        <label>
-                                            <input type="radio" name="answers[{{$ques->id}}]" id="optionsRadios3"
-                                                   value="3" form="exam-submit-form">
-                                            <span dir="auto">{{$ques->option_3}}</span>
-                                        </label>
-                                    </div>
-                                    <div class="radio">
-                                        <label>
-                                            <input type="radio" name="answers[{{$ques->id}}]" id="optionsRadios4"
-                                                   value="4" form="exam-submit-form">
-                                            <span dir="auto">{{$ques->option_4}}</span>
-                                        </label>
-                                    </div>
+                                    @foreach([1, 2, 3, 4] as $option)
+                                        @php($optionText = $ques->{'option_'.$option})
+                                        <div class="radio">
+                                            <label>
+                                                <input type="radio" name="answers[{{$ques->id}}]"
+                                                       data-exam-answer="{{$ques->id}}"
+                                                       value="{{$option}}"
+                                                       @if($chosen === (string) $option) checked @endif
+                                                       form="exam-submit-form">
+                                                <span dir="auto">{{$optionText}}</span>
+                                            </label>
+                                        </div>
+                                    @endforeach
                                 </div>
                             </div>
                         @endforeach
                     </div>
                     <!-- /blog post -->
 
-                    <div>
+                    <div class="exam-actions">
                         <button type="submit" form="exam-submit-form" class="main-button icon-button pull-left">{{__('web.submitBtn')}}</button>
-                        <button type="button" class="main-button icon-button btn-danger pull-left" style="margin-inline-start:10px"
-                                onclick="history.back()">{{__('web.cancelBtn')}}</button>
+                        {{-- a link, not a button that cancels: leaving is all it does, and
+                             it says so before it does it --}}
+                        <a href="{{url("exams/show/{$exam->id}")}}" class="main-button icon-button btn-danger pull-left"
+                           style="margin-inline-start:10px" data-exam-exit
+                           data-confirm="{{__('web.examExitConfirm')}}">{{__('web.examExitBtn')}}</a>
                     </div>
+                    <p class="exam-exit-note">{{__('web.examExitNote')}}</p>
+                    <p class="exam-autosave-status" data-exam-autosave-status role="status" aria-live="polite"></p>
                 </div>
                 <!-- /main blog -->
 
@@ -141,6 +148,8 @@
 
 @section('scripts')
     <script type="text/javascript" src="{{asset('web/js/TimeCircles.js')}}"></script>
+    <script src="{{asset('js/exam-autosave.js')}}"></script>
+    <script src="{{asset('js/exam-exit.js')}}"></script>
     <script>
         // TimeCircles returns its own instance, not the jQuery object, and the
         // listener method is addListener: chaining addEventListener onto the
