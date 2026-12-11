@@ -37,7 +37,7 @@
                             <div class="icon">
                                 <i class="fas fa-user-graduate"></i>
                             </div>
-                            <a href="{{url('dashboard/students')}}" class="small-box-footer">
+                            <a href="{{url('dashboard/students')}}" class="small-box-footer stretched-link">
                                 @lang('admin.moreInfo') <i class="fas fa-arrow-circle-right"></i>
                             </a>
                         </div>
@@ -51,7 +51,7 @@
                             <div class="icon">
                                 <i class="fas fa-list"></i>
                             </div>
-                            <a href="{{url('dashboard/categories')}}" class="small-box-footer">
+                            <a href="{{url('dashboard/categories')}}" class="small-box-footer stretched-link">
                                 @lang('admin.moreInfo') <i class="fas fa-arrow-circle-right"></i>
                             </a>
                         </div>
@@ -65,7 +65,7 @@
                             <div class="icon">
                                 <i class="fas fa-brain"></i>
                             </div>
-                            <a href="{{url('dashboard/skills')}}" class="small-box-footer">
+                            <a href="{{url('dashboard/skills')}}" class="small-box-footer stretched-link">
                                 @lang('admin.moreInfo') <i class="fas fa-arrow-circle-right"></i>
                             </a>
                         </div>
@@ -79,7 +79,7 @@
                             <div class="icon">
                                 <i class="fas fa-clipboard"></i>
                             </div>
-                            <a href="{{url('dashboard/exams')}}" class="small-box-footer">
+                            <a href="{{url('dashboard/exams')}}" class="small-box-footer stretched-link">
                                 @lang('admin.moreInfo') <i class="fas fa-arrow-circle-right"></i>
                             </a>
                         </div>
@@ -93,7 +93,7 @@
                             <div class="icon">
                                 <i class="fas fa-envelope"></i>
                             </div>
-                            <a href="{{url('dashboard/messages')}}" class="small-box-footer">
+                            <a href="{{url('dashboard/messages')}}" class="small-box-footer stretched-link">
                                 @lang('admin.moreInfo') <i class="fas fa-arrow-circle-right"></i>
                             </a>
                         </div>
@@ -108,7 +108,7 @@
                             <div class="icon">
                                 <i class="fas fa-user-cog"></i>
                             </div>
-                            <a href="{{url('dashboard/admins')}}" class="small-box-footer">
+                            <a href="{{url('dashboard/admins')}}" class="small-box-footer stretched-link">
                                 @lang('admin.moreInfo') <i class="fas fa-arrow-circle-right"></i>
                             </a>
                         </div>
@@ -124,7 +124,7 @@
                             <div class="card-header">
                                 <h3 class="card-title">@lang('admin.newestStudents')</h3>
                             </div>
-                            <div class="card-body p-0">
+                            <div class="card-body table-responsive p-0">
                                 <table class="table table-striped">
                                     <thead>
                                     <tr>
@@ -160,7 +160,7 @@
                             <div class="card-header">
                                 <h3 class="card-title">@lang('admin.newestMessages')</h3>
                             </div>
-                            <div class="card-body p-0">
+                            <div class="card-body table-responsive p-0">
                                 <table class="table table-striped">
                                     <thead>
                                     <tr>
@@ -199,7 +199,7 @@
                             <div class="card-header">
                                 <h3 class="card-title">@lang('admin.latestExams')</h3>
                             </div>
-                            <div class="card-body p-0">
+                            <div class="card-body table-responsive p-0">
                                 <table class="table table-striped">
                                     <thead>
                                     <tr>

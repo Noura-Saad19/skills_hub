@@ -38,6 +38,13 @@ scratch. This page gets rid of all links and provides the needed markup only.
         a.user-panel:hover {
             background-color: rgba(255, 255, 255, .05);
         }
+        /* A dashboard card opens its page from anywhere on the card: the footer is
+           the anchor and Bootstrap's stretched-link spreads it over the card. That
+           only works when the card, not the footer, is the positioned ancestor. */
+        .small-box > .small-box-footer {
+            position: static;
+        }
+
         /* index and detail cards take the whole content width, in both directions */
         .content .col-md-10.offset-md-1 {
             flex: 0 0 100%;
@@ -80,27 +87,34 @@ scratch. This page gets rid of all links and provides the needed markup only.
             </li>
         </ul>
 
-        <!-- View site, profile, language switch and logout -->
+        <!-- View site, profile, language switch and logout.
+             Below the sm breakpoint the labels are hidden and the icons carry the
+             link on their own, so the row stays on one line on a phone. The
+             aria-label keeps the name for a screen reader once the span is hidden. -->
         <ul class="navbar-nav ml-auto">
             <li class="nav-item">
-                <a class="nav-link" href="{{url('/')}}" target="_blank" rel="noopener">
-                    <i class="fas fa-external-link-alt"></i> @lang('admin.viewSite')
+                <a class="nav-link" href="{{url('/')}}" target="_blank" rel="noopener"
+                   title="@lang('admin.viewSite')" aria-label="@lang('admin.viewSite')">
+                    <i class="fas fa-external-link-alt"></i><span class="d-none d-sm-inline"> @lang('admin.viewSite')</span>
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link" href="{{url('dashboard/profile')}}">
-                    <i class="fas fa-user"></i> @lang('admin.profile')
+                <a class="nav-link" href="{{url('dashboard/profile')}}"
+                   title="@lang('admin.profile')" aria-label="@lang('admin.profile')">
+                    <i class="fas fa-user"></i><span class="d-none d-sm-inline"> @lang('admin.profile')</span>
                 </a>
             </li>
             <li class="nav-item">
                 <a class="nav-link" href="{{url('lang/set/' . (app()->getLocale() == 'ar' ? 'en' : 'ar'))}}"
-                   title="{{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}">
-                    <i class="fas fa-globe"></i> {{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}
+                   title="{{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}"
+                   aria-label="{{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}">
+                    <i class="fas fa-globe"></i><span class="d-none d-sm-inline"> {{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}</span>
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link logout-link" href="{{url('login')}}" title="@lang('admin.logout')">
-                    <i class="fas fa-sign-out-alt"></i> @lang('admin.logout')
+                <a class="nav-link logout-link" href="{{url('login')}}"
+                   title="@lang('admin.logout')" aria-label="@lang('admin.logout')">
+                    <i class="fas fa-sign-out-alt"></i><span class="d-none d-sm-inline"> @lang('admin.logout')</span>
                 </a>
             </li>
         </ul>
