@@ -195,4 +195,5 @@ return[
 
     // demo mode: the banner on every page while DEMO_MODE is on
     'demoBanner' => 'هذه نسخة تجريبية للعرض. المحتوى والصور أمثلة توضيحية، وقد تُستبدل في أي وقت.',
+    'demoLogin' => 'لتجربة الموقع، يمكنك الدخول بحساب طالب تجريبي: البريد الإلكتروني :student_email وكلمة المرور :student_password، أو بحساب مشرف تجريبي: البريد الإلكتروني :admin_email وكلمة المرور :admin_password.',
 ];
