@@ -9,3 +9,9 @@
     font-size: 14px;
     line-height: 1.6;
 }
+
+/* The demo login line: the account to sign in with, under the notice. */
+.demo-banner__login {
+    display: block;
+    font-size: 13px;
+}

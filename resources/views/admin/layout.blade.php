@@ -64,9 +64,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
 
 </head>
 <body class="hold-transition sidebar-mini">
-@if(config('demo.enabled'))
-    <div class="demo-banner" role="status">{{ __('web.demoBanner') }}</div>
-@endif
+@include('components.demo-banner')
 <div class="wrapper">
 @php
     $roleName = optional(Auth::user()->role)->name;
