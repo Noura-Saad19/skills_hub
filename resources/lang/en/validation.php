@@ -164,4 +164,16 @@ return [
         'current_password' => 'current password',
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Breached password
+    |--------------------------------------------------------------------------
+    |
+    | Shown by App\Rules\NotABreachedPassword when the password chosen at
+    | registration is known to have appeared in a data breach.
+    |
+    */
+
+    'breached_password' => 'This password has appeared in a known data breach. Please choose a different one.',
+
 ];

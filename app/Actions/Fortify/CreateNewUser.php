@@ -4,6 +4,7 @@ namespace App\Actions\Fortify;
 
 use App\Models\Role;
 use App\Models\User;
+use App\Rules\NotABreachedPassword;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -30,7 +31,14 @@ class CreateNewUser implements CreatesNewUsers
                 'max:255',
                 Rule::unique(User::class),
             ],
-            'password' => $this->passwordRules(),
+            // bail first: the breach check is the only rule here that leaves
+            // the server, so a password the local rules already refuse must not
+            // cost a request to the breach service.
+            'password' => array_merge(
+                ['bail'],
+                $this->passwordRules(),
+                [new NotABreachedPassword()]
+            ),
         ])->validate();
 
         // an install that has run the migrations but not the seeder used to fail
