@@ -362,6 +362,15 @@
                         </div>
                     </div>
 
+                    {{-- the student's own contact messages and the admin answers,
+                         kept in the site so the conversation is not only in a
+                         mailbox --}}
+                    <div class="profile-card token-card">
+                        <h3 class="token-card__title">{{__('web.myMessages')}}</h3>
+                        <p class="token-card__hint">{{__('web.myMessagesHint')}}</p>
+                        <a class="main-button" href="{{url('profile/messages')}}">{{__('web.myMessagesOpen')}}</a>
+                    </div>
+
                     {{-- every API token this account holds, cut off at once: a
                          token is a password that never changes, so the way out
                          cannot depend on the device that holds it --}}
