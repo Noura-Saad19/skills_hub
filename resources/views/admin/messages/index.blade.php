@@ -56,7 +56,13 @@
                                                 {{$message->name}}
                                             </td>
                                             <td>{{$message->email}}</td>
-                                            <td>{{$message->subject ?? "..." }}</td>
+                                            <td>
+                                                {{$message->subject ?? "..." }}
+                                                @if($message->isAnswered())
+                                                    <span class="badge badge-success"
+                                                          data-answered-message="{{ $message->id }}">@lang('admin.replied')</span>
+                                                @endif
+                                            </td>
                                             <td>
 
                                                 <a href="{{url("/dashboard/messages/show/{$message->id}")}}"

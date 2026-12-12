@@ -53,7 +53,7 @@
                                     </tr>
                                     <tr>
                                         <th>@lang('admin.body')</th>
-                                        <td>{{$messages->body}}</td>
+                                        <td dir="auto">{{$messages->body}}</td>
                                     </tr>
 
                                     </tbody>
@@ -62,6 +62,36 @@
 
                             </div>
 
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">@lang('admin.replyThread')</h3>
+                                @if($messages->isAnswered())
+                                    <span class="badge badge-success float-right"
+                                          data-answered-message="{{ $messages->id }}">@lang('admin.replied')</span>
+                                @endif
+                            </div>
+                            <div class="card-body">
+                                <div class="mb-3" data-thread-entry="message">
+                                    <div class="text-muted small">
+                                        {{ $messages->name }} &middot;
+                                        {{ $messages->created_at->translatedFormat('d M, Y H:i') }}
+                                    </div>
+                                    <p class="mb-0" dir="auto">{{ $messages->body }}</p>
+                                </div>
+                                @forelse($messages->replies as $reply)
+                                    <div class="mb-3" data-thread-entry="reply" data-reply-id="{{ $reply->id }}">
+                                        <div class="text-muted small">
+                                            {{ optional($reply->author)->name ?? __('admin.replyAuthorUnknown') }} &middot;
+                                            {{ $reply->created_at->translatedFormat('d M, Y H:i') }}
+                                        </div>
+                                        <p class="mb-0" dir="auto">{{ $reply->body }}</p>
+                                    </div>
+                                @empty
+                                    <p class="text-muted mb-0">@lang('admin.noReplies')</p>
+                                @endforelse
+                            </div>
                         </div>
 
                         <div class="card">
