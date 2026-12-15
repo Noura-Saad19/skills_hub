@@ -87,3 +87,11 @@ A demo is reset with `php artisan skills-hub:demo-reset`: it empties the content
 Laravel 8 has had no security fixes since January 2023. This version is for local use, a portfolio demo and code review, not for hosting anything with real accounts or data.
 
 How the exam flow, the pages, the uploads and the API tokens actually work is in [docs/implementation-notes.md](docs/implementation-notes.md).
+
+## Demo accounts (DEMO_MODE)
+
+With `DEMO_MODE=true` the login page carries a **Demo accounts** box that signs you in as a seeded demo account with one click, no password to type. There are two: a student and an admin.
+
+The demo login only ever accepts the seeded demo accounts. They are listed in `config/demo.php` and created by `skills-hub:demo-seed`; the role comes from the button you press, and the account comes from that config, so no form input can choose an email and anything else answers 404.
+
+Before the site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo route answers 404, the box and the banner disappear, and sign-up and password recovery stop being closed.
