@@ -56,6 +56,12 @@ Route::middleware('lang')->group(function () {
 
 Route::get('/lang/set/{lang}', [\App\Http\Controllers\Web\LangController::class, 'set']);
 
+// One-click sign-in for the demo accounts, so a visitor can try the student or
+// the admin side without a password. DemoLoginController answers 404 unless
+// DEMO_MODE is on.
+Route::post('/demo/login/{role}', [\App\Http\Controllers\Auth\DemoLoginController::class, 'login'])
+    ->name('demo.login');
+
 // the dashboard is part of the same site: without lang the admin pages stayed in
 // English (and LTR) while the public pages were Arabic
 Route::prefix('dashboard')->middleware(['lang', 'auth', 'verified', 'can-enter-dashboard'])->group(function () {

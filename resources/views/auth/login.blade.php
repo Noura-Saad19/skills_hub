@@ -61,6 +61,27 @@
                             @endif
 
                         </form>
+
+                        @if(config('demo.enabled'))
+                            {{-- A visitor should see the work, not type a password: one
+                                 button per demo role, each a plain POST to the demo
+                                 login route. The accounts come from config/demo.php,
+                                 the same place the seeder and the banner read. --}}
+                            <div class="demo-accounts" style="margin-top:26px;border-top:1px solid #eaeaea;padding-top:20px">
+                                <h4 style="margin-bottom:6px">{{__('web.demoAccountsTitle')}}</h4>
+                                <p style="margin-bottom:14px">{{__('web.demoAccountsIntro')}}</p>
+                                <div style="display:flex;gap:10px;flex-wrap:wrap">
+                                    @foreach(config('demo.accounts') as $role => $account)
+                                        <form method="post" action="{{ route('demo.login', $role) }}">
+                                            @csrf
+                                            <button type="submit" class="main-button icon-button">
+                                                {{__('web.demoSignInAs', ['role' => __('web.demoRole'.ucfirst($role))])}}
+                                            </button>
+                                        </form>
+                                    @endforeach
+                                </div>
+                            </div>
+                        @endif
                     </div>
                 </div>
                 <!-- /login form -->
