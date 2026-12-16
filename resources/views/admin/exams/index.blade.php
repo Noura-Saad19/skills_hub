@@ -33,6 +33,12 @@
                                 <h3 class="card-title">@lang('admin.allExams')</h3>
                                 <div class="card-tools">
 
+                                    <x-admin.search
+                                        action="{{ url('dashboard/exams') }}"
+                                        id="exam-search"
+                                        :value="$search"
+                                        :label="__('admin.searchExams')" />
+
                                     <a href="{{url('dashboard/exams/create')}}" class="btn btn-primary" >
                                         @lang('admin.addNew')
                                     </a>

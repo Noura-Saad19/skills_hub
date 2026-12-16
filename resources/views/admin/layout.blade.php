@@ -271,6 +271,19 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <!-- one waiting state for every form: the buttons disable themselves and show a
      spinner while the request is on its way -->
 <style>
+    /* the search box on a dashboard list: one line, and it does not push the
+       add button out of the card header */
+    .admin-search {
+        display: inline-flex;
+        align-items: center;
+        gap: .5rem;
+    }
+
+    .admin-search .form-control {
+        width: 14rem;
+        max-width: 55vw;
+    }
+
     /* the sign-out item is a form button, so it needs the navbar link's look:
        AdminLTE styles .nav-link on an anchor, and a bare button keeps the
        browser's own grey background and border */

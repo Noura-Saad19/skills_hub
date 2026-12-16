@@ -11,12 +11,24 @@ use Illuminate\Http\Request;
 
 class AdminStudentController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-
         $studentRole = Role::where('name', 'student')->first();
-        $data['students'] = User::where('role_id', $studentRole->id)
-            ->orderBy('id', 'DESC')->get();
+        $search = trim((string) $request->get('q', ''));
+
+        $students = User::where('role_id', $studentRole->id);
+
+        if ($search !== '') {
+            // the two columns an admin looks a student up by
+            $students->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%');
+            });
+        }
+
+        $data['students'] = $students->orderBy('id', 'DESC')->paginate(15)->withQueryString();
+        $data['search'] = $search;
+
         return view('admin.students.index')->with($data);
     }
 
