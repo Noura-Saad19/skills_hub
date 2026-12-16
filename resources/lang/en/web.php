@@ -107,11 +107,12 @@ return [
     'answerWrong' => 'Wrong',
     'notAnswered' => 'Not answered',
     'verdict' => 'Result',
+    'resultTimeUp' => 'The time ran out before this exam was submitted. The answers saved up to that point were graded, so this is the result for that attempt.',
     'resultPassed' => 'Passed',
     'resultFailed' => 'Failed',
     'passingScore' => 'Passing mark',
-    'timeValue' => '{0} Time: :used of :allowed mins|{1} Time: :used of :allowed min|[2,*] Time: :used of :allowed mins',
-    'timeUnit' => '{0} :count mins|{1} :count min|[2,*] :count mins',
+    // both sides are m:ss, so a forty-second attempt reads as 0:40 and not as 0
+    'timeValue' => 'Time used: :used of :allowed',
     'attemptValue' => 'Attempt :used of :allowed',
     'keyAfterLastAttempt' => 'The correct answer shows once no attempts are left.',
 

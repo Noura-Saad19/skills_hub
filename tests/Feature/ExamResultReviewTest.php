@@ -163,7 +163,7 @@ class ExamResultReviewTest extends TestCase
             ->assertOk()
             // three minutes of the ten the exam allows, and the first of two attempts,
             // each said as a sentence rather than a fraction under a label
-            ->assertSee(trans_choice('web.timeValue', 10, ['used' => 3, 'allowed' => 10]))
+            ->assertSee(__('web.timeValue', ['used' => '3:00', 'allowed' => '10:00']))
             ->assertSee(__('web.attemptValue', ['used' => 1, 'allowed' => 2]))
             // no fraction under a label: the clock card is the sentence above
             ->assertDontSee('3 / 10');
@@ -198,67 +198,49 @@ class ExamResultReviewTest extends TestCase
         $this->assertSame('سؤالان بدون إجابة', trans_choice('web.unanswered', 2, [], 'ar'));
     }
 
-    public function test_the_time_sentence_agrees_with_the_minutes_it_counts(): void
+    public function test_a_forty_second_attempt_reads_as_seconds_and_not_as_zero_minutes(): void
     {
         $student = $this->makeUser('student');
-        $this->from('/')->get('/lang/set/ar')->assertRedirect();
 
-        // the noun follows the minutes the exam allows. One and two carry the
-        // number in the word itself, so no numeral is printed with them.
-        $forms = [
-            1 => 'الوقت: 0 من دقيقة',
-            2 => 'الوقت: 0 من دقيقتين',
-            5 => 'الوقت: 0 من 5 دقائق',
-            11 => 'الوقت: 0 من 11 دقيقة',
-        ];
-
-        foreach ($forms as $allowed => $sentence) {
-            $this->exam->update(['duration_mins' => $allowed, 'attempts_allowed' => 1]);
-            DB::table('exam_user')->where('user_id', $student->id)->delete();
-
-            $this->actingAs($student)->post('/exams/start/'.$this->exam->id);
-            $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 1]]);
-
-            $this->assertSame($sentence, trans_choice('web.timeValue', $allowed, ['used' => 0, 'allowed' => $allowed], 'ar'));
-
-            if ($allowed < 3) {
-                // the numeral must not be printed next to a word that already says it
-                $this->assertStringNotContainsString($allowed.' دقيق', $sentence);
-            }
-
-            $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
-                ->assertOk()
-                ->assertSee($sentence);
-        }
-    }
-
-    public function test_the_profile_time_cell_agrees_with_its_own_number(): void
-    {
-        $student = $this->makeUser('student');
-        $this->from('/')->get('/lang/set/ar')->assertRedirect();
         $this->actingAs($student)->post('/exams/start/'.$this->exam->id);
+        $this->travel(40)->seconds();
         $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 1]]);
 
-        // the cell stands alone, so two takes the nominative dual and one takes
-        // the bare singular: neither prints its numeral
-        $forms = [0 => '0 دقيقة', 1 => 'دقيقة', 2 => 'دقيقتان', 5 => '5 دقائق', 11 => '11 دقيقة'];
+        // the old page rounded to whole minutes and said "0 of 10 mins"
+        $this->actingAs($student)->get('/exams/result/'.$this->exam->id)
+            ->assertOk()
+            ->assertSee(__('web.timeValue', ['used' => '0:40', 'allowed' => '10:00']))
+            ->assertDontSee(__('web.timeValue', ['used' => '0', 'allowed' => '10']));
+    }
 
-        foreach ($forms as $minutes => $cell) {
-            DB::table('exam_user')->where('user_id', $student->id)->update(['time_mins' => $minutes]);
+    public function test_the_profile_time_cell_is_a_clock_too(): void
+    {
+        $student = $this->makeUser('student');
 
-            $this->assertSame($cell, trans_choice('web.timeUnit', $minutes, ['count' => $minutes], 'ar'));
+        $this->actingAs($student)->post('/exams/start/'.$this->exam->id);
+        $this->travel(40)->seconds();
+        $this->actingAs($student)->post('/exams/submit/'.$this->exam->id, ['answers' => [$this->questionOne->id => 1]]);
 
-            if ($minutes > 0 && $minutes < 3) {
-                $this->assertStringNotContainsString($minutes.' دقيق', $cell);
-            }
+        // a fresh user instance, so the profile reads the exams again instead of
+        // the relation an earlier visit left loaded
+        $this->actingAs($student->fresh())->get('/profile')
+            ->assertOk()
+            ->assertSee(__('web.timeMins'))
+            ->assertSee('0:40');
+    }
 
-            // a fresh user instance, so the profile reads the exams again instead of
-            // the relation an earlier visit left loaded
-            $this->actingAs($student->fresh())->get('/profile')
-                ->assertOk()
-                ->assertSee(__('web.timeMins', [], 'ar'))
-                ->assertSee($cell);
-        }
+    public function test_an_attempt_saved_before_the_seconds_column_still_reads_as_minutes(): void
+    {
+        $student = $this->makeUser('student');
+        $this->submitHalf($student);
+
+        // a row from before the column existed: minutes only
+        DB::table('exam_user')->where('user_id', $student->id)
+            ->update(['time_mins' => 7, 'time_secs' => null]);
+
+        $this->actingAs($student->fresh())->get('/profile')
+            ->assertOk()
+            ->assertSee('7:00');
     }
 
     public function test_a_stored_review_that_cannot_be_read_does_not_break_the_page(): void

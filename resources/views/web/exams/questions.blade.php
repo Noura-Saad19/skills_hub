@@ -14,7 +14,11 @@
         .exam-autosave-status { margin: 10px 0 0; font-size: 13px; }
         .exam-autosave-status[data-state="failed"] { color: #a94442; }
         .exam-exit-note { margin: 8px 0 0; font-size: 13px; color: #6b7280; }
-        .exam-exit-dialog {
+
+        /* Both confirmations on this page, leaving and submitting, are the same
+           native dialog: Escape closes it, the page behind it is inert, and the
+           browser puts the focus back on the button that opened it. */
+        .exam-dialog {
             width: calc(100% - 32px);
             max-width: 460px;
             margin: auto;
@@ -24,11 +28,11 @@
             border-radius: 8px;
             box-shadow: 0 12px 32px rgba(26, 38, 54, .22);
         }
-        .exam-exit-dialog:not([open]) { display: none; }
-        .exam-exit-dialog::backdrop { background: rgba(26, 38, 54, .58); }
-        .exam-exit-dialog h2 { margin: 0 0 12px; font-size: 22px; }
-        .exam-exit-dialog p { margin-bottom: 20px; }
-        .exam-exit-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+        .exam-dialog:not([open]) { display: none; }
+        .exam-dialog::backdrop { background: rgba(26, 38, 54, .58); }
+        .exam-dialog h2 { margin: 0 0 12px; font-size: 22px; }
+        .exam-dialog p { margin-bottom: 20px; }
+        .exam-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     </style>
 @endsection
 @section('main')
@@ -133,7 +137,10 @@
                     <!-- /blog post -->
 
                     <div class="exam-actions">
-                        <button type="button" class="main-button icon-button pull-left"
+                        {{-- a real submit button for the form above: with no
+                             JavaScript the browser sends the attempt on its own, and
+                             the script only puts the confirmation in front of it --}}
+                        <button type="submit" form="exam-submit-form" class="main-button icon-button pull-left"
                                 data-exam-submit
                                 data-unanswered="{{__('web.examSubmitUnanswered')}}"
                                 data-confirm="{{__('web.examSubmitConfirm')}}">{{__('web.submitBtn')}}</button>
@@ -144,30 +151,31 @@
                            aria-haspopup="dialog" aria-controls="exam-exit-dialog">{{__('web.examExitBtn')}}</a>
                     </div>
                     <p class="exam-exit-note">{{__('web.examExitNote')}}</p>
-                    <dialog id="exam-exit-dialog" class="exam-exit-dialog"
+                    <dialog id="exam-exit-dialog" class="exam-dialog"
                             aria-labelledby="exam-exit-title" aria-describedby="exam-exit-description">
                         <h2 id="exam-exit-title">{{__('web.examExitBtn')}}</h2>
                         <p id="exam-exit-description">{{__('web.examExitConfirm')}}</p>
-                        <form method="dialog" class="exam-exit-dialog-actions" data-busy="off">
+                        <form method="dialog" class="exam-dialog-actions" data-busy="off">
                             <button type="submit" class="btn btn-default" autofocus>{{__('web.examExitStay')}}</button>
                             <a href="{{url("exams/show/{$exam->id}")}}" class="main-button btn-danger">{{__('web.examExitBtn')}}</a>
                         </form>
                     </dialog>
 
-                    {{-- The confirmation the submit button opens. A plain
-                         element rather than a modal library: the page has no
-                         Bootstrap JavaScript on it, and this needs none. --}}
-                    <div class="exam-submit-modal" data-exam-submit-modal hidden>
-                        <div class="exam-submit-modal-box" role="dialog" aria-modal="true"
-                             aria-labelledby="exam-submit-modal-title">
-                            <h4 id="exam-submit-modal-title">{{__('web.examSubmitConfirmTitle')}}</h4>
-                            <p data-exam-submit-summary></p>
-                            <p class="exam-submit-modal-actions">
-                                <button type="button" class="main-button icon-button" data-exam-submit-yes>{{__('web.examSubmitYes')}}</button>
-                                <button type="button" class="btn btn-default" data-exam-submit-no>{{__('web.examSubmitNo')}}</button>
-                            </p>
-                        </div>
-                    </div>
+                    {{-- The confirmation the submit button opens: the same dialog
+                         the way out uses, so both ask the same way. A native element
+                         rather than a modal library: the page has no Bootstrap
+                         JavaScript on it, and this needs none. --}}
+                    <dialog id="exam-submit-dialog" class="exam-dialog"
+                            aria-labelledby="exam-submit-title" aria-describedby="exam-submit-summary">
+                        <h2 id="exam-submit-title">{{__('web.examSubmitConfirmTitle')}}</h2>
+                        <p id="exam-submit-summary" data-exam-submit-summary></p>
+                        <form method="dialog" class="exam-dialog-actions" data-busy="off">
+                            <button type="submit" value="stay" class="btn btn-default" autofocus
+                                    data-exam-submit-no>{{__('web.examSubmitNo')}}</button>
+                            <button type="submit" value="send" class="main-button icon-button"
+                                    data-exam-submit-yes>{{__('web.examSubmitYes')}}</button>
+                        </form>
+                    </dialog>
                     <p class="exam-autosave-status" data-exam-autosave-status role="status" aria-live="polite"></p>
                 </div>
                 <!-- /main blog -->
@@ -192,7 +200,11 @@
                     </ul>
                     <!-- /exam details widget -->
 
-                    <div class="duration-countdown" data-timer="{{$remainingSeconds }}"></div>
+                    {{-- the hour ring is drawn only when an hour or more is left:
+                         the page carries that as a flag instead of deciding it in the
+                         script, so it can be read and tested --}}
+                    <div class="duration-countdown" data-timer="{{$remainingSeconds }}"
+                         data-hours="{{ $remainingSeconds >= 3600 ? '1' : '0' }}"></div>
                 </div>
                 <!-- /aside blog -->
 
@@ -221,7 +233,11 @@
                     Days: {
                         show: false
                     },
+                    // a ten minute exam has no hours to count, and a ring that
+                    // always reads 0 HOURS is noise: the ring is drawn only when
+                    // the page says an hour or more is left
                     Hours: {
+                        show: $(".duration-countdown").data("hours") == 1,
                         text: @json(__('web.timerHours'))
                     },
                     Minutes: {

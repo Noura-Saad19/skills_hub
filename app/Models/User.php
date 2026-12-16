@@ -56,6 +56,6 @@ class User extends Authenticatable implements MustVerifyEmail
     }
     public function exams(){
         return $this->belongsToMany(Exam::class)
-            ->withPivot('score','time_mins','status')->withTimestamps();
+            ->withPivot('score','time_mins','time_secs','status')->withTimestamps();
     }
 }

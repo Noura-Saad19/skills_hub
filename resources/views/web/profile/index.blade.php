@@ -331,10 +331,11 @@
                                             @endif
                                         </td>
                                         <td class="cell-time" data-label="{{__('web.timeMins')}}">
-                                            @if($exam->pivot->time_mins === null)
+                                            @php($attemptSeconds = \App\Support\Duration::fromAttempt($exam->pivot->time_secs ?? null, $exam->pivot->time_mins))
+                                            @if($attemptSeconds === null)
                                                 <span class="cell-empty">-</span>
                                             @else
-                                                    {{trans_choice('web.timeUnit', (int) $exam->pivot->time_mins, ['count' => (int) $exam->pivot->time_mins])}}
+                                                <span dir="ltr">{{ \App\Support\Duration::clock($attemptSeconds) }}</span>
                                             @endif
                                         </td>
                                         <td class="cell-date" dir="auto" data-label="{{__('web.date')}}">

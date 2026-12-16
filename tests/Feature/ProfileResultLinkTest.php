@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Exam;
 use Database\Seeders\LocalDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -57,18 +58,28 @@ class ProfileResultLinkTest extends TestCase
             ->assertDontSee('href="' . url('exams/result/1') . '"', false);
     }
 
-    public function test_an_expired_attempt_with_no_score_gets_no_link()
+    public function test_an_expired_attempt_is_graded_and_links_to_its_result()
     {
         $student = $this->makeUser('student');
         $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/questions/1');
         $this->travel(Exam::findOrFail(1)->duration_mins + 1)->minutes();
-        // submitting after the clock ran out is what closes the attempt with no score
         $this->actingAs($student)->post('/exams/submit/1', ['answers' => [1 => 2]])
-            ->assertRedirect('/exams/show/1');
+            ->assertRedirect('/exams/result/1');
 
-        $this->assertDatabaseHas('exam_user', [
-            'exam_id' => 1, 'user_id' => $student->id, 'score' => null, 'status' => 'closed',
-        ]);
+        $this->actingAs($student)->get('/profile')
+            ->assertOk()
+            ->assertSee('href="' . url('exams/result/1') . '"', false);
+    }
+
+    public function test_a_closed_attempt_with_no_score_gets_no_link()
+    {
+        $student = $this->makeUser('student');
+        $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/questions/1');
+
+        // a row from before expiry graded anything: closed, and no score to show
+        DB::table('exam_user')->where('user_id', $student->id)
+            ->update(['status' => 'closed', 'score' => null]);
+
         $this->actingAs($student)->get('/profile')
             ->assertOk()
             ->assertDontSee('href="' . url('exams/result/1') . '"', false);

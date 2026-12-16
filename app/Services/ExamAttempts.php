@@ -66,9 +66,13 @@ class ExamAttempts
     {
         return $this->locked($student, $exam, function ($attempt) use ($exam) {
             $state = $this->state($exam, $attempt);
-            // closed with no score is how an attempt that ran out of time ends up
-            // once it has been settled; the admin's close is the other way, and
-            // it keeps its own wording
+            // an attempt that ran out of time is settled with a score, so it is
+            // closed like a handed-in one; the page still says the time ended
+            if ($state['state'] === 'submitted' && ! empty($state['time_up'])) {
+                $state['state'] = 'expired';
+            }
+            // a row written before expiry graded anything has a closed attempt and
+            // no score: the admin's close is the other way, and keeps its wording
             if ($state['state'] === 'closed' && ! $attempt->admin_closed) {
                 $state = ['state' => 'expired'];
             }
@@ -149,51 +153,122 @@ class ExamAttempts
             if ($state['state'] !== 'open') {
                 return $state;
             }
-            $questions = $exam->questions()->get();
-            $total = $questions->count();
-            abort_if($total === 0, 422, 'This exam has no questions.');
-            $points = $answered = 0;
-            $review = [];
-            foreach ($questions as $question) {
-                $chosen = isset($answers[$question->id]) ? (int) $answers[$question->id] : null;
-                $right = (int) $question->right_ans;
-                if ($chosen !== null) {
-                    $answered++;
-                    $points += $chosen === $right ? 1 : 0;
-                }
-                // the review carries the question, the option the student picked,
-                // whether it was right, and the right option as it read at grading
-                // time. The right option stays in the database and is only handed to
-                // the page when no attempt is left: an exam can be reopened, so
-                // anything the page carries travels to whoever the student shows it to.
-                $review[] = [
-                    'title' => $question->title,
-                    'chosen' => $chosen === null ? null : (string) $question->{'option_'.$chosen},
-                    'correct' => $chosen !== null && $chosen === $right,
-                    'answer' => (string) $question->{'option_'.$right},
-                ];
-            }
+
+            $scored = $this->score($exam, $answers);
+            $seconds = $this->elapsed($attempt->started_at);
             $result = [
-                'state' => 'submitted', 'score' => round($points * 100 / $total, 2),
-                'time_mins' => $this->minutes($attempt->started_at), 'correct' => $points,
-                'wrong' => $answered - $points, 'unanswered' => $total - $answered, 'total' => $total,
+                'state' => 'submitted', 'score' => $scored['score'],
+                'time_mins' => $this->minutes($seconds), 'time_secs' => $this->seconds($seconds),
+                'correct' => $scored['correct'], 'wrong' => $scored['wrong'],
+                'unanswered' => $scored['unanswered'], 'total' => $scored['total'],
             ];
             // the review is stored with the attempt, not left in the session: a
             // student who comes back later still gets it, and the result page
             // stops degrading to a score and a time
-            $document = [
-                'correct' => $points, 'wrong' => $answered - $points,
-                'unanswered' => $total - $answered, 'total' => $total, 'items' => $review,
-            ];
+            $document = $this->document($scored);
             $this->update($attempt, [
                 'score' => $result['score'], 'time_mins' => $result['time_mins'],
-                'status' => 'closed', 'review' => json_encode($document),
+                'time_secs' => $result['time_secs'],
+                'status' => 'closed', 'time_up' => false, 'review' => json_encode($document),
             ]);
             // the answers were graded into the score, so the drafts are done
             $this->forgetAnswers($attempt->id);
 
             return $withWebReview ? $result + ['review' => $document] : $result;
         });
+    }
+
+    /**
+     * Score one set of answers against the exam's questions.
+     *
+     * The submitted form and the answers kept on the way to a timeout both come
+     * through here, so an attempt that ran out of time is scored by the same rule
+     * as one that was handed in.
+     */
+    private function score(Exam $exam, array $answers): array
+    {
+        $questions = $exam->questions()->get();
+        $total = $questions->count();
+        abort_if($total === 0, 422, 'This exam has no questions.');
+        $points = $answered = 0;
+        $review = [];
+        foreach ($questions as $question) {
+            $chosen = isset($answers[$question->id]) ? (int) $answers[$question->id] : null;
+            $right = (int) $question->right_ans;
+            if ($chosen !== null) {
+                $answered++;
+                $points += $chosen === $right ? 1 : 0;
+            }
+            // the review carries the question, the option the student picked,
+            // whether it was right, and the right option as it read at grading
+            // time. The right option stays in the database and is only handed to
+            // the page when no attempt is left: an exam can be reopened, so
+            // anything the page carries travels to whoever the student shows it to.
+            $review[] = [
+                'title' => $question->title,
+                'chosen' => $chosen === null ? null : (string) $question->{'option_'.$chosen},
+                'correct' => $chosen !== null && $chosen === $right,
+                'answer' => (string) $question->{'option_'.$right},
+            ];
+        }
+
+        return [
+            'score' => round($points * 100 / $total, 2), 'correct' => $points,
+            'wrong' => $answered - $points, 'unanswered' => $total - $answered,
+            'total' => $total, 'items' => $review,
+        ];
+    }
+
+    /**
+     * The document the result page reads back out of the attempt row.
+     */
+    private function document(array $scored): array
+    {
+        return [
+            'correct' => $scored['correct'], 'wrong' => $scored['wrong'],
+            'unanswered' => $scored['unanswered'], 'total' => $scored['total'],
+            'items' => $scored['items'],
+        ];
+    }
+
+    /**
+     * Settle an attempt whose clock ran out.
+     *
+     * The answers were kept as they were picked, so they are graded here instead
+     * of dropped. The attempt ends with a score and a review, the result page
+     * says the time ran out, and the profile keeps a row with something behind it
+     * instead of one that leads nowhere.
+     */
+    private function expire(Exam $exam, object $attempt): array
+    {
+        $answers = DB::table('exam_answers')
+            ->where('exam_user_id', $attempt->id)
+            ->pluck('choice', 'question_id')
+            ->all();
+
+        $scored = $this->score($exam, $answers);
+        // the clock was the exam's own length, to the second
+        $seconds = max(0, (int) $exam->duration_mins * 60);
+
+        $this->update($attempt, [
+            'score' => $scored['score'],
+            'time_mins' => min(32767, intdiv($seconds, 60)),
+            'time_secs' => $this->seconds($seconds),
+            'status' => 'closed',
+            'time_up' => true,
+            'review' => json_encode($this->document($scored)),
+        ]);
+        $this->forgetAnswers($attempt->id);
+
+        return [
+            'state' => 'expired', 'score' => $scored['score'],
+            'time_mins' => min(32767, intdiv($seconds, 60)), 'time_secs' => $this->seconds($seconds),
+            'correct' => $scored['correct'], 'wrong' => $scored['wrong'],
+            'unanswered' => $scored['unanswered'], 'total' => $scored['total'],
+            'attempts_used' => (int) $attempt->attempts_used,
+            'attempts_allowed' => $this->allowed($exam),
+            'admin_closed' => false, 'time_up' => true,
+        ];
     }
 
     /**
@@ -212,6 +287,8 @@ class ExamAttempts
                     'status' => 'opened',
                     'started_at' => null,
                     'review' => null,
+                    'time_secs' => null,
+                    'time_up' => false,
                     'admin_closed' => false,
                     'attempts_used' => max(0, $this->allowed($exam) - 1),
                 ]);
@@ -236,6 +313,8 @@ class ExamAttempts
             'score' => null,
             'time_mins' => null,
             'review' => null,
+            'time_secs' => null,
+            'time_up' => false,
             'admin_closed' => false,
             'attempts_used' => (int) $attempt->attempts_used + 1,
         ]);
@@ -296,17 +375,17 @@ class ExamAttempts
                 'admin_closed' => (bool) $attempt->admin_closed,
             ] : [
                 'state' => 'submitted', 'score' => $attempt->score, 'time_mins' => $attempt->time_mins,
+                'time_secs' => $attempt->time_secs ?? null,
                 'attempts_used' => (int) $attempt->attempts_used,
                 'attempts_allowed' => $this->allowed($exam),
                 'admin_closed' => (bool) $attempt->admin_closed,
+                'time_up' => (bool) ($attempt->time_up ?? false),
             ];
         }
         $remaining = $this->remaining($exam, $attempt->started_at);
         if ($remaining <= 0) {
             if ($closeExpired) {
-                $this->update($attempt, ['score' => null, 'time_mins' => $this->minutes($attempt->started_at), 'status' => 'closed']);
-                // nothing will be graded from them, so the drafts can go
-                $this->forgetAnswers($attempt->id);
+                return $this->expire($exam, $attempt);
             }
             return ['state' => 'expired'];
         }
@@ -377,6 +456,11 @@ class ExamAttempts
     private function minutes($startedAt): int
     {
         return min(32767, intdiv($this->elapsed($startedAt), 60));
+    }
+
+    private function seconds(int $seconds): int
+    {
+        return min(4294967295, max(0, $seconds));
     }
 
     private function update(object $attempt, array $values): void

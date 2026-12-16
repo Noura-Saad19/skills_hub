@@ -3,50 +3,45 @@
  *
  * Path: public/js/exam-submit.js
  *
- * Submitting used to be one click with nothing in between: a student could
- * send an attempt with half the questions blank and only find out on the
- * result page, and a submission the server refused came back to the same page
- * looking untouched. The button now opens a confirmation that counts the
- * questions with no answer chosen, and only sends the form when the student
- * says so.
+ * Submitting used to be one click with nothing in between: a student could send
+ * an attempt with half the questions blank and only find out on the result page,
+ * and a submission the server refused came back to the same page looking
+ * untouched. The button now opens a confirmation that counts the questions with
+ * no answer chosen, and only sends the form when the student says so.
  *
- * The button is type="button" and this script submits the form, so with
- * JavaScript off the page still grades: the browser falls back to nothing
- * here, and the form is submitted by the browser's own behaviour on the
- * button it can see.
+ * The button is an ordinary submit button for the exam form, so a browser with
+ * no JavaScript sends the attempt itself; this script only puts the confirmation
+ * in front of that. The confirmation is the same native dialog the way out uses,
+ * so both behave alike: Escape closes it, and the focus goes back to the button.
  */
 (function () {
     'use strict';
 
     var trigger = document.querySelector('[data-exam-submit]');
-    var modal = document.querySelector('[data-exam-submit-modal]');
+    var dialog = document.getElementById('exam-submit-dialog');
     var form = document.getElementById('exam-submit-form');
 
-    if (!trigger || !modal || !form) {
+    // nothing to confirm with: the browser's own submit on the button is still
+    // the way through, which is what happens with the script off
+    if (!trigger || !dialog || !form || typeof dialog.showModal !== 'function') {
         return;
     }
 
-    var summary = modal.querySelector('[data-exam-submit-summary]');
-    var yes = modal.querySelector('[data-exam-submit-yes]');
-    var no = modal.querySelector('[data-exam-submit-no]');
-    var radios = Array.prototype.slice.call(form.querySelectorAll('input[type="radio"]'));
-    var elsewhere = Array.prototype.slice.call(
+    var summary = dialog.querySelector('[data-exam-submit-summary]');
+    var radios = Array.prototype.slice.call(
         document.querySelectorAll('input[type="radio"][form="exam-submit-form"]')
     );
 
     function unansweredCount() {
+        var names = {};
         var answered = {};
 
-        (radios.length ? radios : elsewhere).forEach(function (input) {
+        radios.forEach(function (input) {
+            names[input.name] = true;
+
             if (input.checked) {
                 answered[input.name] = true;
             }
-        });
-
-        var names = {};
-
-        (radios.length ? radios : elsewhere).forEach(function (input) {
-            names[input.name] = true;
         });
 
         return Object.keys(names).filter(function (name) {
@@ -61,25 +56,36 @@
             ? trigger.getAttribute('data-unanswered').replace(':count', left)
             : trigger.getAttribute('data-confirm');
 
-        modal.hidden = false;
-        yes.focus();
+        dialog.showModal();
     }
 
-    function close() {
-        modal.hidden = true;
-        trigger.focus();
-    }
+    trigger.addEventListener('click', function (event) {
+        // a click with a modifier is the visitor opening the page elsewhere, so
+        // the browser keeps its own behaviour and the form is not sent here
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+            return;
+        }
 
-    trigger.addEventListener('click', open);
-    no.addEventListener('click', close);
-    yes.addEventListener('click', function () {
-        modal.hidden = true;
-        form.submit();
+        event.preventDefault();
+        open();
     });
 
-    document.addEventListener('keydown', function (event) {
-        if (event.key === 'Escape' && !modal.hidden) {
-            close();
+    // Enter in a field or on a radio sends a form without a click. It asks the
+    // same question as the button rather than going straight through.
+    form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        open();
+    });
+
+    dialog.addEventListener('close', function () {
+        // form.submit() does not fire the submit event above, so this is the one
+        // path that actually sends the attempt
+        if (dialog.returnValue === 'send') {
+            form.submit();
+
+            return;
         }
+
+        trigger.focus();
     });
 })();

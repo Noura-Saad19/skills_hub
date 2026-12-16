@@ -104,13 +104,14 @@ return[
     'answerWrong' => 'خاطئة',
     'notAnswered' => 'لم تُجب',
     'verdict' => 'النتيجة',
+    'resultTimeUp' => 'انتهى وقت الاختبار قبل تسليمه. تم تصحيح الإجابات المحفوظة حتى تلك اللحظة، وهذه نتيجة تلك المحاولة.',
     'resultPassed' => 'ناجح',
     'resultFailed' => 'راسب',
     'passingScore' => 'درجة النجاح',
     // one and two carry their number in the word itself, so no numeral goes with
     // them: 1 دقيقة, 2 دقيقتين (دقيقتان standing alone), 3-10 دقائق, 11+ دقيقة
-    'timeValue' => '{0} الوقت: :used من دقيقة|{1} الوقت: :used من دقيقة|[2,2] الوقت: :used من دقيقتين|[3,10] الوقت: :used من :allowed دقائق|[11,*] الوقت: :used من :allowed دقيقة',
-    'timeUnit' => '{0} :count دقيقة|{1} دقيقة|[2,2] دقيقتان|[3,10] :count دقائق|[11,*] :count دقيقة',
+    // الطرفان بصيغة د:ث، فمحاولة من أربعين ثانية تُقرأ 0:40 لا صفرًا
+    'timeValue' => 'الوقت المستغرق: :used من :allowed',
     'attemptValue' => 'المحاولة :used من :allowed',
     'keyAfterLastAttempt' => 'تظهر الإجابة الصحيحة بعد استهلاك المحاولات المتاحة.',
 

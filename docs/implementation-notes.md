@@ -39,7 +39,7 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 - **Unverified email.** Verify the address using the link in the email before opening the profile or taking an exam on the website.
 - **Retaking an exam.** An exam allows one attempt unless its **Attempts allowed** setting says otherwise, and the count is enforced when a start comes in. When no attempt is left, the exam page says so and shows no start button; an admin reopens the attempt from the student's scores page. The web app and the API share the same attempt rules. The result page follows the same count: the right option appears only once the student has no attempt left, and an admin reopen hides it again.
 - **Wrong role.** A student who opens `/dashboard` is redirected to `/`, and an admin who opens `/profile` or an exam page is redirected to `/`.
-- **Running out of time.** The server keeps the attempt clock. When the duration has passed the attempt is closed with no score and the minutes taken are saved, whether the student was on the page or not: opening the exam page settles it. The page then shows one message and no start control. Re-open the exam from the student's scores page to let them try again, or give the exam more than one attempt.
+- **Running out of time.** The server keeps the attempt clock. When the duration has passed, the answers saved so far are graded and the attempt is closed with that score, marked as one that ran out of time (`exam_user.time_up`), whether the student was on the page or not: opening the exam page settles it. The page then shows one message, and the student keeps a result they can open, which says the time ran out. Nothing is thrown away: the answers were saved as they were picked. A form that arrives after the deadline lands on that result rather than on a refusal. Re-open the exam from the student's scores page to let them try again, or give the exam more than one attempt.
 
 ## Main pages
 
@@ -256,13 +256,12 @@ passing mark, the minutes used out of the minutes allowed, the attempt number ou
 of the attempts allowed, and every question marked Correct, Wrong or Not
 answered with the option the student chose.
 
-The clock and the attempt are printed as sentences (`الوقت: 3 من 10 دقائق`,
-`المحاولة 1 من 2`) rather than a fraction with a label under it. The minute word
-follows the number the way Arabic needs it, through `trans_choice`: 1 دقيقة,
-2 دقيقتين, 3 to 10 دقائق, 11 and more دقيقة. One and two carry the number in the
-word itself, so no numeral is printed with them: the page says «0 من دقيقتين»,
-not «0 من 2 دقيقتين», and the profile cell says «دقيقتان». The profile's time cell carries the
-same unit for its own number, and the count labels under the score cards agree
+The clock and the attempt are printed as sentences (`الوقت المستغرق: 3:00 من
+10:00`, `المحاولة 1 من 2`) rather than a fraction with a label under it. The clock
+is m:ss on both sides, read from `exam_user.time_secs`, because whole minutes
+rounded a forty-second attempt down to a zero that read as if nothing had
+happened; a row written before that column existed is read as its minutes times
+sixty. The count labels under the score cards agree
 with their number too (1 إجابة صحيحة, 2 إجابات صحيحة).
 
 The right option appears only when the student has no attempt left, and an admin
