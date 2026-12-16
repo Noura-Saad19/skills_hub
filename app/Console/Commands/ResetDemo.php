@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Cat;
 use App\Models\Exam;
 use App\Models\Skill;
+use Carbon\Carbon;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -57,6 +58,21 @@ class ResetDemo extends Command
             return 1;
         }
 
+        // A visitor in the middle of an exam loses the attempt and the result
+        // when the content under them is emptied. One run waits for the next
+        // instead: the exam page says the demo resets, and an attempt that is
+        // still running is the one thing a reset must not interrupt.
+        $running = $this->runningAttempts();
+
+        if ($running > 0) {
+            $this->info(sprintf(
+                'Demo reset skipped: %d exam attempt(s) are still running. The next run will do it.',
+                $running
+            ));
+
+            return 0;
+        }
+
         Schema::disableForeignKeyConstraints();
 
         foreach (self::TABLES as $table) {
@@ -80,6 +96,27 @@ class ResetDemo extends Command
         ));
 
         return 0;
+    }
+
+    /**
+     * The attempts that are still running, each against its own exam's clock.
+     *
+     * An attempt whose time has run out is not running: the app settles it the
+     * next time its owner opens the exam page, so an abandoned one cannot hold
+     * the demo back for good.
+     */
+    private function runningAttempts(): int
+    {
+        return DB::table('exam_user')
+            ->join('exams', 'exams.id', '=', 'exam_user.exam_id')
+            ->where('exam_user.status', 'opened')
+            ->whereNotNull('exam_user.started_at')
+            ->select('exam_user.started_at', 'exams.duration_mins')
+            ->get()
+            ->filter(fn ($row) => Carbon::parse($row->started_at)
+                ->addMinutes((int) $row->duration_mins)
+                ->isFuture())
+            ->count();
     }
 
     /**

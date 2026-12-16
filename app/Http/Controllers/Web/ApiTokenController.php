@@ -22,6 +22,8 @@ class ApiTokenController extends Controller
 {
     public function destroy(Request $request)
     {
+        abort_if(config('demo.enabled'), 403, __('web.demoAccountLocked'));
+
         $user = $request->user();
         $revoked = $user->tokens()->count();
 

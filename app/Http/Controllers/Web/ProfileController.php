@@ -23,6 +23,11 @@ class ProfileController extends Controller
      */
     public function updatePassword(Request $request)
     {
+        // the demo accounts are shared: a password change here would lock every
+        // other visitor out until the next reset, so it is refused, not only
+        // hidden from the page
+        abort_if(config('demo.enabled'), 403, __('web.demoAccountLocked'));
+
         $request->validate([
             'current_password' => ['required', 'current_password'],
             'password' => PasswordRules::rules(),

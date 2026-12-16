@@ -1,8 +1,5 @@
 <!-- Navigation -->
 <nav id="nav">
-    <form method="post" action="{{url('logout')}}" id="logout-form" style="display: none;">
-        @csrf
-    </form>
     <ul class="main-menu nav navbar-nav navbar-right">
         <li><a href="{{url('/')}}">@lang('web.home')</a></li>
         <li class="dropdown">
@@ -32,7 +29,15 @@
                 <li><a href="{{url('dashboard')}}" >@lang('web.dashboard')</a></li>
 
             @endif
-            <li><a href="{{url('login')}}" id="logout-link">@lang('web.logout')</a></li>
+            {{-- signing out is a POST, so it is a form and not a link: the link
+                 this replaced pointed at /login and only worked while the script
+                 below it ran, so with JavaScript off it signed nobody out --}}
+            <li>
+                <form method="post" action="{{url('logout')}}">
+                    @csrf
+                    <button type="submit" class="nav-signout">@lang('web.logout')</button>
+                </form>
+            </li>
         @endauth
         <li>
             <a href="{{url('lang/set/' . (app()->getLocale() == 'ar' ? 'en' : 'ar'))}}"

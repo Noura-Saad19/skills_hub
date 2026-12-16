@@ -50,7 +50,6 @@ Route::middleware('lang')->group(function () {
     Route::post('/profile/tokens/revoke', [\App\Http\Controllers\Web\ApiTokenController::class, 'destroy'])
         ->middleware(['auth', 'verified']);
 
-
 });
 
 
@@ -130,3 +129,34 @@ Route::prefix('dashboard')->middleware(['lang', 'auth', 'verified', 'can-enter-d
 
 });
 
+// A URL that matches no route used to run no route middleware at all, so the
+// session was never started for it: the 404 page could not tell a signed-in
+// visitor from a guest, and offered SIGN IN to someone already signed in. A
+// fallback route runs the web stack, so the page knows who is looking at it.
+//
+// It sits outside the lang group and chooses the language itself, the way the
+// page always did: a choice already made in the session, else the browser's
+// Accept-Language, else English.
+Route::fallback(function (\Illuminate\Http\Request $request) {
+    foreach (\Illuminate\Support\Facades\Route::getRoutes() as $route) {
+        // this route matches everything, so it is not evidence of anything
+        if ($route->uri() === '{fallbackPlaceholder}') {
+            continue;
+        }
+
+        // the URL exists under another method, which is a 405 and not a missing
+        // page: the fallback only takes the addresses nothing answers at all
+        if ($route->matches($request, false)) {
+            abort(405);
+        }
+    }
+
+    $lang = $request->session()->has('lang')
+        ? $request->session()->get('lang')
+        : \App\Support\AcceptLanguage::pick($request->header('Accept-Language'));
+
+    app()->setLocale($lang);
+    \Carbon\Carbon::setLocale($lang);
+
+    return response()->view('errors.404', [], 404);
+});
