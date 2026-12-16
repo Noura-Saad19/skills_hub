@@ -50,6 +50,10 @@
 
                     @include("web.inc.messages")
                     <!-- blog post -->
+                    @if (session('exam_refused'))
+                        <div class="alert alert-warning" role="alert">{{ session('exam_refused') }}</div>
+                    @endif
+
                     <div class="blog-post mb-5">
                         <p>
                             {{$exam->desc()}}

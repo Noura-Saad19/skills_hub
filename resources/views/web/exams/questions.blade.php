@@ -58,6 +58,23 @@
                 <!-- main blog -->
                 <div id="main" class="col-md-9">
 
+                    {{-- A refused submit comes back here. Without this the page
+                         looked identical to the one the student left, so a
+                         rejected submission read as a button that does nothing. --}}
+                    @if ($errors->any())
+                        <div class="alert alert-danger" role="alert">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    @if (session('exam_refused'))
+                        <div class="alert alert-warning" role="alert">{{ session('exam_refused') }}</div>
+                    @endif
+
                     <form id="exam-submit-form" action="{{url("exams/submit/{$exam->id}")}}" method="post">
                         @csrf
                     </form>
@@ -100,7 +117,10 @@
                     <!-- /blog post -->
 
                     <div class="exam-actions">
-                        <button type="submit" form="exam-submit-form" class="main-button icon-button pull-left">{{__('web.submitBtn')}}</button>
+                        <button type="button" class="main-button icon-button pull-left"
+                                data-exam-submit
+                                data-unanswered="{{__('web.examSubmitUnanswered')}}"
+                                data-confirm="{{__('web.examSubmitConfirm')}}">{{__('web.submitBtn')}}</button>
                         {{-- a link, not a button that cancels: leaving is all it does, and
                              it says so before it does it --}}
                         <a href="{{url("exams/show/{$exam->id}")}}" class="main-button icon-button btn-danger pull-left"
@@ -108,6 +128,21 @@
                            data-confirm="{{__('web.examExitConfirm')}}">{{__('web.examExitBtn')}}</a>
                     </div>
                     <p class="exam-exit-note">{{__('web.examExitNote')}}</p>
+
+                    {{-- The confirmation the submit button opens. A plain
+                         element rather than a modal library: the page has no
+                         Bootstrap JavaScript on it, and this needs none. --}}
+                    <div class="exam-submit-modal" data-exam-submit-modal hidden>
+                        <div class="exam-submit-modal-box" role="dialog" aria-modal="true"
+                             aria-labelledby="exam-submit-modal-title">
+                            <h4 id="exam-submit-modal-title">{{__('web.examSubmitConfirmTitle')}}</h4>
+                            <p data-exam-submit-summary></p>
+                            <p class="exam-submit-modal-actions">
+                                <button type="button" class="main-button icon-button" data-exam-submit-yes>{{__('web.examSubmitYes')}}</button>
+                                <button type="button" class="btn btn-default" data-exam-submit-no>{{__('web.examSubmitNo')}}</button>
+                            </p>
+                        </div>
+                    </div>
                     <p class="exam-autosave-status" data-exam-autosave-status role="status" aria-live="polite"></p>
                 </div>
                 <!-- /main blog -->
@@ -150,6 +185,7 @@
     <script type="text/javascript" src="{{asset('web/js/TimeCircles.js')}}"></script>
     <script src="{{asset('js/exam-autosave.js')}}"></script>
     <script src="{{asset('js/exam-exit.js')}}"></script>
+    <script src="{{asset('js/exam-submit.js')}}"></script>
     <script>
         // TimeCircles returns its own instance, not the jQuery object, and the
         // listener method is addListener: chaining addEventListener onto the

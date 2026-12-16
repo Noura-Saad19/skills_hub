@@ -81,7 +81,7 @@ return[
     // leaving the exam page: it does not cancel anything, and it says so
     'examExitBtn' => 'الخروج من الاختبار',
     'examExitNote' => 'الخروج لا يلغي المحاولة: يستمر المؤقت، وتُحفظ إجاباتك حتى تعود.',
-    'examExitConfirm' => 'يستمر مؤقت الاختبار أثناء خروجك، ولن تُلغى المحاولة. إجاباتك محفوظة، ويمكنك العودة للمتابعة قبل انتهاء الوقت. هل تريد الخروج؟',
+    'examExitConfirm' => 'يستمر مؤقت الاختبار أثناء خروجك، والخروج لا يمنحك محاولة أخرى: المحاولة تُستهلك عند انتهاء الوقت. إجاباتك محفوظة، ويمكنك العودة قبل ذلك. هل تريد الخروج؟',
     // answers are kept as they are picked
     'answerSaving' => 'جارٍ حفظ الإجابة...',
     'answerSaved' => 'تم حفظ الإجابة.',
@@ -204,4 +204,13 @@ return[
     // demo mode: the banner on every page while DEMO_MODE is on
     'demoBanner' => 'هذه نسخة تجريبية للعرض. المحتوى والصور أمثلة توضيحية، وقد تُستبدل في أي وقت.',
     'demoLogin' => 'لتجربة الموقع، يمكنك الدخول بحساب طالب تجريبي: البريد الإلكتروني :student_email وكلمة المرور :student_password، أو بحساب مشرف تجريبي: البريد الإلكتروني :admin_email وكلمة المرور :admin_password.',
+    'examRefusedExpired' => 'انتهى وقت الاختبار قبل وصول التسليم، فلم تُصحَّح الإجابات. المحاولة مغلقة.',
+    'examRefusedClosed' => 'هذه المحاولة مغلقة، فلم تُصحَّح. يمكن لمسؤول إعادة فتحها.',
+    'examRefusedReady' => 'هذه المحاولة لم تبدأ بعد، فلا يوجد ما يُسلَّم.',
+    'examRefusedSubmitted' => 'تم تسليم هذه المحاولة بالفعل.',
+    'examSubmitConfirmTitle' => 'تسليم الاختبار؟',
+    'examSubmitConfirm' => 'كل الأسئلة مُجابة. بعد التسليم تُستهلك المحاولة.',
+    'examSubmitUnanswered' => ':count سؤال بدون إجابة. تُحسب خطأ، وتُستهلك المحاولة. هل تريد التسليم؟',
+    'examSubmitYes' => 'تسليم',
+    'examSubmitNo' => 'متابعة الحل',
 ];
