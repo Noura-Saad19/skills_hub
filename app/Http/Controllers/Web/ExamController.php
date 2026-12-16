@@ -95,6 +95,13 @@ class ExamController extends Controller
         $data = $request->validate(['answers' => 'required|array|max:255', 'answers.*' => 'required|in:1,2,3,4']);
         $result = $attempts->grade($request->user(), $exam, $data['answers'], true);
 
+        // The clock ran out before the form arrived. The answers that were saved
+        // have been graded, so the student gets that result rather than a page
+        // that only says the attempt is over.
+        if ($result['state'] === 'expired' && isset($result['score'])) {
+            return redirect(url("exams/result/$id"));
+        }
+
         // A refused attempt can no longer open its questions. Go straight to
         // the page that can show the reason before the flash message is lost.
         if ($result['state'] !== 'submitted') {
@@ -122,8 +129,11 @@ class ExamController extends Controller
     public function result($id, Request $request, ExamAttempts $attempts)
     {
         $exam = Exam::published()->findOrFail($id);
-        $state = $attempts->inspect($request->user(), $exam);
-        if ($state['state'] !== 'submitted') {
+        // page() settles an attempt whose clock has run out, so an expired attempt
+        // arrives here graded instead of being turned away to the exam page
+        $state = $attempts->page($request->user(), $exam);
+        $isResult = in_array($state['state'], ['submitted', 'expired'], true) && isset($state['score']);
+        if (! $isResult) {
             return redirect(url("exams/show/$id"));
         }
 
@@ -145,7 +155,11 @@ class ExamController extends Controller
                 'wrong' => $review['wrong'] ?? null,
                 'unanswered' => $review['unanswered'] ?? null,
                 'total' => $review['total'] ?? $exam->questions()->count(),
-                'time_mins' => $state['time_mins'],
+                'time_mins' => $state['time_mins'] ?? null,
+                'time_secs' => $state['time_secs'] ?? null,
+                // the time ran out: the score is real, and the page says where it
+                // came from
+                'time_up' => $state['state'] === 'expired',
                 'attempt' => (int) ($state['attempts_used'] ?? 1),
                 'attempts_allowed' => (int) ($state['attempts_allowed'] ?? 1),
                 'attempts_left' => $attemptsLeft,

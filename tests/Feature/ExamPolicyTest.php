@@ -8,6 +8,7 @@ use App\Models\Skill;
 use Database\Seeders\LocalDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class ExamPolicyTest extends TestCase
@@ -46,7 +47,10 @@ class ExamPolicyTest extends TestCase
         $this->travel(8)->minutes();
         $this->postJson('/api/exams/submit/1', ['answers' => [1 => 2]])
             ->assertStatus(409)->assertJsonPath('state', 'expired');
-        $this->assertDatabaseHas('exam_user', ['exam_id' => 1, 'user_id' => $student->id, 'score' => null, 'status' => 'closed']);
+        // the attempt ended on the clock, and what was saved was graded rather
+        // than dropped: closed, marked as timed out, and with a score
+        $this->assertDatabaseHas('exam_user', ['exam_id' => 1, 'user_id' => $student->id, 'status' => 'closed', 'time_up' => true]);
+        $this->assertNotNull(DB::table('exam_user')->where('user_id', $student->id)->first()->score);
     }
 
     public function test_api_attempt_routes_require_a_verified_student(): void

@@ -95,6 +95,20 @@
             background: #C62828;
         }
 
+        /* an attempt that ended on the clock: one line, in the same note tone the
+           exam page uses for its own remark about the demo */
+        .result-time-up {
+            max-width: 620px;
+            margin: 18px auto 0;
+            padding: 12px 16px;
+            border-inline-start: 3px solid #FF6700;
+            background: #FFF7F0;
+            border-radius: 4px;
+            color: #374050;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
         .result-pass-mark {
             margin-top: 10px;
             font-size: 14px;
@@ -238,6 +252,12 @@
                             {{__('web.passingScore')}}: <span dir="ltr">{{$result['passing_score']}}%</span>
                         </p>
 
+                        @if($result['time_up'])
+                            {{-- the score is real: the answers were saved as they were
+                                 picked and graded when the clock stopped --}}
+                            <p class="result-time-up">{{__('web.resultTimeUp')}}</p>
+                        @endif
+
                         <div class="result-stats">
 
                             <div class="result-stat result-score">
@@ -268,7 +288,10 @@
                                  are said the way a person says them, not as a fraction
                                  with a label under it --}}
                             <div class="result-stat result-stat-sentence">
-                                <span class="result-value result-value-sentence">{{trans_choice('web.timeValue', $exam->duration_mins, ['used' => $result['time_mins'], 'allowed' => $exam->duration_mins])}}</span>
+                                <span class="result-value result-value-sentence">{{__('web.timeValue', [
+                                    'used' => \App\Support\Duration::clock(\App\Support\Duration::fromAttempt($result['time_secs'], $result['time_mins'])),
+                                    'allowed' => \App\Support\Duration::clock((int) $exam->duration_mins * 60),
+                                ])}}</span>
                             </div>
 
                             <div class="result-stat result-stat-sentence">

@@ -44,7 +44,7 @@ class ExamSubmitFeedbackTest extends TestCase
             ->assertSee('answers');
     }
 
-    public function test_a_submission_after_the_clock_ran_out_says_so(): void
+    public function test_a_submission_after_the_clock_ran_out_lands_on_the_graded_result(): void
     {
         $exam = Exam::findOrFail(1);
         $student = $this->makeUser('student');
@@ -55,9 +55,10 @@ class ExamSubmitFeedbackTest extends TestCase
 
         $response = $this->actingAs($student)->post('/exams/submit/1', ['answers' => [1 => 2]]);
 
-        $response->assertRedirect(url('/exams/show/1'))
-            ->assertSessionHas('exam_refused', __('web.examRefusedExpired'));
-        $this->get('/exams/show/1')->assertOk()->assertSee(__('web.examRefusedExpired'));
+        // the answers saved before the clock stopped were graded, so a late form
+        // is answered with that result instead of a page that only says it ended
+        $response->assertRedirect(url('/exams/result/1'));
+        $this->get('/exams/result/1')->assertOk()->assertSee(__('web.resultTimeUp'));
     }
 
     public function test_an_administratively_closed_attempt_does_not_claim_the_timer_ended(): void
@@ -80,7 +81,7 @@ class ExamSubmitFeedbackTest extends TestCase
         $this->actingAs($student)->get('/exams/questions/1')
             ->assertOk()
             ->assertSee('data-exam-submit', false)
-            ->assertSee('data-exam-submit-modal', false)
+            ->assertSee('id="exam-submit-dialog"', false)
             ->assertSee(__('web.examSubmitUnanswered'), false)
             ->assertSee('js/exam-submit.js', false);
     }

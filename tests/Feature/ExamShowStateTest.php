@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\Exam;
 use Database\Seeders\LocalDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 /**
@@ -44,10 +45,12 @@ class ExamShowStateTest extends TestCase
         $page->assertDontSee(__('web.continueExamBtn'));
         $page->assertDontSee('exams/start/1', false);
 
-        // reading the page settled the row instead of leaving it looking open
+        // reading the page settled the row instead of leaving it looking open,
+        // and the answers saved on the way were graded
         $this->assertDatabaseHas('exam_user', [
-            'exam_id' => 1, 'user_id' => $student->id, 'status' => 'closed', 'score' => null,
+            'exam_id' => 1, 'user_id' => $student->id, 'status' => 'closed', 'time_up' => true,
         ]);
+        $this->assertNotNull(DB::table('exam_user')->where('user_id', $student->id)->first()->score);
     }
 
     public function test_a_running_attempt_offers_continue_and_says_the_clock_runs(): void
