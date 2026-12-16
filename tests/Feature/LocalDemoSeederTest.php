@@ -30,7 +30,9 @@ class LocalDemoSeederTest extends TestCase
         $exam = Exam::firstOrFail();
         $this->assertSame('Sample: PHP Basics', $exam->name('en'));
         $this->assertSame('مثال: أساسيات PHP', $exam->name('ar'));
-        $this->assertSame('contact@example.test', Setting::firstOrFail()->email);
+        // the contact page points at the demo admin's inbox, not at a placeholder
+        $this->assertSame(config('demo.accounts.admin.email'), Setting::firstOrFail()->email);
+        $this->assertSame('', (string) Setting::firstOrFail()->phone);
     }
 
     public function test_default_seeder_refuses_nonlocal_execution()

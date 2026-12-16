@@ -68,8 +68,14 @@
                 <div class="col-md-5 col-md-offset-1">
                     <h4>{{__('web.contactInfo')}}</h4>
                     <ul class="contact-details">
-                        <li><i class="fa fa-envelope"></i>{{$sett->email}}</li>
-                        <li><i class="fa fa-phone"></i>{{$sett->phone}}</li>
+                        {{-- only what the site actually has: an empty line with a phone
+                             icon and nothing after it reads as a broken page --}}
+                        @if($sett && filled($sett->email))
+                            <li><i class="fa fa-envelope"></i>{{$sett->email}}</li>
+                        @endif
+                        @if($sett && filled($sett->phone))
+                            <li><i class="fa fa-phone"></i>{{$sett->phone}}</li>
+                        @endif
                     </ul>
 
                 </div>

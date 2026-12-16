@@ -240,6 +240,10 @@
             <div class="row">
                 <div class="col-md-10 col-md-offset-1">
 
+                    @if (session('exam_notice'))
+                        <div class="alert alert-info" role="status">{{ session('exam_notice') }}</div>
+                    @endif
+
                     <div class="result-box">
 
                         <h3 class="result-exam" dir="auto">{{$exam->name()}}</h3>

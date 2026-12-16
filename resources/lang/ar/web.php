@@ -178,7 +178,8 @@ return[
     'notFoundHome' => 'العودة إلى الرئيسية',
 
     //footer
-    'footerCopyright' => '© 2021 جميع الحقوق محفوظة | صُنع بـ :heart بواسطة :brand',
+    'footerCopyright' => '© :year جميع الحقوق محفوظة | صُنع بـ :heart بواسطة :brand',
+    'noExamsYet' => 'لا توجد اختبارات منشورة بعد.',
 
     // app access: the API tokens an account has handed out
     'apiTokens' => 'دخول التطبيقات',
