@@ -13,9 +13,21 @@ use App\Services\RasterUpload;
 
 class AdminExamController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data['exams'] = Exam::select('id', 'name', 'skill_id', 'img', 'question_no', 'active')->orderBy('id', 'DESC')->paginate(10);
+        $search = trim((string) $request->get('q', ''));
+
+        $exams = Exam::select('id', 'name', 'skill_id', 'img', 'question_no', 'active');
+
+        if ($search !== '') {
+            // the name column holds both languages, so one LIKE finds an exam by
+            // either of its names
+            $exams->where('name', 'like', '%'.$search.'%');
+        }
+
+        $data['exams'] = $exams->orderBy('id', 'DESC')->paginate(10)->withQueryString();
+        $data['search'] = $search;
+
         return view('admin.exams.index')->with($data);
     }
 

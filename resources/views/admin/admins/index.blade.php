@@ -99,6 +99,10 @@
                                 </table>
                             </div>
 
+                            <div class="card-footer clearfix">
+                                {{ $admins->links() }}
+                            </div>
+
                         </div>
                     </div>
 

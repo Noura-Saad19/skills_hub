@@ -31,7 +31,13 @@
                             <div class="card-header">
                                 <h3 class="card-title">@lang('admin.allMessages')</h3>
 
-
+                                <div class="card-tools">
+                                    <x-admin.search
+                                        action="{{ url('dashboard/messages') }}"
+                                        id="message-search"
+                                        :value="$search"
+                                        :label="__('admin.searchMessages')" />
+                                </div>
                             </div>
 
                             <div class="card-body table-responsive p-0">

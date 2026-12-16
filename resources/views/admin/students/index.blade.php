@@ -29,6 +29,13 @@
                         <div class="card ">
                             <div class="card-header">
                                 <h3 class="card-title">@lang('admin.allStudents')</h3>
+                                <div class="card-tools">
+                                    <x-admin.search
+                                        action="{{ url('dashboard/students') }}"
+                                        id="student-search"
+                                        :value="$search"
+                                        :label="__('admin.searchStudents')" />
+                                </div>
                             </div>
 
                             <div class="card-body table-responsive p-0">
@@ -69,6 +76,10 @@
                                     </tbody>
 
                                 </table>
+                            </div>
+
+                            <div class="card-footer clearfix">
+                                {{ $students->links() }}
                             </div>
 
                         </div>

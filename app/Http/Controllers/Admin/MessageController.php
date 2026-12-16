@@ -12,9 +12,23 @@ use Illuminate\Support\Facades\Mail;
 
 class MessageController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
-        $data['messages'] = Message::orderBy('id', 'DESC')->paginate(10);
+        $search = trim((string) $request->get('q', ''));
+
+        $messages = Message::query();
+
+        if ($search !== '') {
+            $messages->where(function ($query) use ($search) {
+                $query->where('name', 'like', '%'.$search.'%')
+                    ->orWhere('email', 'like', '%'.$search.'%')
+                    ->orWhere('subject', 'like', '%'.$search.'%');
+            });
+        }
+
+        $data['messages'] = $messages->orderBy('id', 'DESC')->paginate(10)->withQueryString();
+        $data['search'] = $search;
+
         return view('admin.messages.index')->with($data);
     }
 

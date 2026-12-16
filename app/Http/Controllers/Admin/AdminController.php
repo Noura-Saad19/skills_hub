@@ -21,7 +21,7 @@ class AdminController extends Controller{
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
 
         $data['admins'] = User::whereIn('role_id', [$superAdminRole->id, $adminRole->id])
-            ->orderBy('id', 'DESC')->get();
+            ->orderBy('id', 'DESC')->paginate(15);
         return view('admin.admins.index')->with($data);
     }
 
