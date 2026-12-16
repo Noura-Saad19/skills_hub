@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Exam;
 use Database\Seeders\LocalDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -60,7 +61,7 @@ class ProfileResultLinkTest extends TestCase
     {
         $student = $this->makeUser('student');
         $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/questions/1');
-        $this->travel(60)->minutes();
+        $this->travel(Exam::findOrFail(1)->duration_mins + 1)->minutes();
         // submitting after the clock ran out is what closes the attempt with no score
         $this->actingAs($student)->post('/exams/submit/1', ['answers' => [1 => 2]])
             ->assertRedirect('/exams/show/1');

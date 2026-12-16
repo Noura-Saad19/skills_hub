@@ -253,49 +253,51 @@ class DemoModeTest extends TestCase
         $this->assertGreaterThan(1, (int) Exam::firstOrFail()->attempts_allowed, 'a visitor does not use the exam up for the next one');
     }
 
-    public function test_the_banner_prints_both_sets_of_credentials(): void
+    public function test_the_banner_links_to_one_click_login_without_printing_credentials(): void
     {
         config(['demo.enabled' => true]);
         $this->makeSettings();
 
-        $page = $this->get('/')->assertOk();
+        $home = $this->get('/')->assertOk()->assertSee(__('web.demoTryIt'))
+            ->assertSee('href="'.url('login').'"', false);
+        $login = $this->get('/login')->assertOk();
 
-        foreach (config('demo.accounts') as $account) {
-            $page->assertSee($account['email'])->assertSee($account['password']);
+        foreach (config('demo.accounts') as $role => $account) {
+            $login->assertSee('action="'.route('demo.login', $role).'"', false)
+                ->assertSee(__('web.demoSignInAs', ['role' => __('web.demoRole'.ucfirst($role))]));
+            $login->assertDontSee($account['email'])->assertDontSee($account['password']);
+            $home->assertDontSee($account['email'])->assertDontSee($account['password']);
         }
-
-        $page->assertSee(__('web.demoLogin', [
-            'student_email' => config('demo.accounts.student.email'),
-            'student_password' => config('demo.accounts.student.password'),
-            'admin_email' => config('demo.accounts.admin.email'),
-            'admin_password' => config('demo.accounts.admin.password'),
-        ]));
     }
 
-    public function test_the_dashboard_banner_prints_the_credentials_too(): void
+    public function test_the_dashboard_banner_does_not_print_credentials(): void
     {
         config(['demo.enabled' => true]);
         $this->makeSettings();
         $superadmin = $this->makeUser('superadmin');
 
-        $this->actingAs($superadmin)
-            ->get('/dashboard')
-            ->assertOk()
-            ->assertSee(config('demo.accounts.admin.email'))
-            ->assertSee(config('demo.accounts.admin.password'));
+        $page = $this->actingAs($superadmin)->get('/dashboard')->assertOk()
+            ->assertSee(__('web.demoTryIt'));
+
+        foreach (config('demo.accounts') as $account) {
+            $page->assertDontSee($account['email'])->assertDontSee($account['password']);
+        }
     }
 
-    public function test_the_arabic_banner_prints_the_credentials_in_arabic(): void
+    public function test_the_arabic_banner_and_sign_in_choices_are_localized_without_credentials(): void
     {
         config(['demo.enabled' => true]);
         $this->makeSettings();
 
-        $this->withSession(['lang' => 'ar'])
-            ->get('/')
-            ->assertOk()
-            ->assertSee('حساب طالب تجريبي')
-            ->assertSee('حساب مشرف تجريبي')
-            ->assertSee(config('demo.accounts.student.email'));
+        $home = $this->withSession(['lang' => 'ar'])->get('/')->assertOk()
+            ->assertSee(__('web.demoTryIt', [], 'ar'));
+        $login = $this->get('/login')->assertOk();
+
+        foreach (config('demo.accounts') as $role => $account) {
+            $login->assertSee(__('web.demoSignInAs', ['role' => __('web.demoRole'.ucfirst($role), [], 'ar')], 'ar'))
+                ->assertDontSee($account['email'])->assertDontSee($account['password']);
+            $home->assertDontSee($account['email'])->assertDontSee($account['password']);
+        }
     }
 
     public function test_the_banner_prints_no_credentials_when_the_flag_is_off(): void

@@ -95,37 +95,28 @@ class ExamController extends Controller
         $data = $request->validate(['answers' => 'required|array|max:255', 'answers.*' => 'required|in:1,2,3,4']);
         $result = $attempts->grade($request->user(), $exam, $data['answers'], true);
 
-        // A refused submission used to go back to the exam page with nothing on
-        // it, so the student could not tell a refusal from a page that had not
-        // reloaded. Every state that is not "submitted" now says why.
+        // A refused attempt can no longer open its questions. Go straight to
+        // the page that can show the reason before the flash message is lost.
         if ($result['state'] !== 'submitted') {
-            return redirect(url("exams/questions/$id"))
-                ->with('exam_refused', __('web.examRefused'.$this->refusalKey($result)));
+            return redirect(url("exams/show/$id"))
+                ->with('exam_refused', __('web.examRefused'.$this->refusalKey($result, $exam)));
         }
         // nothing is kept in the session: the graded attempt carries its own review
         return redirect(url("exams/result/$id"));
     }
 
-    /**
-     * The language key that explains one refusal.
-     *
-     * An attempt that ran out of time arrives as closed with no score, which is
-     * what the student needs told: the clock, not an administrator, ended it.
-     *
-     * @param  array  $result
-     * @return string
-     */
-    private function refusalKey($result)
+    private function refusalKey(array $result, Exam $exam): string
     {
         $state = $result['state'];
+        $alreadyExpired = $state === 'closed'
+            && ! ($result['admin_closed'] ?? false)
+            && ($result['time_mins'] ?? 0) >= (int) $exam->duration_mins;
 
-        if ($state === 'closed' && ! isset($result['score'])) {
+        if ($state === 'expired' || $alreadyExpired) {
             return 'Expired';
         }
 
-        $known = ['closed' => 'Closed', 'ready' => 'Ready', 'submitted' => 'Submitted'];
-
-        return $known[$state] ?? 'Closed';
+        return $state === 'ready' ? 'Ready' : 'Closed';
     }
 
     public function result($id, Request $request, ExamAttempts $attempts)
