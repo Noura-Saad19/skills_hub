@@ -9,6 +9,14 @@ use Illuminate\Validation\ValidationException;
 
 class RasterUpload
 {
+    /**
+     * The largest image the forms accept, in kilobytes.
+     *
+     * The validation rule and the sentence under the field both read this, so
+     * the limit an admin is told about is the limit the server enforces.
+     */
+    public const MAX_KILOBYTES = 2048;
+
     private const EXTENSIONS = [
         'image/jpeg' => 'jpg',
         'image/png' => 'png',

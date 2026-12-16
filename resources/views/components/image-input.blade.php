@@ -20,6 +20,7 @@
 
 @php
     $statusId = $id.'-status';
+    $hintId = $id.'-hint';
     $errorId = $id.'-error';
 @endphp
 
@@ -34,7 +35,7 @@
     <div class="custom-file">
         <input type="file" class="custom-file-input" id="{{ $id }}" name="{{ $name }}" accept="image/*"
                @if($required) required @endif
-               aria-describedby="{{ $statusId }} {{ $errorId }}">
+               aria-describedby="{{ $hintId }} {{ $statusId }} {{ $errorId }}">
         <label class="custom-file-label" for="{{ $id }}"
                data-default="{{ __('admin.chooseFile') }}">{{ __('admin.chooseFile') }}</label>
     </div>
@@ -48,6 +49,11 @@
         </div>
     </div>
 
-    <p class="small text-muted mt-2 mb-0" id="{{ $statusId }}" role="status" aria-live="polite"></p>
+    {{-- the limit is enforced by the server, so the field says it before a file
+         is picked rather than after one is refused --}}
+    <p class="small text-muted mt-2 mb-0" id="{{ $hintId }}">
+        {{ __('admin.imageHint', ['size' => \App\Services\RasterUpload::MAX_KILOBYTES / 1024]) }}
+    </p>
+    <p class="small text-muted mb-0" id="{{ $statusId }}" role="status" aria-live="polite"></p>
     <p class="text-danger small mt-1 mb-0" id="{{ $errorId }}" hidden></p>
 </div>

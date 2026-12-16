@@ -2,7 +2,9 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -36,6 +38,22 @@ class Handler extends ExceptionHandler
     {
         $this->reportable(function (Throwable $e) {
             //
+        });
+
+        // A row that is not there is a 404, not a bug. Route model binding turns
+        // it into a NotFoundHttpException that keeps the original as its previous
+        // exception, and the default JSON body repeats that original's message:
+        // "No query results for model [App\Models\Cat] 999999", which is internals
+        // in a response. The caller gets a sentence instead.
+        $this->renderable(function (NotFoundHttpException $e, $request) {
+            if ($request->expectsJson() && $e->getPrevious() instanceof ModelNotFoundException) {
+                return response()->json([
+                    'ok' => false,
+                    'message' => __('admin.rowMissing'),
+                ], 404);
+            }
+
+            return null;
         });
     }
 }

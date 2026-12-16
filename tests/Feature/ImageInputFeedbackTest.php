@@ -67,7 +67,7 @@ class ImageInputFeedbackTest extends TestCase
         $page->assertSee('id="add-img-status"', false);
         $page->assertSee('role="status"', false);
         $page->assertSee('aria-live="polite"', false);
-        $page->assertSee('aria-describedby="add-img-status add-img-error"', false);
+        $page->assertSee('aria-describedby="add-img-hint add-img-status add-img-error"', false);
 
         // a clear control that cannot submit anything by itself
         $page->assertSee('data-image-clear', false);

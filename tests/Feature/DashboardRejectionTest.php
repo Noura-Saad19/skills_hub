@@ -134,11 +134,11 @@ class DashboardRejectionTest extends TestCase
 
         $response->assertRedirect();
         $this->assertSame(1, Skill::count(), 'the duplicate was not added');
-        $this->assertStringContainsString(
-            __('admin.saveRejected', ['reason' => '']),
-            (string) session('msg'),
-            'the refusal is shown to the admin, with its reason'
-        );
+
+        $msg = (string) session('msg');
+        $this->assertSame(__('admin.rowNotSaved'), $msg, 'the refusal is shown to the admin in words');
+        $this->assertStringNotContainsString('SQLSTATE', $msg);
+        $this->assertStringNotContainsString('skills', $msg, 'no table name in a message a person reads');
     }
 
     public function test_a_failed_delete_says_why(): void
@@ -155,8 +155,9 @@ class DashboardRejectionTest extends TestCase
         $this->actingAs($admin)->post('/dashboard/categories/delete/'.$cat->id)->assertRedirect();
 
         $msg = (string) session('msg');
-        $this->assertStringContainsString(__('admin.cannotDelete'), $msg);
-        $this->assertStringContainsString(__('admin.deleteReason', ['reason' => '']), $msg);
+        $this->assertSame(__('admin.catStillHasSkills'), $msg, 'the reason is said in words');
+        $this->assertStringNotContainsString('SQLSTATE', $msg);
+        $this->assertStringNotContainsString('foreign key', $msg);
         $this->assertTrue(Cat::whereKey($cat->id)->exists(), 'the category is still there');
     }
 

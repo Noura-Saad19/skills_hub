@@ -111,8 +111,15 @@ return [
     'rowToggled' => 'Item status changed.',
     'toggleBlocked' => "This exam can't be activated before its questions are complete.",
     'cannotDelete' => "can't delete this row",
-    'deleteReason' => 'The reason the database gave: :reason',
-    'saveRejected' => 'Nothing was saved: the database refused the row. :reason',
+    // what a refused delete means in words, never the database's own message
+    'examStillHasAttempts' => 'Students have already taken this exam, so it cannot be deleted. Deactivate it instead: it leaves the catalogue and the attempts stay.',
+    'catStillHasSkills' => 'This category still has skills in it. Move or delete those skills first.',
+    'skillStillHasExams' => 'This skill still has exams in it. Move or delete those exams first.',
+    'rowNotDeleted' => 'This row cannot be deleted.',
+    'rowNotSaved' => 'Nothing was saved. Check the values you typed and try again.',
+    'rowMissing' => 'That row no longer exists. Reload the page and try again.',
+    // shown under an image field, so the limit is known before a file is picked
+    'imageHint' => 'JPG, PNG, GIF or WebP, up to :size MB.',
 
 
     // forms and detail pages
