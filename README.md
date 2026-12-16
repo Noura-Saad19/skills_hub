@@ -13,7 +13,7 @@ Sign-up and password recovery are closed on the demo, and the banner on every pa
 
 - Registration with email verification, login, and password reset.
 - Catalogue of categories and skills, with search and a category filter.
-- Timed exams: several attempts, an answer saved as soon as it is picked, a warning before leaving the page.
+- Timed exams: several attempts, an answer saved as soon as it is picked, an in-page confirmation before leaving.
 - Result page with score, pass mark, time taken and a per-question review.
 - Admin dashboard for categories, skills, exams and questions, with image uploads and a breadcrumb back to the dashboard on every page.
 - Contact messages with an email reply and an unread count in the sidebar.

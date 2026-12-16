@@ -119,8 +119,9 @@ it had expired.
 
 What is there now is a link to the exam page, with the warning printed on the
 page, in the student's language, that leaving does not cancel the attempt, the
-timer keeps running and the answers are saved. A confirm dialog asks before the
-link is followed, and with JavaScript off the link still leaves the page.
+timer keeps running and the answers are saved. An in-page dialog asks before
+the link is followed. Stay or Escape closes it and returns focus to the link.
+With JavaScript off, the warning is still visible and the link still works.
 Nothing on the page looks like cancelling an attempt, because nothing on the
 page cancels one.
 
