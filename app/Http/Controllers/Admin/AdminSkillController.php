@@ -24,7 +24,7 @@ class AdminSkillController extends Controller
         $request->validate([
             'name_en' => 'required|string|max:50',
             'name_ar' => 'required|string|max:50',
-            'img' => 'required|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'img' => 'required|image|mimes:jpg,jpeg,png,gif,webp|max:'.RasterUpload::MAX_KILOBYTES,
             'cat_id' => 'required|exists:cats,id',
         ]);
 
@@ -45,13 +45,11 @@ class AdminSkillController extends Controller
                 'cat_id' => $request->cat_id,
             ]);
         } catch (\Illuminate\Database\QueryException $e) {
-            // the database refused the row: a unique index on the name, a value
-            // too long for its column. Say so instead of failing silently.
+            // the database refused the row: say that it was not saved, without
+            // the database's own words about constraints and columns
             report($e);
 
-            return back()->withInput()->with('msg', __('admin.saveRejected', [
-                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
-            ]));
+            return back()->withInput()->with('msg', __('admin.rowNotSaved'));
         }
 
         $request->session()->flash('msg', __('admin.rowAdded'));
@@ -69,14 +67,17 @@ class AdminSkillController extends Controller
             RasterUpload::delete($skill->img);
             $skill->delete();
             $msg = __('admin.rowDeleted');
-        } catch (\Exception $e) {
-            // the reason, not a shrug: a skill that still has exams, or a row a
-            // constraint will not let go of, has to say which
+        } catch (\Illuminate\Database\QueryException $e) {
+            // a skill that still has exams says so in words a person can act on
             $ok = false;
             report($e);
-            $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
-                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
-            ]);
+            $msg = \App\Support\DatabaseRefusal::isStillInUse($e)
+                ? __('admin.skillStillHasExams')
+                : __('admin.rowNotDeleted');
+        } catch (\Exception $e) {
+            $ok = false;
+            report($e);
+            $msg = __('admin.rowNotDeleted');
         }
 
         if ($request->expectsJson()) {
@@ -95,7 +96,7 @@ class AdminSkillController extends Controller
             'id' => 'required|exists:skills,id',
             'name_en' => 'required|string|max:50',
             'name_ar' => 'required|string|max:50',
-            'img' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'img' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:'.RasterUpload::MAX_KILOBYTES,
             'cat_id' => 'required|exists:cats,id',
         ]);
 

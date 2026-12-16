@@ -31,11 +31,11 @@ class AdminCatController extends Controller
                 ]),
             ]);
         } catch (\Illuminate\Database\QueryException $e) {
+            // the row was refused: say that it was not saved, without the
+            // database's own words about constraints and columns
             report($e);
 
-            return back()->withInput()->with('msg', __('admin.saveRejected', [
-                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
-            ]));
+            return back()->withInput()->with('msg', __('admin.rowNotSaved'));
         }
 
         $request->session()->flash('msg', __('admin.rowAdded'));
@@ -50,12 +50,16 @@ class AdminCatController extends Controller
         try {
             $cat->delete();
             $msg = __('admin.rowDeleted');
+        } catch (\Illuminate\Database\QueryException $e) {
+            $ok = false;
+            report($e);
+            $msg = \App\Support\DatabaseRefusal::isStillInUse($e)
+                ? __('admin.catStillHasSkills')
+                : __('admin.rowNotDeleted');
         } catch (\Exception $e) {
             $ok = false;
             report($e);
-            $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
-                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
-            ]);
+            $msg = __('admin.rowNotDeleted');
         }
 
         if ($request->expectsJson()) {

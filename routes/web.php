@@ -18,10 +18,12 @@ use Illuminate\Support\Facades\Route;
 // and without it the locale stays at the config default (en)
 Route::middleware('lang')->group(function () {
     Route::get('/', [\App\Http\Controllers\Web\HomeController::class, 'index']);
-    Route::get('/categories/show/{id}', [\App\Http\Controllers\Web\CatController::class, 'show']);
-    Route::get('/skills/show/{id}', [\App\Http\Controllers\Web\SkillController::class, 'show']);
-    Route::get('/exams/show/{id}', [\App\Http\Controllers\Web\ExamController::class, 'show']);
-    Route::get('/exams/questions/{id}', [\App\Http\Controllers\Web\ExamController::class, 'questions'])->middleware(['auth', 'verified', 'student']);
+    // an id is a number. MySQL casts "1x" to 1 and answers with the first row, so
+    // /skills/show/1x used to show skill 1; the constraint makes it a 404.
+    Route::get('/categories/show/{id}', [\App\Http\Controllers\Web\CatController::class, 'show'])->whereNumber('id');
+    Route::get('/skills/show/{id}', [\App\Http\Controllers\Web\SkillController::class, 'show'])->whereNumber('id');
+    Route::get('/exams/show/{id}', [\App\Http\Controllers\Web\ExamController::class, 'show'])->whereNumber('id');
+    Route::get('/exams/questions/{id}', [\App\Http\Controllers\Web\ExamController::class, 'questions'])->whereNumber('id')->middleware(['auth', 'verified', 'student']);
 
     // the result page was outside this group, so it was drawn in English even on
     // an Arabic site. start and submit are here for the same reason: they flash

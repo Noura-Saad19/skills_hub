@@ -42,7 +42,7 @@ class AdminExamController extends Controller
         $request->validate([
             'name_en' => 'required|string|max:50',
             'name_ar' => 'required|string|max:50',
-            'img' => 'required|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'img' => 'required|image|mimes:jpg,jpeg,png,gif,webp|max:'.RasterUpload::MAX_KILOBYTES,
             'skill_id' => 'required|exists:skills,id',
             'desc_en' => 'required|string|max:5000',
             'desc_ar' => 'required|string|max:5000',
@@ -149,7 +149,7 @@ class AdminExamController extends Controller
         $request->validate([
             'name_en' => 'required|string|max:50',
             'name_ar' => 'required|string|max:50',
-            'img' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:2048',
+            'img' => 'nullable|image|mimes:jpg,jpeg,png,gif,webp|max:'.RasterUpload::MAX_KILOBYTES,
             'skill_id' => 'required|exists:skills,id',
             'desc_en' => 'required|string|max:5000',
             'desc_ar' => 'required|string|max:5000',
@@ -256,12 +256,19 @@ class AdminExamController extends Controller
             $exam->questions()->delete();
             $exam->delete();
             $msg = __('admin.rowDeleted');
+        } catch (\Illuminate\Database\QueryException $e) {
+            // the database refused it, and its own message names the constraint
+            // and the table: the admin gets the reason in words, and the rest
+            // goes to the log
+            $ok = false;
+            report($e);
+            $msg = \App\Support\DatabaseRefusal::isStillInUse($e)
+                ? __('admin.examStillHasAttempts')
+                : __('admin.rowNotDeleted');
         } catch (\Exception $e) {
             $ok = false;
             report($e);
-            $msg = __('admin.cannotDelete').' '.__('admin.deleteReason', [
-                'reason' => \Illuminate\Support\Str::limit($e->getMessage(), 200),
-            ]);
+            $msg = __('admin.rowNotDeleted');
         }
 
         if ($request->expectsJson()) {
