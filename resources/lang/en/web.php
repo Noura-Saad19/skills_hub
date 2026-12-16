@@ -84,7 +84,7 @@ return [
     // leaving the exam page: it does not cancel anything, and it says so
     'examExitBtn' => 'Leave the exam',
     'examExitNote' => 'Leaving does not cancel the attempt: the timer keeps running and your answers are saved until you come back.',
-    'examExitConfirm' => 'The exam timer keeps running while you are away and the attempt is not cancelled. Your answers are saved, and you can come back before the time runs out. Leave now?',
+    'examExitConfirm' => 'The exam timer keeps running while you are away, and leaving does not give you another attempt: this one is used up when the time runs out. Your answers are saved, and you can come back before then. Leave now?',
     // answers are kept as they are picked
     'answerSaving' => 'Saving your answer...',
     'answerSaved' => 'Answer saved.',
@@ -204,4 +204,13 @@ return [
     // demo mode: the banner on every page while DEMO_MODE is on
     'demoBanner' => 'This is a demo. The content and the pictures are samples, and they may be replaced at any time.',
     'demoLogin' => 'To try the site, sign in as a student with :student_email and the password :student_password, or as an admin with :admin_email and the password :admin_password.',
+    'examRefusedExpired' => 'Time ran out before this submission arrived, so it was not graded. The attempt is closed.',
+    'examRefusedClosed' => 'This attempt is closed, so it was not graded. An administrator can reopen it.',
+    'examRefusedReady' => 'This attempt has not been started, so there was nothing to submit.',
+    'examRefusedSubmitted' => 'This attempt was already submitted.',
+    'examSubmitConfirmTitle' => 'Submit this exam?',
+    'examSubmitConfirm' => 'Every question is answered. Once submitted, the attempt is used up.',
+    'examSubmitUnanswered' => ':count question(s) have no answer. They count as wrong, and the attempt is used up. Submit anyway?',
+    'examSubmitYes' => 'Submit',
+    'examSubmitNo' => 'Keep working',
 ];
