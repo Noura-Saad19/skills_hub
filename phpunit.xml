@@ -21,6 +21,9 @@
         <server name="APP_ENV" value="testing"/>
         <server name="BCRYPT_ROUNDS" value="4"/>
         <server name="CACHE_DRIVER" value="array"/>
+        <!-- the tests set demo mode themselves; a developer's .env must not
+             decide it, or the suite changes shape on a machine with a demo -->
+        <server name="DEMO_MODE" value="false" force="true"/>
         <server name="DB_CONNECTION" value="sqlite" force="true"/>
         <server name="DB_DATABASE" value=":memory:" force="true"/>
         <server name="MAIL_MAILER" value="array"/>

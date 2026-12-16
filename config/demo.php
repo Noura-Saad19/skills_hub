@@ -28,6 +28,19 @@ return [
     |
     */
 
+    /*
+    |--------------------------------------------------------------------------
+    | How often the demo is reset
+    |--------------------------------------------------------------------------
+    |
+    | The host runs skills-hub:demo-reset from cron. This number is only what the
+    | exam page prints, so a visitor knows the samples are replaced on a clock.
+    | Change it when the cron entry changes, and the sentence stays true.
+    |
+    */
+
+    'reset_minutes' => (int) env('DEMO_RESET_MINUTES', 10),
+
     'accounts' => [
         'student' => [
             'name' => 'Demo Student',

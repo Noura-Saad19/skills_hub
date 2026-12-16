@@ -4,6 +4,24 @@
     {{ __('web.exam') }} - {{$exam->name()}}
 @endsection
 
+@section('styles')
+    @if(config('demo.enabled'))
+        <style>
+            /* one line above the start button: the demo's own note, not a warning
+               about the exam, so it stays quieter than the attempt messages */
+            .exam-demo-note {
+                margin-bottom: 18px;
+                padding: 12px 16px;
+                border-inline-start: 3px solid #FF6700;
+                background: #FFF7F0;
+                color: #374050;
+                font-size: 14px;
+                line-height: 1.6;
+            }
+        </style>
+    @endif
+@endsection
+
 @section('main')
     <!-- Hero-area -->
     <div class="hero-area section">
@@ -49,6 +67,13 @@
                 <div id="main" class="col-md-9">
 
                     @include("web.inc.messages")
+
+                    @if(config('demo.enabled'))
+                        {{-- a visitor is about to spend ten minutes here, so say that
+                             the samples behind the page are replaced on a clock --}}
+                        <p class="exam-demo-note">{{ __('web.demoResetNote', ['minutes' => config('demo.reset_minutes')]) }}</p>
+                    @endif
+
                     <!-- blog post -->
                     @if (session('exam_refused'))
                         <div class="alert alert-warning" role="alert">{{ session('exam_refused') }}</div>

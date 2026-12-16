@@ -316,7 +316,7 @@
                                             @if($exam->pivot->score === null)
                                                 <span class="cell-empty">-</span>
                                             @else
-                                                {{rtrim(rtrim(number_format((float) $exam->pivot->score, 2, '.', ''), '0'), '.')}}%
+                                                    {{rtrim(rtrim(number_format((float) $exam->pivot->score, 2, '.', ''), '0'), '.')}}%
                                             @endif
                                         </td>
                                         <td class="cell-verdict" data-label="{{__('web.verdict')}}">
@@ -324,31 +324,31 @@
                                                 @if((float) $exam->pivot->score >= (int) $exam->passing_score)
                                                     <span class="verdict verdict-passed">{{__('web.resultPassed')}}</span>
                                                 @else
-                                                    <span class="verdict verdict-failed">{{__('web.resultFailed')}}</span>
+                                                        <span class="verdict verdict-failed">{{__('web.resultFailed')}}</span>
                                                 @endif
                                             @else
-                                                <span class="cell-empty">-</span>
+                                                    <span class="cell-empty">-</span>
                                             @endif
                                         </td>
                                         <td class="cell-time" data-label="{{__('web.timeMins')}}">
                                             @if($exam->pivot->time_mins === null)
                                                 <span class="cell-empty">-</span>
                                             @else
-                                                {{trans_choice('web.timeUnit', (int) $exam->pivot->time_mins, ['count' => (int) $exam->pivot->time_mins])}}
+                                                    {{trans_choice('web.timeUnit', (int) $exam->pivot->time_mins, ['count' => (int) $exam->pivot->time_mins])}}
                                             @endif
                                         </td>
                                         <td class="cell-date" dir="auto" data-label="{{__('web.date')}}">
                                             @if($exam->pivot->created_at)
                                                 {{ \Carbon\Carbon::parse($exam->pivot->created_at)->locale(app()->getLocale())->translatedFormat('d M, Y') }}
                                             @else
-                                                <span class="cell-empty">-</span>
+                                                    <span class="cell-empty">-</span>
                                             @endif
                                         </td>
                                         <td class="cell-action">
                                             @if($exam->pivot->status === 'closed' && $exam->pivot->score !== null)
                                                 <a class="result-link" href="{{url('exams/result/'.$exam->id)}}">{{__('web.resultLink')}}</a>
                                             @else
-                                                <span class="cell-empty">-</span>
+                                                    <span class="cell-empty">-</span>
                                             @endif
                                         </td>
                                     </tr>
@@ -371,48 +371,59 @@
                         <a class="main-button" href="{{url('profile/messages')}}">{{__('web.myMessagesOpen')}}</a>
                     </div>
 
-                    {{-- every API token this account holds, cut off at once: a
-                         token is a password that never changes, so the way out
-                         cannot depend on the device that holds it --}}
-                    <div class="profile-card token-card">
-                        <h3 class="token-card__title">{{__('web.apiTokens')}}</h3>
-                        <p class="token-card__hint">
-                            <span class="token-card__count">{{ trans_choice('web.apiTokensCount', $tokenCount, ['count' => $tokenCount]) }}</span>
-                            {{__('web.apiTokensHint')}}
-                        </p>
-                        <form method="post" action="{{url('profile/tokens/revoke')}}"
-                              onsubmit="return confirm(@json(__('web.apiTokensConfirm')))">
-                            @csrf
-                            <button type="submit" class="main-button">{{__('web.apiTokensRevoke')}}</button>
-                        </form>
-                    </div>
+                    @if(config('demo.enabled'))
+                        {{-- one visitor changing the password of the shared account
+                             would lock every other visitor out of the student demo,
+                             so the two account controls are off here. The reset
+                             command restores the demo passwords either way. --}}
+                        <div class="profile-card token-card">
+                            <h3 class="token-card__title">{{__('web.demoAccountTitle')}}</h3>
+                            <p class="token-card__hint">{{__('web.demoAccountNote')}}</p>
+                        </div>
+                    @else
+                        {{-- every API token this account holds, cut off at once: a
+                             token is a password that never changes, so the way out
+                             cannot depend on the device that holds it --}}
+                        <div class="profile-card token-card">
+                            <h3 class="token-card__title">{{__('web.apiTokens')}}</h3>
+                            <p class="token-card__hint">
+                                <span class="token-card__count">{{ trans_choice('web.apiTokensCount', $tokenCount, ['count' => $tokenCount]) }}</span>
+                                {{__('web.apiTokensHint')}}
+                            </p>
+                            <form method="post" action="{{url('profile/tokens/revoke')}}"
+                                  onsubmit="return confirm(@json(__('web.apiTokensConfirm')))">
+                                @csrf
+                                <button type="submit" class="main-button">{{__('web.apiTokensRevoke')}}</button>
+                            </form>
+                        </div>
 
-                    {{-- a student changes their own password here, the way an admin
-                         does from the dashboard profile: current password first,
-                         then the new one twice --}}
-                    <div class="profile-card password-card">
-                        <h3 class="token-card__title">{{__('web.changePassword')}}</h3>
-                        <p class="token-card__hint">{{__('web.passwordHint')}}</p>
-                        <form method="post" action="{{url('profile/update-password')}}">
-                            @csrf
-                            <div class="form-group">
-                                <label for="current_password">{{__('web.currentPassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
-                                <input class="form-control" type="password" id="current_password"
-                                       name="current_password" autocomplete="current-password" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="new_password">{{__('web.newPassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
-                                <input class="form-control" type="password" id="new_password"
-                                       name="password" autocomplete="new-password" required>
-                            </div>
-                            <div class="form-group">
-                                <label for="confirm_password">{{__('web.confirmNewPassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
-                                <input class="form-control" type="password" id="confirm_password"
-                                       name="password_confirmation" autocomplete="new-password" required>
-                            </div>
-                            <button type="submit" class="main-button">{{__('web.changePassword')}}</button>
-                        </form>
-                    </div>
+                        {{-- a student changes their own password here, the way an admin
+                             does from the dashboard profile: current password first,
+                             then the new one twice --}}
+                        <div class="profile-card password-card">
+                            <h3 class="token-card__title">{{__('web.changePassword')}}</h3>
+                            <p class="token-card__hint">{{__('web.passwordHint')}}</p>
+                            <form method="post" action="{{url('profile/update-password')}}">
+                                @csrf
+                                <div class="form-group">
+                                    <label for="current_password">{{__('web.currentPassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                                    <input class="form-control" type="password" id="current_password"
+                                           name="current_password" autocomplete="current-password" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="new_password">{{__('web.newPassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                                    <input class="form-control" type="password" id="new_password"
+                                           name="password" autocomplete="new-password" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="confirm_password">{{__('web.confirmNewPassword')}} <span class="text-danger" aria-hidden="true">*</span></label>
+                                    <input class="form-control" type="password" id="confirm_password"
+                                           name="password_confirmation" autocomplete="new-password" required>
+                                </div>
+                                <button type="submit" class="main-button">{{__('web.changePassword')}}</button>
+                            </form>
+                        </div>
+                    @endif
 
                 </div>
             </div>

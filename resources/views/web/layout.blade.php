@@ -130,12 +130,6 @@
 <script  src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 
 
-<script>
-    $('#logout-link').click(function (e) {
-        e.preventDefault();
-        $('#logout-form').submit();
-    });
-</script>
 {{-- The public real-time notice is for signed-in students only: a guest gets no
      script tag at all, and nobody but a student is authorized on the private
      channel. The key and cluster come from the broadcasting config rather than

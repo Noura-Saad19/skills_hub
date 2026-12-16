@@ -113,10 +113,15 @@ scratch. This page gets rid of all links and provides the needed markup only.
                 </a>
             </li>
             <li class="nav-item">
-                <a class="nav-link logout-link" href="{{url('login')}}"
-                   title="@lang('admin.logout')" aria-label="@lang('admin.logout')">
-                    <i class="fas fa-sign-out-alt"></i><span class="d-none d-sm-inline"> @lang('admin.logout')</span>
-                </a>
+                {{-- a POST, like the public site's sign-out: a link cannot sign
+                     anyone out without JavaScript, and this one pointed at /login --}}
+                <form method="post" action="{{url('logout')}}" class="logout-form">
+                    @csrf
+                    <button type="submit" class="nav-link logout-button"
+                            title="@lang('admin.logout')" aria-label="@lang('admin.logout')">
+                        <i class="fas fa-sign-out-alt"></i><span class="d-none d-sm-inline"> @lang('admin.logout')</span>
+                    </button>
+                </form>
             </li>
         </ul>
     </nav>
@@ -135,9 +140,6 @@ scratch. This page gets rid of all links and provides the needed markup only.
         <!-- Sidebar -->
         <div class="sidebar">
             <!-- Sidebar user panel (optional) -->
-            <form method="post" action="{{url('logout')}}" id="logout-form" style="display: none;">
-                @csrf
-            </form>
             <a href="{{url('dashboard/profile')}}" class="user-panel mt-3 pb-3 mb-3 d-flex">
                 <div class="image">
                     <img src="{{asset(url('admin/img/user-profile.jpg'))}}" class="img-circle elevation-2" alt=""
@@ -269,6 +271,20 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <!-- one waiting state for every form: the buttons disable themselves and show a
      spinner while the request is on its way -->
 <style>
+    /* the sign-out item is a form button, so it needs the navbar link's look:
+       AdminLTE styles .nav-link on an anchor, and a bare button keeps the
+       browser's own grey background and border */
+    .navbar-nav .logout-form {
+        display: flex;
+    }
+
+    .navbar-nav .logout-button {
+        border: 0;
+        background: transparent;
+        font: inherit;
+        text-align: inherit;
+    }
+
     /* the answer to a row action, without a page reload */
     .row-action-toast {
         position: fixed;
@@ -318,13 +334,6 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="{{asset('js/image-input.js')}}"></script>
 {{-- A long select becomes a dropdown with a search box in it. --}}
 <script src="{{asset('js/searchable-select.js')}}"></script>
-
-<script>
-    $('.logout-link').click(function (e) {
-        e.preventDefault();
-        $('#logout-form').submit();
-    });
-</script>
 
 <script>
     /* Any admin table that renders with no rows gets one centred empty cell.

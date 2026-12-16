@@ -205,6 +205,12 @@ return [
     // demo mode: the banner on every page while DEMO_MODE is on
     'demoBanner' => 'This is a demo. The content and the pictures are samples, and they may be replaced at any time.',
     'demoTryIt' => 'Try it as a student or as an admin.',
+
+    // a demo is reset on a clock, and its two accounts are shared
+    'demoResetNote' => 'This is a demo: the sample content is replaced every :minutes minutes. An exam you have started is not interrupted; it is graded when you submit it or when its time runs out.',
+    'demoAccountTitle' => 'Shared demo account',
+    'demoAccountNote' => 'Every visitor signs in with this account, so its password and app access are fixed here.',
+    'demoAccountLocked' => 'This is a shared demo account, so the password cannot be changed here.',
     'demoAccountsTitle' => 'Demo accounts',
     'demoAccountsIntro' => 'One click signs you in as a sample account. Nothing you do here is permanent.',
     'demoSignInAs' => 'Sign in as :role',

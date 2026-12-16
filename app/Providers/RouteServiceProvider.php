@@ -17,7 +17,21 @@ class RouteServiceProvider extends ServiceProvider
      *
      * @var string
      */
-    public const HOME = '/home';
+    public const HOME = '/';
+
+    /**
+     * Where a signed-in account belongs.
+     *
+     * HOME used to be '/home', a route this application never had: a visitor who
+     * opened /login while signed in was sent there and landed on the 404 page.
+     * An admin belongs in the dashboard and a student on the public site.
+     */
+    public static function homeFor($user): string
+    {
+        $role = $user && $user->role ? $user->role->name : null;
+
+        return in_array($role, ['admin', 'superadmin'], true) ? '/dashboard' : '/';
+    }
 
     /**
      * The controller namespace for the application.

@@ -48,3 +48,50 @@
     border-color: #FF6700;
     color: #FF6700;
 }
+
+/*
+ * The sign-out item in the public navigation.
+ *
+ * Signing out is a POST, so the item is a form with a button in it. The theme
+ * styles menu items as anchors (.main-menu li a in style.css), so the button
+ * copies that look: the same padding, colour, size and uppercase label, and the
+ * same transparent background on hover. Without this it would read as a stray
+ * grey browser button in a row of menu links.
+ */
+.main-menu li form {
+    display: block;
+}
+
+.main-menu li .nav-signout {
+    display: block;
+    width: 100%;
+    padding: 15px;
+    border: 0;
+    background: transparent;
+    color: #777;
+    font-family: inherit;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: inherit;
+    text-transform: uppercase;
+    cursor: pointer;
+    -webkit-transition: 0.2s all;
+    transition: 0.2s all;
+}
+
+.main-menu li .nav-signout:hover,
+.main-menu li .nav-signout:focus {
+    background-color: transparent;
+    color: #333;
+}
+
+/* the slide-out menu on a phone prints its items in the theme's dark ink */
+@media (max-width: 767px) {
+    .main-menu li .nav-signout {
+        display: inline-block;
+        width: auto;
+        margin-left: 40px;
+        padding: 0;
+        color: #374050;
+    }
+}
