@@ -157,7 +157,7 @@ class ExamAttempts
             $scored = $this->score($exam, $answers);
             $seconds = $this->elapsed($attempt->started_at);
             $result = [
-                'state' => 'submitted', 'score' => $scored['score'],
+                'state' => 'submitted', 'graded' => true, 'score' => $scored['score'],
                 'time_mins' => $this->minutes($seconds), 'time_secs' => $this->seconds($seconds),
                 'correct' => $scored['correct'], 'wrong' => $scored['wrong'],
                 'unanswered' => $scored['unanswered'], 'total' => $scored['total'],

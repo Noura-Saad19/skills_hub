@@ -52,7 +52,13 @@ class DemoSeeder extends Seeder
             }
 
             if (! Setting::exists()) {
-                Setting::create(['email' => 'contact@example.test', 'phone' => '000-000-0000']);
+                // the demo admin's address is a real inbox inside this installation,
+                // so the contact page shows something that leads somewhere instead of
+                // contact@example.test and a 000-000-0000 phone number
+                Setting::create([
+                    'email' => config('demo.accounts.admin.email'),
+                    'phone' => '',
+                ]);
             }
 
             $category = Cat::firstOrCreate(['name' => $this->translated('Sample: Programming', 'مثال: البرمجة')], [

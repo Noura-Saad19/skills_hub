@@ -18,7 +18,7 @@
                     <div class="col-md-8">
                         <h1 class="white-text">@lang('web.heroTitle')</h1>
                         <p class="lead white-text">@lang('web.heroDesc')</p>
-                        <a class="main-button icon-button" href="#">@lang('web.getStartedBtn')</a>
+                        <a class="main-button icon-button" href="{{ $startUrl }}">@lang('web.getStartedBtn')</a>
                     </div>
                 </div>
             </div>
@@ -44,146 +44,38 @@
             <!-- courses -->
             <div id="courses-wrapper">
 
-                <!-- row -->
                 <div class="row">
-
-                    <!-- single course -->
-                    <div class="col-md-3 col-sm-6 col-xs-6">
-                        <div class="course">
-                            <a href="#" class="course-img">
-                                <img src="{{asset('uploads/exams/exam1.jpg')}}" alt="">
-                                <i class="course-link-icon fa fa-link"></i>
-                            </a>
-                            <a class="course-title" href="#">@lang('web.demoTitle1')</a>
-                            <div class="course-details">
-                                <span class="course-category">@lang('web.demoCat1')</span>
+                    @forelse($exams as $exam)
+                        <div class="col-md-3 col-sm-6 col-xs-6">
+                            <div class="course">
+                                <a href="{{url("exams/show/{$exam->id}")}}" class="course-img">
+                                    <img src="{{asset('uploads/'.$exam->img)}}" alt="">
+                                    <i class="course-link-icon fa fa-link"></i>
+                                </a>
+                                <a class="course-title" href="{{url("exams/show/{$exam->id}")}}">{{$exam->name()}}</a>
+                                <div class="course-details">
+                                    <span class="course-category">{{$exam->skill->name()}}</span>
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <!-- /single course -->
-
-                    <!-- single course -->
-                    <div class="col-md-3 col-sm-6 col-xs-6">
-                        <div class="course">
-                            <a href="#" class="course-img">
-                                <img src="{{asset('uploads/exams/exam2.jpg')}}" alt="">
-                                <i class="course-link-icon fa fa-link"></i>
-                            </a>
-                            <a class="course-title" href="#">@lang('web.demoTitle2')</a>
-                            <div class="course-details">
-                                <span class="course-category">@lang('web.demoCat2')</span>
-                            </div>
+                    @empty
+                        <div class="col-md-12 text-center">
+                            <p>@lang('web.noExamsYet')</p>
                         </div>
-                    </div>
-                    <!-- /single course -->
-
-                    <!-- single course -->
-                    <div class="col-md-3 col-sm-6 col-xs-6">
-                        <div class="course">
-                            <a href="#" class="course-img">
-                                <img src="{{asset('uploads/exams/exam3.jpg')}}" alt="">
-                                <i class="course-link-icon fa fa-link"></i>
-                            </a>
-                            <a class="course-title" href="#">@lang('web.demoTitle3')</a>
-                            <div class="course-details">
-                                <span class="course-category">@lang('web.demoCat3')</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- /single course -->
-
-                    <div class="col-md-3 col-sm-6 col-xs-6">
-                        <div class="course">
-                            <a href="#" class="course-img">
-                                <img src="{{asset('uploads/exams/exam4.jpg')}}" alt="">
-                                <i class="course-link-icon fa fa-link"></i>
-                            </a>
-                            <a class="course-title" href="#">@lang('web.demoTitle4')</a>
-                            <div class="course-details">
-                                <span class="course-category">@lang('web.demoCat4')</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- /single course -->
-
-                </div>
-                <!-- /row -->
-
-                <!-- row -->
-                <div class="row">
-
-                    <!-- single course -->
-                    <div class="col-md-3 col-sm-6 col-xs-6">
-                        <div class="course">
-                            <a href="#" class="course-img">
-                                <img src="{{asset('uploads/exams/exam5.jpg')}}" alt="">
-                                <i class="course-link-icon fa fa-link"></i>
-                            </a>
-                            <a class="course-title" href="#">@lang('web.demoTitle5')</a>
-                            <div class="course-details">
-                                <span class="course-category">@lang('web.demoCat5')</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- /single course -->
-
-                    <!-- single course -->
-                    <div class="col-md-3 col-sm-6 col-xs-6">
-                        <div class="course">
-                            <a href="#" class="course-img">
-                                <img src="{{asset('uploads/exams/exam6.jpg')}}" alt="">
-                                <i class="course-link-icon fa fa-link"></i>
-                            </a>
-                            <a class="course-title" href="#">@lang('web.demoTitle6')</a>
-                            <div class="course-details">
-                                <span class="course-category">@lang('web.demoCat6')</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- /single course -->
-
-                    <!-- single course -->
-                    <div class="col-md-3 col-sm-6 col-xs-6">
-                        <div class="course">
-                            <a href="#" class="course-img">
-                                <img src="{{asset('uploads/exams/exam7.jpg')}}" alt="">
-                                <i class="course-link-icon fa fa-link"></i>
-                            </a>
-                            <a class="course-title" href="#">@lang('web.demoTitle7')</a>
-                            <div class="course-details">
-                                <span class="course-category">@lang('web.demoCat7')</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- /single course -->
-
-
-                    <!-- single course -->
-                    <div class="col-md-3 col-sm-6 col-xs-6">
-                        <div class="course">
-                            <a href="#" class="course-img">
-                                <img src="{{asset('uploads/exams/exam8.jpg')}}" alt="">
-                                <i class="course-link-icon fa fa-link"></i>
-                            </a>
-                            <a class="course-title" href="#">@lang('web.demoTitle8')</a>
-                            <div class="course-details">
-                                <span class="course-category">@lang('web.demoCat8')</span>
-                            </div>
-                        </div>
-                    </div>
-                    <!-- /single course -->
-
+                    @endforelse
                 </div>
                 <!-- /row -->
 
             </div>
             <!-- /courses -->
 
-            <div class="row">
-                <div class="center-btn">
-                    <a class="main-button icon-button" href="#">@lang('web.morecourses')</a>
+            @if($moreUrl)
+                <div class="row">
+                    <div class="center-btn">
+                        <a class="main-button icon-button" href="{{ $moreUrl }}">@lang('web.morecourses')</a>
+                    </div>
                 </div>
-            </div>
+            @endif
 
         </div>
         <!-- container -->

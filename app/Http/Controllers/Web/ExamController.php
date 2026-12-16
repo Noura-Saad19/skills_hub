@@ -102,6 +102,13 @@ class ExamController extends Controller
             return redirect(url("exams/result/$id"));
         }
 
+        // A second tab, or a second click on a slow connection: the attempt was
+        // already handed in, nothing was graded again, and the student is told so
+        // rather than left to wonder which answers the score came from.
+        if ($result['state'] === 'submitted' && empty($result['graded'])) {
+            return redirect(url("exams/result/$id"))->with('exam_notice', __('web.examAlreadySubmitted'));
+        }
+
         // A refused attempt can no longer open its questions. Go straight to
         // the page that can show the reason before the flash message is lost.
         if ($result['state'] !== 'submitted') {

@@ -97,7 +97,7 @@
             <!-- copyright -->
             <div class="col-md-8 col-md-pull-4">
                 <div class="footer-copyright">
-                    <span>@lang('web.footerCopyright', ['heart' => '<i class="fa fa-heart-o" aria-hidden="true"></i>', 'brand' => '<a href="' . url('/') . '">SkillsHub</a>'])</span>
+                    <span>@lang('web.footerCopyright', ['year' => date('Y'), 'heart' => '<i class="fa fa-heart-o" aria-hidden="true"></i>', 'brand' => '<a href="' . url('/') . '">SkillsHub</a>'])</span>
                 </div>
             </div>
             <!-- /copyright -->

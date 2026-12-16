@@ -178,7 +178,8 @@ return [
     'notFoundHome' => 'Back to home',
 
     //footer
-    'footerCopyright' => '© Copyright 2021. All Rights Reserved. | Made with :heart by :brand',
+    'footerCopyright' => '© :year SkillsHub. All Rights Reserved. | Made with :heart by :brand',
+    'noExamsYet' => 'No exams are published yet.',
 
     // app access: the API tokens an account has handed out
     'apiTokens' => 'App access',
