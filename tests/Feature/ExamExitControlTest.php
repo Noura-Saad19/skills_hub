@@ -39,6 +39,11 @@ class ExamExitControlTest extends TestCase
         $page->assertSee(__('web.examExitNote'));
         $page->assertSee('data-exam-exit', false);
         $page->assertSee(__('web.examExitConfirm'), false);
+        $page->assertSee('<dialog id="exam-exit-dialog"', false);
+        $page->assertSee('aria-describedby="exam-exit-description"', false);
+        $page->assertSee('method="dialog"', false);
+        $page->assertSee(__('web.examExitStay'));
+        $page->assertSee('js/exam-exit.js', false);
         // and it points at the exam page, which is where leaving lands
         $page->assertSee(url('exams/show/1'), false);
     }

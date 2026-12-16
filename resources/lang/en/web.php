@@ -85,6 +85,7 @@ return [
     'examExitBtn' => 'Leave the exam',
     'examExitNote' => 'Leaving does not cancel the attempt: the timer keeps running and your answers are saved until you come back.',
     'examExitConfirm' => 'The exam timer keeps running while you are away, and leaving does not give you another attempt: this one is used up when the time runs out. Your answers are saved, and you can come back before then. Leave now?',
+    'examExitStay' => 'Stay in the exam',
     // answers are kept as they are picked
     'answerSaving' => 'Saving your answer...',
     'answerSaved' => 'Answer saved.',

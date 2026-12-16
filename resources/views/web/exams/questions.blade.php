@@ -7,12 +7,28 @@
 
 @section('styles')
     <link href="{{asset('web/css/TimeCircles.css')}}" rel="stylesheet">
+    <noscript><style>#preloader { display: none; }</style></noscript>
     <style>
         /* the two buttons float, so the note under them has to clear both */
         .exam-actions { overflow: hidden; }
         .exam-autosave-status { margin: 10px 0 0; font-size: 13px; }
         .exam-autosave-status[data-state="failed"] { color: #a94442; }
         .exam-exit-note { margin: 8px 0 0; font-size: 13px; color: #6b7280; }
+        .exam-exit-dialog {
+            width: calc(100% - 32px);
+            max-width: 460px;
+            margin: auto;
+            padding: 24px;
+            color: #374050;
+            border: 0;
+            border-radius: 8px;
+            box-shadow: 0 12px 32px rgba(26, 38, 54, .22);
+        }
+        .exam-exit-dialog:not([open]) { display: none; }
+        .exam-exit-dialog::backdrop { background: rgba(26, 38, 54, .58); }
+        .exam-exit-dialog h2 { margin: 0 0 12px; font-size: 22px; }
+        .exam-exit-dialog p { margin-bottom: 20px; }
+        .exam-exit-dialog-actions { display: flex; flex-wrap: wrap; gap: 10px; }
     </style>
 @endsection
 @section('main')
@@ -125,9 +141,18 @@
                              it says so before it does it --}}
                         <a href="{{url("exams/show/{$exam->id}")}}" class="main-button icon-button btn-danger pull-left"
                            style="margin-inline-start:10px" data-exam-exit
-                           data-confirm="{{__('web.examExitConfirm')}}">{{__('web.examExitBtn')}}</a>
+                           aria-haspopup="dialog" aria-controls="exam-exit-dialog">{{__('web.examExitBtn')}}</a>
                     </div>
                     <p class="exam-exit-note">{{__('web.examExitNote')}}</p>
+                    <dialog id="exam-exit-dialog" class="exam-exit-dialog"
+                            aria-labelledby="exam-exit-title" aria-describedby="exam-exit-description">
+                        <h2 id="exam-exit-title">{{__('web.examExitBtn')}}</h2>
+                        <p id="exam-exit-description">{{__('web.examExitConfirm')}}</p>
+                        <form method="dialog" class="exam-exit-dialog-actions" data-busy="off">
+                            <button type="submit" class="btn btn-default" autofocus>{{__('web.examExitStay')}}</button>
+                            <a href="{{url("exams/show/{$exam->id}")}}" class="main-button btn-danger">{{__('web.examExitBtn')}}</a>
+                        </form>
+                    </dialog>
 
                     {{-- The confirmation the submit button opens. A plain
                          element rather than a modal library: the page has no
