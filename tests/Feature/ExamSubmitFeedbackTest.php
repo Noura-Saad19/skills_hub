@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Exam;
+use App\Services\ExamAttempts;
 use Database\Seeders\LocalDemoSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -54,8 +55,21 @@ class ExamSubmitFeedbackTest extends TestCase
 
         $response = $this->actingAs($student)->post('/exams/submit/1', ['answers' => [1 => 2]]);
 
-        $response->assertRedirect(url('/exams/questions/1'));
-        $response->assertSessionHas('exam_refused', __('web.examRefusedExpired'));
+        $response->assertRedirect(url('/exams/show/1'))
+            ->assertSessionHas('exam_refused', __('web.examRefusedExpired'));
+        $this->get('/exams/show/1')->assertOk()->assertSee(__('web.examRefusedExpired'));
+    }
+
+    public function test_an_administratively_closed_attempt_does_not_claim_the_timer_ended(): void
+    {
+        $exam = Exam::findOrFail(1);
+        $student = $this->makeUser('student');
+        $this->actingAs($student)->post('/exams/start/1');
+        app(ExamAttempts::class)->setAvailability($student, $exam, false);
+        $this->travel($exam->duration_mins + 5)->minutes();
+
+        $this->followingRedirects()->post('/exams/submit/1', ['answers' => [1 => 2]])
+            ->assertOk()->assertSee(__('web.examRefusedClosed'))->assertDontSee(__('web.examRefusedExpired'));
     }
 
     public function test_the_submit_button_opens_a_confirmation(): void

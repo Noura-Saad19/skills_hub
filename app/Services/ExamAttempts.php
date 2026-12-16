@@ -291,7 +291,10 @@ class ExamAttempts
             return ['state' => 'ready'];
         }
         if ($attempt->status === 'closed') {
-            return $attempt->score === null ? ['state' => 'closed'] : [
+            return $attempt->score === null ? [
+                'state' => 'closed', 'time_mins' => $attempt->time_mins,
+                'admin_closed' => (bool) $attempt->admin_closed,
+            ] : [
                 'state' => 'submitted', 'score' => $attempt->score, 'time_mins' => $attempt->time_mins,
                 'attempts_used' => (int) $attempt->attempts_used,
                 'attempts_allowed' => $this->allowed($exam),

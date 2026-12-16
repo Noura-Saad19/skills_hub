@@ -92,6 +92,6 @@ How the exam flow, the pages, the uploads and the API tokens actually work is in
 
 With `DEMO_MODE=true` the login page carries a **Demo accounts** box that signs you in as a seeded demo account with one click, no password to type. There are two: a student and an admin.
 
-The demo login only ever accepts the seeded demo accounts. They are listed in `config/demo.php` and created by `skills-hub:demo-seed`; the role comes from the button you press, and the account comes from that config, so no form input can choose an email and anything else answers 404.
+The demo banner links to sign-in without showing account credentials. The demo login only ever accepts the seeded demo accounts. They are listed in `config/demo.php` and created by `skills-hub:demo-seed`; the role comes from the button you press, and the account comes from that config, so no form input can choose an email and anything else answers 404.
 
 Before the site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo route answers 404, the box and the banner disappear, and sign-up and password recovery stop being closed.
