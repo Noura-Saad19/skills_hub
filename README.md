@@ -78,8 +78,8 @@ Every value below lives in `.env`. After changing one, run `php artisan config:c
 | `BROADCAST_DRIVER` | `log` writes the live exam notice to the log and prints no browser script; `pusher` sends it to signed-in students and needs the five `PUSHER_APP_*` values, with the cluster matching the Pusher app. |
 | `QUEUE_CONNECTION` | `sync` runs queued work inside the request; `database` needs `php artisan queue:work`, or the exam notice is never sent. |
 | `SANCTUM_EXPIRATION` | Minutes an API token stays valid. Default 43200, thirty days; `null` turns expiry off. |
-| `DEMO_MODE` | `true` closes sign-up and password recovery, creates two demo accounts and prints them on every page. Off by default. |
-| `DEMO_STUDENT_EMAIL`, `DEMO_STUDENT_PASSWORD`, `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | The accounts the banner prints and the seeder creates. |
+| `DEMO_MODE` | `true` closes sign-up and password recovery, creates two demo accounts and offers them as one-click sign-in on the login page. Off by default. |
+| `DEMO_STUDENT_EMAIL`, `DEMO_STUDENT_PASSWORD`, `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | The accounts the demo login offers and the seeder creates. |
 | `APP_DEBUG` | `true` shows stack traces in the browser. On locally, off on any host others can reach. |
 
 A demo is reset with `php artisan skills-hub:demo-reset`: it empties the content, attempts, messages and users, seeds the sample content again, and deletes uploaded pictures. It refuses to run unless `DEMO_MODE` is on.
@@ -87,3 +87,11 @@ A demo is reset with `php artisan skills-hub:demo-reset`: it empties the content
 Laravel 8 has had no security fixes since January 2023. This version is for local use, a portfolio demo and code review, not for hosting anything with real accounts or data.
 
 How the exam flow, the pages, the uploads and the API tokens actually work is in [docs/implementation-notes.md](docs/implementation-notes.md).
+
+## Demo accounts (DEMO_MODE)
+
+With `DEMO_MODE=true` the login page carries a **Demo accounts** box that signs you in as a seeded demo account with one click, no password to type. There are two: a student and an admin.
+
+The demo login only ever accepts the seeded demo accounts. They are listed in `config/demo.php` and created by `skills-hub:demo-seed`; the role comes from the button you press, and the account comes from that config, so no form input can choose an email and anything else answers 404.
+
+Before the site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo route answers 404, the box and the banner disappear, and sign-up and password recovery stop being closed.

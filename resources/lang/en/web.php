@@ -203,6 +203,12 @@ return [
 
     // demo mode: the banner on every page while DEMO_MODE is on
     'demoBanner' => 'This is a demo. The content and the pictures are samples, and they may be replaced at any time.',
+    'demoTryIt' => 'Try it as a student or as an admin.',
+    'demoAccountsTitle' => 'Demo accounts',
+    'demoAccountsIntro' => 'One click signs you in as a sample account. Nothing you do here is permanent.',
+    'demoSignInAs' => 'Sign in as :role',
+    'demoRoleStudent' => 'a student',
+    'demoRoleAdmin' => 'an admin',
     'demoLogin' => 'To try the site, sign in as a student with :student_email and the password :student_password, or as an admin with :admin_email and the password :admin_password.',
     'examRefusedExpired' => 'Time ran out before this submission arrived, so it was not graded. The attempt is closed.',
     'examRefusedClosed' => 'This attempt is closed, so it was not graded. An administrator can reopen it.',
