@@ -167,7 +167,7 @@
 
                                 <div class="form-group">
                                     <label for="add-cat-id">@lang('admin.category') <span class="text-danger" aria-hidden="true">*</span></label>
-                                    <select id="add-cat-id" class="custom-select form-control" name="cat_id" required>
+                                    <select data-searchable id="add-cat-id" class="custom-select form-control" name="cat_id" required>
                                         @foreach($cats as $cat)
                                             <option value="{{$cat->id}}" @if(!old('id') && (string) old('cat_id') === (string) $cat->id) selected @endif>{{$cat->name('en')}}</option>
                                         @endforeach
@@ -233,7 +233,7 @@
 
                                 <div class="form-group">
                                     <label for="edit-form-cat-id">@lang('admin.category') <span class="text-danger" aria-hidden="true">*</span></label>
-                                    <select id="edit-form-cat-id" class="custom-select form-control" name="cat_id" required>
+                                    <select data-searchable id="edit-form-cat-id" class="custom-select form-control" name="cat_id" required>
                                         @foreach($cats as $cat)
                                             <option value="{{$cat->id}}" @if(old('id') && (string) old('cat_id') === (string) $cat->id) selected @endif>{{$cat->name('en')}}</option>
                                         @endforeach

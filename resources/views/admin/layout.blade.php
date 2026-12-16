@@ -18,6 +18,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <link rel="stylesheet" href="{{asset(url('admin/css/adminlte.css'))}}">
     <link rel="stylesheet" href="{{asset('css/form-busy.css')}}">
     <link rel="stylesheet" href="{{asset('css/image-input.css')}}">
+    <link rel="stylesheet" href="{{asset('css/searchable-select.css')}}">
     @if(config('demo.enabled'))
         <link rel="stylesheet" href="{{asset('css/demo-banner.css')}}">
     @endif
@@ -315,6 +316,8 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="{{asset('js/form-busy.js')}}"></script>
 <script src="{{asset('js/row-actions.js')}}"></script>
 <script src="{{asset('js/image-input.js')}}"></script>
+{{-- A long select becomes a dropdown with a search box in it. --}}
+<script src="{{asset('js/searchable-select.js')}}"></script>
 
 <script>
     $('.logout-link').click(function (e) {
