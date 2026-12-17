@@ -2,12 +2,24 @@
 
 An online skill-assessment site. Students register, verify their email, browse categories and skills, and take timed multiple-choice exams. Admins manage the catalogue, the questions and the contact messages from a dashboard. The interface is bilingual, Arabic and English, with the Arabic in Modern Standard Arabic and a full right-to-left layout.
 
-**Live demo:** https://project-demo.alwaysdata.net
+**Live demo:** https://project-demo.alwaysdata.net/skills-hub/
 
 Sign-up and password recovery are closed on the demo, and the banner on every page prints both accounts:
 
 - student: `student@skillshub.test` / `student123`
 - admin: `admin@skillshub.test` / `admin123`
+
+## What it looks like
+
+![The homepage](docs/screenshots/home.png)
+
+*The homepage of the live demo. The banner across the top says the samples are
+samples and counts down to the next reset.*
+
+![The skills list in the dashboard](docs/screenshots/skills-admin.png)
+
+*The skills list in the admin dashboard, with the search box, the bilingual
+names and the picture each skill carries.*
 
 ## Features
 
@@ -22,11 +34,11 @@ Sign-up and password recovery are closed on the demo, and the banner on every pa
 
 ## Stack
 
-PHP 8.2, Laravel 8 (Fortify for auth, Sanctum for API tokens), MySQL 8, Blade, Bootstrap 4, Laravel Mix.
+PHP 8.3, Laravel 12 (Fortify for auth, Sanctum for API tokens), MySQL 8, Blade, Bootstrap 4, Laravel Mix.
 
 ## Running it locally
 
-You need PHP 8.2 with `pdo_mysql` and `pdo_sqlite`, Composer, and MySQL 8. Node and npm are only for changing the CSS or JS; the compiled assets are committed in `public/`.
+You need PHP 8.3 with `pdo_mysql` and `pdo_sqlite`, Composer, and MySQL 8. Node and npm are only for changing the CSS or JS; the compiled assets are committed in `public/`.
 
 1. Clone, install the PHP dependencies and create the environment file:
 
@@ -85,7 +97,7 @@ Every value below lives in `.env`. After changing one, run `php artisan config:c
 
 A demo is reset with `php artisan skills-hub:demo-reset`: it empties the content, attempts, messages and users, seeds the sample content again, and deletes uploaded pictures. It refuses to run unless `DEMO_MODE` is on, and it stands aside for one run while a visitor is still sitting an exam, so nobody loses an attempt to the clock. The exam page says how often the reset runs.
 
-Laravel 8 has had no security fixes since January 2023. This version is for local use, a portfolio demo and code review, not for hosting anything with real accounts or data.
+The app is on Laravel 12 and `composer audit` reports no advisories. It is still a demo built for a portfolio and code review: before it holds real accounts or real exam results, change the demo accounts' passwords, turn `DEMO_MODE` off and give it a real mail transport.
 
 How the exam flow, the pages, the uploads and the API tokens actually work is in [docs/implementation-notes.md](docs/implementation-notes.md).
 
