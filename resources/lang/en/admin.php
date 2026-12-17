@@ -68,6 +68,7 @@ return [
     'search' => 'Search',
     'clearSearch' => 'Clear',
     'searchStudents' => 'Search by name or email',
+    'searchSkills' => 'Search skills by name',
     'searchExams' => 'Search exams by name',
     'searchMessages' => 'Search by name, email or subject',
     'allAdmins' => 'All Admins',
@@ -86,6 +87,7 @@ return [
     'noSkills' => 'No skills yet',
     'noExams' => 'No exams yet',
     'noExamsMatch' => 'No exam matches :term.',
+    'noSkillsMatch' => 'No skill matches :term.',
     'questionsNo' => 'Questions No.',
 
     // dashboard home

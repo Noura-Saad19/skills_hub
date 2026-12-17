@@ -11,11 +11,28 @@ use Illuminate\Support\Facades\Storage;
 
 class AdminSkillController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $search = trim((string) $request->get('q', ''));
 
-        $data['skills'] = Skill::orderBy('id', 'DESC')->paginate(10);
+        $skills = Skill::select('id', 'name', 'img', 'cat_id', 'active');
+
+        if ($search !== '') {
+            // The name column holds both languages, so one LIKE finds a skill by
+            // either of its names. The Arabic one is stored JSON-escaped
+            // (\u062c...), which a plain LIKE on Arabic text never matches, so the
+            // escaped form of the term is searched as well.
+            $plain = '%'.$search.'%';
+            $escaped = '%'.trim(json_encode($search), '"').'%';
+
+            $skills->where(function ($query) use ($plain, $escaped) {
+                $query->where('name', 'like', $plain)->orWhere('name', 'like', $escaped);
+            });
+        }
+
+        $data['skills'] = $skills->orderBy('id', 'DESC')->paginate(10)->withQueryString();
         $data['cats'] = Cat::select('id', 'name')->get();
+        $data['search'] = $search;
         return view('admin.skills.index')->with($data);
     }
 
