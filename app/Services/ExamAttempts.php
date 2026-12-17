@@ -323,10 +323,8 @@ class ExamAttempts
             'time_secs' => $this->seconds($seconds),
             'status' => 'closed',
             'time_up' => false,
-            // the status enum has no third value, so the reason is kept here:
-            // a graded row carries its review in this column, and an abandoned
-            // one carries this marker instead
-            'review' => json_encode(['abandoned' => true]),
+            'abandoned_at' => now(),
+            'review' => null,
         ]);
         $this->forgetAnswers($attempt->id);
 
@@ -411,13 +409,7 @@ class ExamAttempts
     /** Whether a closed attempt is one whose questions went away. */
     private function wasAbandoned(object $attempt): bool
     {
-        if (! isset($attempt->review) || ! is_string($attempt->review)) {
-            return false;
-        }
-
-        $document = json_decode($attempt->review, true);
-
-        return is_array($document) && ($document['abandoned'] ?? false) === true;
+        return ($attempt->abandoned_at ?? null) !== null;
     }
 
     private function attemptRow(User $student, Exam $exam): ?object
@@ -506,9 +498,6 @@ class ExamAttempts
             return null;
         }
 
-        if ($this->wasAbandoned($attempt)) {
-            return null;   // a marker, not a review
-        }
 
         $document = json_decode($attempt->review, true);
         if (! is_array($document) || ! isset($document['items']) || ! is_array($document['items']) || $document['items'] === []) {
