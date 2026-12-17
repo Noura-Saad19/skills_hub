@@ -16,7 +16,7 @@ return [
     'showPassword' => 'إظهار كلمة المرور',
     'hidePassword' => 'إخفاء كلمة المرور',
     'home' => 'الرئيسية',
-    'copyright' => 'حقوق النشر © 2014-2019',
+    'copyright' => 'حقوق النشر © ' . date('Y'),
     'rightsReserved' => 'جميع الحقوق محفوظة.',
     'footerNote' => 'لوحة تحكم SkillsHub',
     'roles' => [
@@ -84,6 +84,7 @@ return [
     'noCategories' => 'لا توجد تصنيفات بعد',
     'noSkills' => 'لا توجد مهارات بعد',
     'noExams' => 'لا توجد اختبارات بعد',
+    'noExamsMatch' => 'لا يوجد اختبار يطابق :term.',
     'noData' => 'لا توجد بيانات',
     'questionsNo' => 'عدد الأسئلة',
 

@@ -16,7 +16,7 @@ return [
     'showPassword' => 'Show password',
     'hidePassword' => 'Hide password',
     'home' => 'Home',
-    'copyright' => 'Copyright © 2014-2019',
+    'copyright' => 'Copyright © ' . date('Y'),
     'rightsReserved' => 'All rights reserved.',
     'footerNote' => 'SkillsHub Admin',
     'roles' => [
@@ -84,6 +84,7 @@ return [
     'noCategories' => 'No categories yet',
     'noSkills' => 'No skills yet',
     'noExams' => 'No exams yet',
+    'noExamsMatch' => 'No exam matches :term.',
     'questionsNo' => 'Questions No.',
 
     // dashboard home

@@ -57,7 +57,7 @@
                                     <tbody>
                                     @forelse($skills as $skill)
                                         <tr>
-                                            <td>{{$loop->iteration}}</td>
+                                            <td>{{$skills->firstItem() + $loop->index}}</td>
                                             <td>{{$skill->name('en')}}</td>
                                             <td>{{$skill->name('ar')}}</td>
                                             <td>
