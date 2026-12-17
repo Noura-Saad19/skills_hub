@@ -83,6 +83,9 @@ class StaleAttemptTest extends TestCase
         $closed = DB::table('exam_user')->where('id', $attempt->id)->first();
         $this->assertSame('closed', $closed->status);
         $this->assertNull($closed->score, 'an attempt with nothing to grade carries no score');
+        // the fact lives in its own column, and the review column keeps only reviews
+        $this->assertNotNull($closed->abandoned_at, 'the attempt records when it was abandoned');
+        $this->assertNull($closed->review, 'no review is written for an attempt with nothing to grade');
     }
 
     public function test_a_student_whose_attempt_was_abandoned_can_start_again(): void
