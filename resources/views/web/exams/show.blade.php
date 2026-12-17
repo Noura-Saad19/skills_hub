@@ -94,6 +94,7 @@
                             'submitted' => __('web.examAlreadySubmitted'),
                             'closed' => __('web.examAttemptClosed'),
                             'expired' => __('web.examTimeEnded'),
+                            'abandoned' => __('web.examAttemptAbandoned'),
                         ];
                         $attemptRunning = $attemptState === 'open';
                     @endphp

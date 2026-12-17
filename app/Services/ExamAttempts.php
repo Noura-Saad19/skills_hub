@@ -39,7 +39,16 @@ class ExamAttempts
                 // clock where they left it
                 return $state;
             }
-            if ($state['state'] === 'ready' || $this->mayRetry($exam, $attempt)) {
+            // An attempt closed with no score and not by an admin is one whose
+            // questions went away: the student starts again even though the
+            // attempt count is used up. An admin's close is the other way and
+            // still needs an admin to reopen it.
+            // Only when the questions are really gone: a closed attempt with no
+            // score beside an exam that still has its questions is the old
+            // expiry row, and that one keeps its message and its refusal.
+            $abandoned = $state['state'] === 'abandoned';
+
+            if ($state['state'] === 'ready' || $abandoned || $this->mayRetry($exam, $attempt)) {
                 return $this->begin($attempt, $exam);
             }
 
@@ -66,17 +75,27 @@ class ExamAttempts
     {
         return $this->locked($student, $exam, function ($attempt) use ($exam) {
             $state = $this->state($exam, $attempt);
+
+            // a running attempt whose questions are gone cannot be sat: it is
+            // closed here with no score, so the page draws a start button instead
+            // of a dead one
+            if ($state['state'] === 'open' && ! $exam->questions()->exists()) {
+                $state = $this->abandon($exam, $attempt, $this->elapsed($attempt->started_at));
+            }
+
             // an attempt that ran out of time is settled with a score, so it is
             // closed like a handed-in one; the page still says the time ended
             if ($state['state'] === 'submitted' && ! empty($state['time_up'])) {
                 $state['state'] = 'expired';
             }
             // a row written before expiry graded anything has a closed attempt and
-            // no score: the admin's close is the other way, and keeps its wording
+            // no score: the admin's close is the other way, and keeps its wording.
+            // With the questions gone there is nothing to expire into, so the
+            // attempt is reported as abandoned and the student can start again.
             if ($state['state'] === 'closed' && ! $attempt->admin_closed) {
-                $state = ['state' => 'expired'];
+                $state = ['state' => $exam->questions()->exists() ? 'expired' : 'abandoned'];
             }
-            $canStart = in_array($state['state'], ['ready', 'open'], true)
+            $canStart = in_array($state['state'], ['ready', 'open', 'abandoned'], true)
                 || ($attempt !== null && $this->mayRetry($exam, $attempt));
 
             return ['state' => $state['state'], 'can_start' => $canStart] + $state;
@@ -155,6 +174,11 @@ class ExamAttempts
             }
 
             $scored = $this->score($exam, $answers);
+
+            if ($scored['score'] === null) {
+                return $this->abandon($exam, $attempt, $this->elapsed($attempt->started_at));
+            }
+
             $seconds = $this->elapsed($attempt->started_at);
             $result = [
                 'state' => 'submitted', 'graded' => true, 'score' => $scored['score'],
@@ -189,7 +213,16 @@ class ExamAttempts
     {
         $questions = $exam->questions()->get();
         $total = $questions->count();
-        abort_if($total === 0, 422, 'This exam has no questions.');
+
+        if ($total === 0) {
+            // Nothing to grade: the questions this attempt was written against
+            // are gone, which happens when the demo content is rebuilt under a
+            // running attempt. Grading cannot answer that, and throwing a 422 at
+            // the exam page meant a student whose attempt went stale could not
+            // open the exam at all until the next reset. The caller closes the
+            // attempt instead.
+            return ['score' => null, 'correct' => 0, 'wrong' => 0, 'unanswered' => 0, 'total' => 0, 'items' => []];
+        }
         $points = $answered = 0;
         $review = [];
         foreach ($questions as $question) {
@@ -250,6 +283,10 @@ class ExamAttempts
         // the clock was the exam's own length, to the second
         $seconds = max(0, (int) $exam->duration_mins * 60);
 
+        if ($scored['score'] === null) {
+            return $this->abandon($exam, $attempt, $seconds);
+        }
+
         $this->update($attempt, [
             'score' => $scored['score'],
             'time_mins' => min(32767, intdiv($seconds, 60)),
@@ -268,6 +305,38 @@ class ExamAttempts
             'attempts_used' => (int) $attempt->attempts_used,
             'attempts_allowed' => $this->allowed($exam),
             'admin_closed' => false, 'time_up' => true,
+        ];
+    }
+
+    /**
+     * Close an attempt whose questions are gone, with no score.
+     *
+     * The student is told the demo data was rebuilt under them and that they can
+     * start again. It is not an admin close, so the page does not say to ask an
+     * admin, and it is not a fail: there was nothing to grade.
+     */
+    private function abandon(Exam $exam, object $attempt, int $seconds): array
+    {
+        $this->update($attempt, [
+            'score' => null,
+            'time_mins' => min(32767, intdiv($seconds, 60)),
+            'time_secs' => $this->seconds($seconds),
+            'status' => 'closed',
+            'time_up' => false,
+            // the status enum has no third value, so the reason is kept here:
+            // a graded row carries its review in this column, and an abandoned
+            // one carries this marker instead
+            'review' => json_encode(['abandoned' => true]),
+        ]);
+        $this->forgetAnswers($attempt->id);
+
+        return [
+            'state' => 'abandoned',
+            'time_mins' => min(32767, intdiv($seconds, 60)),
+            'time_secs' => $this->seconds($seconds),
+            'attempts_used' => (int) $attempt->attempts_used,
+            'attempts_allowed' => $this->allowed($exam),
+            'admin_closed' => false,
         ];
     }
 
@@ -339,6 +408,18 @@ class ExamAttempts
         return max(1, (int) ($exam->attempts_allowed ?? 1));
     }
 
+    /** Whether a closed attempt is one whose questions went away. */
+    private function wasAbandoned(object $attempt): bool
+    {
+        if (! isset($attempt->review) || ! is_string($attempt->review)) {
+            return false;
+        }
+
+        $document = json_decode($attempt->review, true);
+
+        return is_array($document) && ($document['abandoned'] ?? false) === true;
+    }
+
     private function attemptRow(User $student, Exam $exam): ?object
     {
         return DB::table('exam_user')
@@ -368,6 +449,15 @@ class ExamAttempts
     {
         if ($attempt === null || ($attempt->status === 'opened' && $attempt->started_at === null)) {
             return ['state' => 'ready'];
+        }
+        if ($attempt->status === 'closed' && $this->wasAbandoned($attempt)) {
+            return [
+                'state' => 'abandoned', 'time_mins' => $attempt->time_mins,
+                'time_secs' => $attempt->time_secs ?? null,
+                'attempts_used' => (int) $attempt->attempts_used,
+                'attempts_allowed' => $this->allowed($exam),
+                'admin_closed' => false,
+            ];
         }
         if ($attempt->status === 'closed') {
             return $attempt->score === null ? [
@@ -414,6 +504,10 @@ class ExamAttempts
     {
         if (! isset($attempt->review) || ! is_string($attempt->review) || $attempt->review === '') {
             return null;
+        }
+
+        if ($this->wasAbandoned($attempt)) {
+            return null;   // a marker, not a review
         }
 
         $document = json_decode($attempt->review, true);
