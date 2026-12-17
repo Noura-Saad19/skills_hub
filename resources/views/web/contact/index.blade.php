@@ -67,14 +67,28 @@
                 <!-- contact information -->
                 <div class="col-md-5 col-md-offset-1">
                     <h4>{{__('web.contactInfo')}}</h4>
+                    {{-- The site has one way in: this address, and the form beside it.
+                         There is no office address to print, so nothing here suggests
+                         one is missing. --}}
+                    <p class="contact-lead">{{__('web.contactLead')}}</p>
                     <ul class="contact-details">
-                        {{-- only what the site actually has: an empty line with a phone
-                             icon and nothing after it reads as a broken page --}}
                         @if($sett && filled($sett->email))
-                            <li><i class="fa fa-envelope"></i>{{$sett->email}}</li>
+                            <li>
+                                <i class="fa fa-envelope" aria-hidden="true"></i>
+                                <span>{{__('web.contactEmailLabel')}}</span>
+                                <a href="mailto:{{$sett->email}}">{{$sett->email}}</a>
+                            </li>
                         @endif
-                        @if($sett && filled($sett->phone))
-                            <li><i class="fa fa-phone"></i>{{$sett->phone}}</li>
+                        {{-- A phone line is shown only when the site really has one. The
+                             settings row ships with a placeholder ("000"), and printing
+                             that reads as a broken page. No word label goes beside it:
+                             the icon carries the meaning and the app's Arabic never
+                             names a phone it does not have. --}}
+                        @if($sett && filled($sett->phone) && !preg_match('/^0+$/', preg_replace('/\D/', '', $sett->phone)))
+                            <li>
+                                <i class="fa fa-phone" aria-hidden="true"></i>
+                                <a href="tel:{{$sett->phone}}">{{$sett->phone}}</a>
+                            </li>
                         @endif
                     </ul>
 
