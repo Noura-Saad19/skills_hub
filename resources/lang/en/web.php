@@ -210,6 +210,8 @@ return [
     // demo mode: the banner on every page while DEMO_MODE is on
     'demoBanner' => 'This is a demo. The content and the pictures are samples, and they may be replaced at any time.',
     'demoTryIt' => 'Try it as a student or as an admin.',
+    'demoResetCountdown' => 'Samples reset in :time.',
+    'demoResetDue' => 'The samples are being replaced any moment now.',
 
     // a demo is reset on a clock, and its two accounts are shared
     'demoResetNote' => 'This is a demo: the sample content is replaced every :minutes minutes. An exam you have started is not interrupted; it is graded when you submit it or when its time runs out.',

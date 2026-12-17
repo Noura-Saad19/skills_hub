@@ -8,6 +8,8 @@ use App\Models\Skill;
 use Carbon\Carbon;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
+use App\Services\DemoClock;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
@@ -96,6 +98,10 @@ class ResetDemo extends Command
         }
 
         $files = $this->clearUploads();
+
+        // the banner counts down to the next reset, and it counts from a real
+        // one: the time this command finished, not a guess at the cron phase
+        Cache::forever(DemoClock::LAST_RESET_KEY, now()->toIso8601String());
 
         $this->info(sprintf(
             'Demo reset: %d categories, %d skills, %d exams, %d uploaded files removed.',
