@@ -21,8 +21,14 @@ class AdminExamController extends Controller
 
         if ($search !== '') {
             // the name column holds both languages, so one LIKE finds an exam by
-            // either of its names
-            $exams->where('name', 'like', '%'.$search.'%');
+            // either of its names. The Arabic one is stored JSON-escaped, so the
+            // escaped form of the term is searched as well
+            $plain = '%'.$search.'%';
+            $escaped = '%'.trim(json_encode($search), '"').'%';
+
+            $exams->where(function ($query) use ($plain, $escaped) {
+                $query->where('name', 'like', $plain)->orWhere('name', 'like', $escaped);
+            });
         }
 
         $data['exams'] = $exams->orderBy('id', 'DESC')->paginate(10)->withQueryString();

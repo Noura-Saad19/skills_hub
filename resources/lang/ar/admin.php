@@ -68,6 +68,7 @@ return [
     'search' => 'بحث',
     'clearSearch' => 'مسح',
     'searchStudents' => 'ابحث بالاسم أو البريد',
+    'searchSkills' => 'ابحث في المهارات بالاسم',
     'searchExams' => 'ابحث في الاختبارات بالاسم',
     'searchMessages' => 'ابحث بالاسم أو البريد أو الموضوع',
     'allAdmins' => 'كل المشرفين',
@@ -86,6 +87,7 @@ return [
     'noSkills' => 'لا توجد مهارات بعد',
     'noExams' => 'لا توجد اختبارات بعد',
     'noExamsMatch' => 'لا يوجد اختبار يطابق :term.',
+    'noSkillsMatch' => 'لا توجد مهارة تطابق :term.',
     'noData' => 'لا توجد بيانات',
     'questionsNo' => 'عدد الأسئلة',
 
