@@ -57,4 +57,34 @@ class ExamSecondSubmitTest extends TestCase
 
         $this->get('/exams/result/'.$exam->id)->assertOk()->assertSee(__('web.examAlreadySubmitted'));
     }
+
+    public function test_a_stale_tab_that_posts_an_empty_form_is_told_what_happened(): void
+    {
+        $this->app->instance('env', 'local');
+        $this->seed(LocalDemoSeeder::class);
+        $this->app->instance('env', 'testing');
+
+        $exam = Exam::firstOrFail();
+        $student = $this->makeUser('student');
+        $questions = Question::where('exam_id', $exam->id)->orderBy('id')->get();
+
+        $this->actingAs($student)->post('/exams/start/'.$exam->id);
+
+        $right = [];
+        foreach ($questions as $question) {
+            $right[$question->id] = $question->right_ans;
+        }
+        $this->actingAs($student)->post('/exams/submit/'.$exam->id, ['answers' => $right]);
+
+        // the tab left open past the submit: nothing was chosen in it, so the form
+        // fails the rules. The attempt is what cannot take an answer any more, and
+        // the sentence says so instead of asking for a field the page no longer
+        // offers.
+        $this->actingAs($student)
+            ->from('/exams/questions/'.$exam->id)
+            ->post('/exams/submit/'.$exam->id, ['answers' => []])
+            ->assertRedirect('/exams/result/'.$exam->id)
+            ->assertSessionHas('exam_notice', __('web.examAlreadySubmitted'))
+            ->assertSessionHasNoErrors();
+    }
 }

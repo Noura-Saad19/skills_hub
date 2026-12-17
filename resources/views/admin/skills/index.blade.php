@@ -137,7 +137,12 @@
                     </button>
                 </div>
                 <div class="modal-body my-3">
-                    @include('admin.inc.errors')
+                    {{-- the banner goes in the dialog that opens with the form that
+                         failed, and nowhere else: both dialogs are on the page, so an
+                         include in each one showed the same sentence twice --}}
+                    @if($errors->any() && !old('id'))
+                        @include('admin.inc.errors')
+                    @endif
 
                     <form id="add-form" method="post" enctype="multipart/form-data"
                           action="{{url('dashboard/skills/store')}}">
@@ -202,7 +207,9 @@
                     </button>
                 </div>
                 <div class="modal-body my-3">
-                    @include('admin.inc.errors')
+                    @if($errors->any() && old('id'))
+                        @include('admin.inc.errors')
+                    @endif
                     <form id="edit-form" method="post" action="{{url('dashboard/skills/update')}}"
                           enctype="multipart/form-data">
                         @csrf

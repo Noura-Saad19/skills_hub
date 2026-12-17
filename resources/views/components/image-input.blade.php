@@ -29,7 +29,9 @@
      data-image-id="{{ $id }}"
      data-msg-chosen="{{ __('admin.fileChosen') }}"
      data-msg-cleared="{{ __('admin.fileCleared') }}"
-     data-msg-not-image="{{ __('admin.notAnImage') }}">
+     data-msg-not-image="{{ __('admin.notAnImage') }}"
+     data-msg-too-big="{{ __('admin.imageTooBig') }}"
+     data-max-bytes="{{ \App\Services\RasterUpload::MAX_KILOBYTES * 1024 }}">
     <label for="{{ $id }}">{{ $label }} @if($required)<span class="text-danger" aria-hidden="true">*</span>@endif</label>
 
     <div class="custom-file">
@@ -55,5 +57,7 @@
         {{ __('admin.imageHint', ['size' => \App\Services\RasterUpload::MAX_KILOBYTES / 1024]) }}
     </p>
     <p class="small text-muted mb-0" id="{{ $statusId }}" role="status" aria-live="polite"></p>
-    <p class="text-danger small mt-1 mb-0" id="{{ $errorId }}" hidden></p>
+    {{-- the refusal is announced when it appears, so the sentence is not also
+         repeated in the status line above --}}
+    <p class="text-danger small mt-1 mb-0" id="{{ $errorId }}" role="alert" hidden></p>
 </div>

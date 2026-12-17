@@ -92,6 +92,17 @@ class ExamController extends Controller
     public function submit($id, Request $request, ExamAttempts $attempts)
     {
         $exam = Exam::published()->findOrFail($id);
+
+        // What the attempt is doing is read before the form is judged. A tab left
+        // open past a submit, past the clock or past a reset posts a form the rules
+        // can refuse, and "the answers field is required" is a sentence about the
+        // form when the truth is about the attempt: it can no longer be graded, and
+        // the person is owed that sentence instead.
+        $state = $attempts->inspect($request->user(), $exam);
+        if (! in_array($state['state'], ['open', 'expired'], true)) {
+            return $this->refuseSubmit($state, $exam, $id);
+        }
+
         $data = $request->validate(['answers' => 'required|array|max:255', 'answers.*' => 'required|in:1,2,3,4']);
         $result = $attempts->grade($request->user(), $exam, $data['answers'], true);
 
@@ -117,6 +128,24 @@ class ExamController extends Controller
         }
         // nothing is kept in the session: the graded attempt carries its own review
         return redirect(url("exams/result/$id"));
+    }
+
+    /**
+     * Answer a form that arrived after the attempt stopped taking answers.
+     *
+     * The same two sentences the form path already used, reached before the rules
+     * look at the form: a handed-in attempt goes to the page that holds its score
+     * and says it was already submitted, and anything else goes to the exam page
+     * with the reason it can no longer be graded.
+     */
+    private function refuseSubmit(array $state, Exam $exam, $id)
+    {
+        if ($state['state'] === 'submitted') {
+            return redirect(url("exams/result/$id"))->with('exam_notice', __('web.examAlreadySubmitted'));
+        }
+
+        return redirect(url("exams/show/$id"))
+            ->with('exam_refused', __('web.examRefused'.$this->refusalKey($state, $exam)));
     }
 
     private function refusalKey(array $result, Exam $exam): string

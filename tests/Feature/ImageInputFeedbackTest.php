@@ -78,8 +78,25 @@ class ImageInputFeedbackTest extends TestCase
         $page->assertSee('data-msg-cleared="'.e(__('admin.fileCleared')).'"', false);
         $page->assertSee('data-msg-not-image="'.e(__('admin.notAnImage')).'"', false);
 
+        // a refusal is announced as an alert, so the sentence is not repeated in
+        // the status line as well
+        $page->assertSee('id="add-img-error" role="alert"', false);
+
         // the row's edit button carries the picture the dialog opens with
         $page->assertSee('data-img-url="'.asset('uploads/skill.png').'"', false);
+    }
+
+    public function test_the_field_carries_the_size_limit_the_server_enforces(): void
+    {
+        $this->skill();
+        $admin = $this->makeUser('admin');
+
+        $page = $this->actingAs($admin)->get('/dashboard/skills')->assertOk();
+
+        // the same constant the validation rule reads, so the sentence under the
+        // field and the refusal cannot drift apart
+        $page->assertSee('data-max-bytes="'.(\App\Services\RasterUpload::MAX_KILOBYTES * 1024).'"', false);
+        $page->assertSee('data-msg-too-big="'.e(__('admin.imageTooBig')).'"', false);
     }
 
     public function test_the_exam_edit_page_opens_with_the_stored_picture(): void
