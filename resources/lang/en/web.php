@@ -44,6 +44,8 @@ return [
     'subject' => 'Subject',
     'msg' => 'Message',
     'contactInfo' => 'Contact Information',
+    'contactLead' => 'Write to us with the form, or email us directly. The address below is the one the site answers from.',
+    'contactEmailLabel' => 'Email:',
     'signTo' => 'Sign In to start exam',
     'signUpTo' => 'Sign Up and estimate your skills',
     'resendemail' => ' Resend Email',
