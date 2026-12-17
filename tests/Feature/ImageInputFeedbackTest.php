@@ -78,6 +78,10 @@ class ImageInputFeedbackTest extends TestCase
         $page->assertSee('data-msg-cleared="'.e(__('admin.fileCleared')).'"', false);
         $page->assertSee('data-msg-not-image="'.e(__('admin.notAnImage')).'"', false);
 
+        // a refusal is announced as an alert, so the sentence is not repeated in
+        // the status line as well
+        $page->assertSee('id="add-img-error" role="alert"', false);
+
         // the row's edit button carries the picture the dialog opens with
         $page->assertSee('data-img-url="'.asset('uploads/skill.png').'"', false);
     }

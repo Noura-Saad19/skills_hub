@@ -162,8 +162,10 @@
             }
 
             field.input.value = '';
+            // one sentence, in one place: the error line is the alert a screen
+            // reader hears, so the status line is cleared rather than repeating it
             fail(field, field.notImage);
-            say(field, field.notImage);
+            say(field, '');
             return;
         }
 
@@ -184,7 +186,7 @@
                 .replace(':limit', megabytes(field.maxBytes));
 
             fail(field, tooBig);
-            say(field, tooBig);
+            say(field, '');
             return;
         }
 
