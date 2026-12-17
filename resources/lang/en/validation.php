@@ -159,9 +159,25 @@ return [
     */
 
     'attributes' => [
+        'name' => 'name',
+        'email' => 'email address',
         'password' => 'password',
         'password_confirmation' => 'password confirmation',
         'current_password' => 'current password',
+        'title' => 'title',
+        'subject' => 'subject',
+        'body' => 'message',
+        'name_en' => 'English name',
+        'name_ar' => 'Arabic name',
+        'desc_en' => 'English description',
+        'desc_ar' => 'Arabic description',
+        'img' => 'image',
+        'role_id' => 'role',
+        'cat_id' => 'category',
+        'skill_id' => 'skill',
+        'questions_no' => 'number of questions',
+        'duration_mins' => 'duration',
+        'difficulty' => 'level',
     ],
 
     /*

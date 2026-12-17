@@ -71,6 +71,27 @@ class AdminListPolishTest extends TestCase
             ->assertDontSee(__('admin.noExams'));
     }
 
+    public function test_a_failed_save_shows_one_error_banner_not_two(): void
+    {
+        $this->makeSettings();
+        $admin = $this->makeUser('admin');
+
+        $this->actingAs($admin)->post('/dashboard/categories/store', [
+            'name_en' => 'Typed Cat EN',
+            'name_ar' => '',
+        ])->assertSessionHasErrors('name_ar');
+
+        $page = $this->actingAs($admin)->get('/dashboard/categories')->assertOk();
+        $body = $page->getContent();
+
+        // both dialogs sit on the page, so an include in each one printed the same
+        // sentence twice: the banner belongs to the dialog that opens
+        $this->assertSame(1, substr_count($body, 'alert alert-danger'),
+            'the error banner is rendered once, in the dialog that reopens');
+        $this->assertSame(1, substr_count($body, __('validation.required', ['attribute' => __('validation.attributes.name_ar')])),
+            'the sentence itself appears once');
+    }
+
     public function test_an_empty_list_without_a_search_still_says_no_exams_yet(): void
     {
         $this->makeSettings();

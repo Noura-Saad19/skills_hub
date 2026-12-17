@@ -39,6 +39,7 @@ return [
     'chooseFile' => 'Choose file',
     'clearChoice' => 'Clear choice',
     'notAnImage' => 'That file is not an image. Choose a JPG, PNG, GIF or WEBP.',
+    'imageTooBig' => 'That image is :size MB, and the limit is :limit MB. Choose a smaller one.',
     'fileChosen' => 'Image chosen: :name',
     'fileCleared' => 'Choice cleared. The saved image stays.',
     'currentImage' => 'Current image',

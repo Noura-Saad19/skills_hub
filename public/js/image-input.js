@@ -15,6 +15,12 @@
  *    broken thumbnail. The pick stays on the input either way, so the form still
  *    posts the file the person chose.
  *
+ * 2b. A file over the size the server accepts is refused here, with the size and
+ *    the limit in the sentence. The limit comes from the field, which reads it
+ *    from the same constant the validation rule does, so a 3 MB photo is answered
+ *    at once instead of uploading for a minute to be refused. The server still
+ *    decides: with the script off the form posts and the rule answers.
+ *
  * 3. Clearing puts the field back to the image already saved, if there is one,
  *    and forgets the blob URL rather than leaking it.
  *
@@ -54,6 +60,8 @@
             chosen: root.getAttribute('data-msg-chosen') || '',
             cleared: root.getAttribute('data-msg-cleared') || '',
             notImage: root.getAttribute('data-msg-not-image') || '',
+            tooBig: root.getAttribute('data-msg-too-big') || '',
+            maxBytes: parseInt(root.getAttribute('data-max-bytes'), 10) || 0,
             savedSrc: '',
             savedName: '',
             objectUrl: null
@@ -112,6 +120,11 @@
         field.error.hidden = !text;
     }
 
+    /* one decimal, the way the limit reads in the hint beside the field */
+    function megabytes(bytes) {
+        return Math.round((bytes / 1048576) * 10) / 10;
+    }
+
     function defaultLabel(field) {
         return field.label ? (field.label.getAttribute('data-default') || field.label.textContent) : '';
     }
@@ -151,6 +164,27 @@
             field.input.value = '';
             fail(field, field.notImage);
             say(field, field.notImage);
+            return;
+        }
+
+        // too large to be accepted: say the size and the limit now, and keep the
+        // field on the picture that is already saved
+        if (field.maxBytes && file.size > field.maxBytes) {
+            release(field);
+            show(field, field.savedSrc, field.savedName);
+
+            if (field.label) {
+                field.label.textContent = defaultLabel(field);
+            }
+
+            field.input.value = '';
+
+            var tooBig = field.tooBig
+                .replace(':size', megabytes(file.size))
+                .replace(':limit', megabytes(field.maxBytes));
+
+            fail(field, tooBig);
+            say(field, tooBig);
             return;
         }
 

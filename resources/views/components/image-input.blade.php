@@ -29,7 +29,9 @@
      data-image-id="{{ $id }}"
      data-msg-chosen="{{ __('admin.fileChosen') }}"
      data-msg-cleared="{{ __('admin.fileCleared') }}"
-     data-msg-not-image="{{ __('admin.notAnImage') }}">
+     data-msg-not-image="{{ __('admin.notAnImage') }}"
+     data-msg-too-big="{{ __('admin.imageTooBig') }}"
+     data-max-bytes="{{ \App\Services\RasterUpload::MAX_KILOBYTES * 1024 }}">
     <label for="{{ $id }}">{{ $label }} @if($required)<span class="text-danger" aria-hidden="true">*</span>@endif</label>
 
     <div class="custom-file">
