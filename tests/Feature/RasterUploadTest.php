@@ -15,7 +15,7 @@ class RasterUploadTest extends TestCase
         $previous = public_path();
         $root = sys_get_temp_dir().'/skills-upload-'.Str::uuid();
         File::makeDirectory($root.'/uploads', 0700, true);
-        $this->app->instance('path.public', $root);
+        $this->app->usePublicPath($root);
         try {
             $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aGd0AAAAASUVORK5CYII=');
             $first = RasterUpload::store(UploadedFile::fake()->createWithContent('sample.png', $png));
@@ -24,7 +24,7 @@ class RasterUploadTest extends TestCase
             $this->assertStringEndsWith('.png', $first);
             $this->assertSame($png, file_get_contents($root.'/uploads/'.$first));
         } finally {
-            $this->app->instance('path.public', $previous);
+            $this->app->usePublicPath($previous);
             File::deleteDirectory($root);
         }
     }

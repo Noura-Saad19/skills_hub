@@ -336,7 +336,7 @@ class DemoModeTest extends TestCase
         file_put_contents($root.'/uploads/skill1.jpg', 'shipped');
         file_put_contents($root.'/uploads/1661964464.png', 'shipped');
         file_put_contents($root.'/uploads/.htaccess', 'deny');
-        $this->app->instance('path.public', $root);
+        $this->app->usePublicPath($root);
 
         try {
             $this->artisan('skills-hub:demo-seed')->assertExitCode(0);
@@ -361,7 +361,7 @@ class DemoModeTest extends TestCase
             $this->assertFileExists($root.'/uploads/demo/demo-skill.jpg', 'the demo picture stays');
             $this->assertFileExists($root.'/uploads/.htaccess', 'the uploads rules stay');
         } finally {
-            $this->app->instance('path.public', $previous);
+            $this->app->usePublicPath($previous);
             File::deleteDirectory($root);
         }
 
