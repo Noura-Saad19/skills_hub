@@ -101,6 +101,8 @@ The app is on Laravel 12 and `composer audit` reports no advisories. It is still
 
 How the exam flow, the pages, the uploads and the API tokens actually work is in [docs/implementation-notes.md](docs/implementation-notes.md).
 
+A deploy goes back the same way it came: the live install is a git checkout plus a `composer install`, so [docs/rolling-back.md](docs/rolling-back.md) is the whole procedure, and no release tarball is kept.
+
 ## Demo accounts (DEMO_MODE)
 
 With `DEMO_MODE=true` the login page carries a **Demo accounts** box that signs you in as a seeded demo account with one click, no password to type. There are two: a student and an admin.
