@@ -54,7 +54,7 @@
                                     <tbody>
                                     @forelse($messages as $message)
                                         <tr>
-                                            <td>{{$loop->iteration}}</td>
+                                            <td>{{$messages->firstItem() + $loop->index}}</td>
                                             <td>
                                                 @if($message->isUnread())
                                                     <span class="badge badge-info" data-unread-message="{{ $message->id }}">@lang('admin.newMessage')</span>

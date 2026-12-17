@@ -55,7 +55,7 @@
                                     <tbody>
                                     @forelse($cats as $cat)
                                         <tr>
-                                            <td>{{$loop->iteration}}</td>
+                                            <td>{{$cats->firstItem() + $loop->index}}</td>
                                             <td>{{$cat->name('en')}}</td>
                                             <td>{{$cat->name('ar')}}</td>
                                             <td data-row-status data-label-yes="{{ __('admin.yes') }}" data-label-no="{{ __('admin.no') }}">

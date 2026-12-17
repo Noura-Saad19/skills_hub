@@ -53,7 +53,7 @@
                                     <tbody>
                                     @forelse($admins as $admin)
                                         <tr>
-                                            <td>{{$loop->iteration}}</td>
+                                            <td>{{$admins->firstItem() + $loop->index}}</td>
                                             <td>{{$admin->name}}</td>
                                             <td>{{$admin->email}}</td>
                                             <td>{{ trans()->has('admin.roles.' . optional($admin->role)->name) ? __('admin.roles.' . optional($admin->role)->name) : optional($admin->role)->name }}</td>

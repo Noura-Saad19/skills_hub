@@ -63,7 +63,7 @@
                                     <tbody>
                                     @forelse($exams as $exam)
                                         <tr>
-                                            <td>{{$loop->iteration}}</td>
+                                            <td>{{$exams->firstItem() + $loop->index}}</td>
                                             <td>{{$exam->name('en')}}</td>
                                             <td>{{$exam->name('ar')}}</td>
                                             <td>
@@ -110,7 +110,15 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="8" class="text-center">@lang('admin.noExams')</td>
+                                            <td colspan="8" class="text-center">
+                                                {{-- an empty list is two different things: no exams at
+                                                     all, or a search that matched nothing --}}
+                                                @if(!empty($search))
+                                                    @lang('admin.noExamsMatch', ['term' => $search])
+                                                @else
+                                                    @lang('admin.noExams')
+                                                @endif
+                                            </td>
                                         </tr>
                                     @endforelse
                                     </tbody>

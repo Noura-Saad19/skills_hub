@@ -52,7 +52,7 @@
                                     <tbody>
                                     @forelse($students as $student)
                                         <tr>
-                                            <td>{{$loop->iteration}}</td>
+                                            <td>{{$students->firstItem() + $loop->index}}</td>
                                             <td>{{$student->name}}</td>
                                             <td>{{$student->email}}</td>
                                             <td>   @if($student->email_verified_at !==null)
