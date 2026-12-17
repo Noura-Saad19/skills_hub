@@ -89,6 +89,7 @@ class DemoSeeder extends Seeder
                 // not use it up for the next one; the local fixtures keep the
                 // default of one
                 'attempts_allowed' => config('demo.enabled') ? 10 : 1,
+                'lock_after_pass' => ! config('demo.enabled'),
                 'active' => true,
             ]);
 

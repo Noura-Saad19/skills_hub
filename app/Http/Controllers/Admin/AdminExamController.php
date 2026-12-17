@@ -69,6 +69,7 @@ class AdminExamController extends Controller
             'duration_mins' => 'required|integer|min:1',
             'attempts_allowed' => 'required|integer|min:1|max:10',
             'passing_score' => 'required|integer|min:0|max:100',
+            'lock_after_pass' => 'sometimes|filled|boolean',
 
         ]);
 
@@ -90,6 +91,7 @@ class AdminExamController extends Controller
             'duration_mins' => $request->duration_mins,
             'attempts_allowed' => $request->input('attempts_allowed', 1),
             'passing_score' => $request->input('passing_score', 60),
+            'lock_after_pass' => $request->boolean('lock_after_pass', true),
             'desc' => json_encode([
                 'en' => $request->desc_en,
                 'ar' => $request->desc_ar,
@@ -175,6 +177,7 @@ class AdminExamController extends Controller
             'duration_mins' => 'required|integer|min:1',
             'attempts_allowed' => 'nullable|integer|min:1|max:10',
             'passing_score' => 'nullable|integer|min:0|max:100',
+            'lock_after_pass' => 'sometimes|filled|boolean',
 
         ]);
 
@@ -222,6 +225,7 @@ class AdminExamController extends Controller
             'duration_mins' => $request->duration_mins,
             'attempts_allowed' => $request->input('attempts_allowed', $exam->attempts_allowed),
             'passing_score' => $request->input('passing_score', $exam->passing_score),
+            'lock_after_pass' => $request->boolean('lock_after_pass', $exam->lock_after_pass),
             'desc' => json_encode([
                 'en' => $request->desc_en,
                 'ar' => $request->desc_ar,

@@ -48,7 +48,8 @@ class ExamAttempts
             // expiry row, and that one keeps its message and its refusal.
             $abandoned = $state['state'] === 'abandoned';
 
-            if ($state['state'] === 'ready' || $abandoned || $this->mayRetry($exam, $attempt)) {
+            // Ready covers an explicit admin reopen, which remains an override.
+            if ($state['state'] === 'ready' || $abandoned || $this->mayRetry($exam, $attempt, $state)) {
                 return $this->begin($attempt, $exam);
             }
 
@@ -96,7 +97,7 @@ class ExamAttempts
                 $state = ['state' => $exam->questions()->exists() ? 'expired' : 'abandoned'];
             }
             $canStart = in_array($state['state'], ['ready', 'open', 'abandoned'], true)
-                || ($attempt !== null && $this->mayRetry($exam, $attempt));
+                || ($attempt !== null && $this->mayRetry($exam, $attempt, $state));
 
             return ['state' => $state['state'], 'can_start' => $canStart] + $state;
         });
@@ -305,6 +306,7 @@ class ExamAttempts
             'attempts_used' => (int) $attempt->attempts_used,
             'attempts_allowed' => $this->allowed($exam),
             'admin_closed' => false, 'time_up' => true,
+            'retake_locked' => $this->retakeLocked($exam, $scored['score']),
         ];
     }
 
@@ -396,9 +398,15 @@ class ExamAttempts
      * An attempt the admin closed does not count as a spent one: it is a hold,
      * and it stays one until the admin reopens it.
      */
-    private function mayRetry(Exam $exam, object $attempt): bool
+    private function mayRetry(Exam $exam, object $attempt, array $state): bool
     {
-        return ! $attempt->admin_closed && (int) $attempt->attempts_used < $this->allowed($exam);
+        return ! $attempt->admin_closed && ! ($state['retake_locked'] ?? false)
+            && (int) $attempt->attempts_used < $this->allowed($exam);
+    }
+
+    private function retakeLocked(Exam $exam, $score): bool
+    {
+        return $exam->lock_after_pass && $exam->isPassingScore($score);
     }
 
     private function allowed(Exam $exam): int
@@ -462,6 +470,7 @@ class ExamAttempts
                 'attempts_allowed' => $this->allowed($exam),
                 'admin_closed' => (bool) $attempt->admin_closed,
                 'time_up' => (bool) ($attempt->time_up ?? false),
+                'retake_locked' => $this->retakeLocked($exam, $attempt->score),
             ];
         }
         $remaining = $this->remaining($exam, $attempt->started_at);

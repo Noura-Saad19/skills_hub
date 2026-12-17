@@ -101,6 +101,78 @@ class ExamAttemptsAllowedTest extends TestCase
         $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/show/1');
     }
 
+    public function test_pass_locks_self_service_retake_by_default_in_web_and_api(): void
+    {
+        $exam = Exam::findOrFail(1);
+        $this->assertTrue($exam->lock_after_pass);
+        $exam->update(['attempts_allowed' => 3]);
+        $student = $this->makeUser('student');
+
+        $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/questions/1');
+        $this->post('/exams/submit/1', ['answers' => [1 => 2, 2 => 3, 3 => 1]])->assertRedirect('/exams/result/1');
+        $this->post('/exams/start/1')->assertRedirect('/exams/show/1');
+        $this->get('/exams/show/1')->assertOk()->assertSee(__('web.examPassRequiresAdmin'))
+            ->assertDontSee('exams/start/1', false);
+        $this->get('/exams/result/1')->assertOk()->assertDontSee(__('web.keyAfterLastAttempt'));
+
+        Sanctum::actingAs($student);
+        $this->postJson('/api/exams/start/1')->assertStatus(409)->assertJsonPath('state', 'submitted');
+        $this->assertDatabaseHas('exam_user', [
+            'user_id' => $student->id, 'exam_id' => 1, 'score' => 100, 'attempts_used' => 1,
+        ]);
+    }
+
+    public function test_a_pass_on_timeout_locks_the_next_start_even_when_that_request_grades_it(): void
+    {
+        Exam::findOrFail(1)->update(['attempts_allowed' => 3]);
+        $student = $this->makeUser('student');
+        $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/questions/1');
+        $this->postJson('/exams/answer/1', ['question_id' => 1, 'choice' => 2])->assertOk();
+        $this->postJson('/exams/answer/1', ['question_id' => 2, 'choice' => 3])->assertOk();
+        $this->travel(11)->minutes();
+
+        $this->post('/exams/start/1')->assertRedirect('/exams/show/1');
+        $this->get('/exams/show/1')->assertOk()->assertSee(__('web.examPassRequiresAdmin'));
+        $this->assertDatabaseHas('exam_user', [
+            'user_id' => $student->id, 'exam_id' => 1, 'status' => 'closed', 'time_up' => true, 'attempts_used' => 1,
+        ]);
+    }
+
+    public function test_admin_reopen_overrides_the_pass_lock_for_exactly_one_attempt(): void
+    {
+        Exam::findOrFail(1)->update(['attempts_allowed' => 3]);
+        $student = $this->makeUser('student');
+        $this->actingAs($student)->post('/exams/start/1');
+        $this->post('/exams/submit/1', ['answers' => [1 => 2, 2 => 3, 3 => 1]]);
+
+        $url = '/dashboard/students/open-exam/'.$student->id.'/1';
+        $this->post($url)->assertNotFound();
+        $this->actingAs($this->makeUser('admin'))->post($url)->assertRedirect();
+        $this->assertDatabaseHas('exam_user', [
+            'user_id' => $student->id, 'exam_id' => 1, 'score' => 100, 'attempts_used' => 2,
+            'status' => 'opened', 'started_at' => null, 'review' => null,
+        ]);
+
+        $this->actingAs($student)->post('/exams/start/1')->assertRedirect('/exams/questions/1');
+        $this->assertDatabaseHas('exam_user', [
+            'user_id' => $student->id, 'exam_id' => 1, 'score' => null, 'attempts_used' => 3,
+        ]);
+        $this->post('/exams/submit/1', ['answers' => [1 => 3]]);
+        $this->post('/exams/start/1')->assertRedirect('/exams/show/1');
+    }
+
+    public function test_an_exam_with_the_pass_lock_off_allows_a_retake_after_pass_within_its_cap(): void
+    {
+        Exam::findOrFail(1)->update(['attempts_allowed' => 2, 'lock_after_pass' => false]);
+        $student = $this->makeUser('student');
+        Sanctum::actingAs($student);
+        $this->postJson('/api/exams/start/1')->assertOk();
+        $this->postJson('/api/exams/submit/1', ['answers' => [1 => 2, 2 => 3, 3 => 1]])->assertOk()->assertJsonPath('score', 100);
+        $this->postJson('/api/exams/start/1')->assertOk();
+        $this->postJson('/api/exams/submit/1', ['answers' => [1 => 2, 2 => 3, 3 => 1]])->assertOk();
+        $this->postJson('/api/exams/start/1')->assertStatus(409);
+    }
+
     public function test_the_admin_form_sets_the_allowance_and_refuses_a_zero(): void
     {
         $exam = Exam::findOrFail(1);
@@ -125,5 +197,15 @@ class ExamAttemptsAllowedTest extends TestCase
         // a form that does not carry the field leaves the setting alone
         $this->actingAs($admin)->post('/dashboard/exams/update/'.$exam->id, $payload);
         $this->assertSame(3, (int) $exam->fresh()->attempts_allowed);
+
+        $this->actingAs($admin)->post('/dashboard/exams/update/'.$exam->id, $payload + ['lock_after_pass' => 'nope'])
+            ->assertSessionHasErrors('lock_after_pass');
+        $this->assertTrue($exam->fresh()->lock_after_pass);
+        $this->post('/dashboard/exams/update/'.$exam->id, $payload + ['lock_after_pass' => '0'])->assertRedirect();
+        $this->assertFalse($exam->fresh()->lock_after_pass);
+        $this->post('/dashboard/exams/update/'.$exam->id, $payload)->assertRedirect();
+        $this->assertFalse($exam->fresh()->lock_after_pass);
+        $this->post('/dashboard/exams/update/'.$exam->id, $payload + ['lock_after_pass' => '1'])->assertRedirect();
+        $this->assertTrue($exam->fresh()->lock_after_pass);
     }
 }

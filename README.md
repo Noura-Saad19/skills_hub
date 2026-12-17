@@ -25,12 +25,22 @@ names and the picture each skill carries.*
 
 - Registration with email verification, login, and password reset.
 - Catalogue of categories and skills, with search and a category filter.
-- Timed exams: several attempts, an answer saved as soon as it is picked, an in-page confirmation before leaving.
+- Timed exams with saved answers and [exam attempt rules](#exam-attempts-and-retakes) that admins can set per exam.
 - Result page with score, pass mark, time taken and a per-question review.
 - Admin dashboard for categories, skills, exams and questions, with image uploads and a breadcrumb back to the dashboard on every page.
 - Contact messages with an email reply and an unread count in the sidebar.
 - A JSON API with Sanctum tokens the user can list and revoke.
 - Arabic and English throughout, switchable per visitor.
+
+## Exam attempts and retakes
+
+An attempt is one timed sitting for one student on one exam. Selecting **Start exam** uses an attempt. Leaving the page and returning continues that same attempt, and the timer keeps running. If the timer runs out, the exam grades the answers saved so far.
+
+Each exam allows one attempt by default. An admin can set **Attempts allowed** to anywhere from 1 to 10 when creating or editing an exam under **Dashboard → Exams**. **Block self-service retakes after a pass** is on by default. It keeps a passing result from being replaced by an unnecessary retake and stops students from repeating an exam they have already passed. If the admin turns it off, students can use any attempts they still have after passing.
+
+If something went wrong, an admin can grant one more try, even after a pass. Go to **Dashboard → Students**, open that student's scores, and use the unlock button next to the exam.
+
+The public demo uses one shared student account. Its sample exam allows 10 attempts and leaves the after-pass restriction off so the next visitor can still try it. The scheduled command is `php artisan skills-hub:demo-reset`. The default interval is 10 minutes; set `DEMO_RESET_MINUTES` to match the host’s schedule. A successful reset clears all used attempts and rebuilds the sample exam with the same settings. If someone is still taking an exam, the reset waits for the next scheduled run.
 
 ## Stack
 
@@ -92,7 +102,7 @@ Every value below lives in `.env`. After changing one, run `php artisan config:c
 | `SANCTUM_EXPIRATION` | Minutes an API token stays valid. Default 43200, thirty days; `null` turns expiry off. |
 | `DEMO_MODE` | `true` closes sign-up and password recovery, creates two demo accounts and offers them as one-click sign-in on the login page. Off by default. |
 | `DEMO_STUDENT_EMAIL`, `DEMO_STUDENT_PASSWORD`, `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | The accounts the demo login offers and the seeder creates. |
-| `DEMO_RESET_MINUTES` | How often the host runs `skills-hub:demo-reset`, in minutes. Only printed on the exam page so a visitor knows the samples are replaced on a clock; change it when the cron entry changes. Default 10. |
+| `DEMO_RESET_MINUTES` | The reset interval shown in the demo, in minutes. This setting does not schedule the command. Set the host to run `php artisan skills-hub:demo-reset` at the same interval. Default 10. |
 | `APP_DEBUG` | `true` shows stack traces in the browser. On locally, off on any host others can reach. |
 
 A demo is reset with `php artisan skills-hub:demo-reset`: it empties the content, attempts, messages and users, seeds the sample content again, and deletes uploaded pictures. It refuses to run unless `DEMO_MODE` is on, and it stands aside for one run while a visitor is still sitting an exam, so nobody loses an attempt to the clock. The exam page says how often the reset runs.

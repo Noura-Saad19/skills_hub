@@ -37,6 +37,7 @@ class ExamController extends Controller
             'exam' => $exam,
             'attemptState' => $state['state'],
             'canViewStartBtn' => $state['can_start'],
+            'retakeLocked' => $state['retake_locked'] ?? false,
         ]);
     }
 
@@ -175,9 +176,8 @@ class ExamController extends Controller
 
         $review = $attempts->review($request->user(), $exam);
         $score = (float) $state['score'];
-        // an attempt the admin closed is not one the student can spend, so it
-        // counts as nothing left
-        $attemptsLeft = ($state['admin_closed'] ?? false)
+        // Only attempts the student can start without an admin count as left.
+        $attemptsLeft = ($state['admin_closed'] ?? false) || ($state['retake_locked'] ?? false)
             ? 0
             : max(0, (int) $state['attempts_allowed'] - (int) $state['attempts_used']);
 
@@ -185,7 +185,7 @@ class ExamController extends Controller
             'exam' => $exam,
             'result' => [
                 'score' => $score,
-                'passed' => $score >= (int) $exam->passing_score,
+                'passed' => $exam->isPassingScore($score),
                 'passing_score' => (int) $exam->passing_score,
                 'correct' => $review['correct'] ?? null,
                 'wrong' => $review['wrong'] ?? null,

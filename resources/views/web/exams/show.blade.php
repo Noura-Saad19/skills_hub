@@ -104,6 +104,8 @@
                             <p>{{ $attemptMessages[$attemptState] }}</p>
                             @if($canViewStartBtn && !$attemptRunning)
                                 <p>{{ __('web.examRetryAvailable') }}</p>
+                            @elseif($retakeLocked)
+                                <p>{{ __('web.examPassRequiresAdmin') }}</p>
                             @elseif(!$canViewStartBtn)
                                 <p>{{ __('web.examAskAdminToReopen') }}</p>
                             @endif
