@@ -28,6 +28,7 @@
     <link type="text/css" rel="stylesheet" href="{{asset('web/css/buttons.css')}}"/>
     @if(config('demo.enabled'))
         <link type="text/css" rel="stylesheet" href="{{asset('css/demo-banner.css')}}"/>
+        <script defer src="{{asset('js/demo-countdown.js')}}"></script>
     @endif
     @if(app()->getLocale() == 'ar')
         <!-- RTL shim, Arabic only -->

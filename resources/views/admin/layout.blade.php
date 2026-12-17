@@ -21,6 +21,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <link rel="stylesheet" href="{{asset('css/searchable-select.css')}}">
     @if(config('demo.enabled'))
         <link rel="stylesheet" href="{{asset('css/demo-banner.css')}}">
+        <script defer src="{{asset('js/demo-countdown.js')}}"></script>
     @endif
     @if(app()->getLocale() == 'ar')
         <!-- RTL overrides, Arabic only -->
