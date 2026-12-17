@@ -34,12 +34,12 @@ class AdminImageLifecycleTest extends TestCase
         $this->previousPublic = public_path();
         $this->root = sys_get_temp_dir().'/skills-images-'.Str::uuid();
         File::makeDirectory($this->root.'/uploads', 0700, true);
-        $this->app->instance('path.public', $this->root);
+        $this->app->usePublicPath($this->root);
     }
 
     protected function tearDown(): void
     {
-        $this->app->instance('path.public', $this->previousPublic);
+        $this->app->usePublicPath($this->previousPublic);
         File::deleteDirectory($this->root);
 
         parent::tearDown();
