@@ -20,7 +20,7 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 8. **Start** posts to `/exams/start/{id}`. This creates the attempt row in `exam_user` and forwards to `/exams/questions/{id}`. The questions page requires an open attempt. The server stores the timer, so reloading does not restart it.
 9. **Answer** the questions, one radio group per question. Each pick is kept on the server as it is made, so a closed tab or a dropped connection does not cost the attempt, and the picks are drawn back when the page is opened again. The form is still what is graded: nothing is scored until it is submitted.
 10. **Leave and come back.** The way out of the questions page is a link that says the timer keeps running and the answers are saved. There is no control that cancels an attempt. Coming back to `/exams/show/{id}` shows the attempt in progress with a **Continue exam** button, and the clock has kept running.
-11. **Score.** The percentage is calculated, saved on the attempt row with the minutes taken and the review, and shown on `/exams/result/{id}`: the score as a percentage and as a fraction, pass or fail against the exam's passing mark, the minutes used out of the minutes allowed, the attempt number out of the attempts allowed, and every question with the option picked. The right option shows once no attempt is left. A submitted attempt can only be reopened by an admin.
+11. **Score.** The percentage is calculated, saved on the attempt row with the minutes taken and the review, and shown on `/exams/result/{id}`: the score as a percentage and as a fraction, pass or fail against the exam's passing mark, the minutes used out of the minutes allowed, the attempt number out of the attempts allowed, and every question with the option picked. The right option shows once no attempt is left. An admin can reopen a submitted attempt. Students can start again on their own only if they have attempts left and the exam does not block them after a pass.
 12. **Profile** at `/profile` lists every exam the student took with its score and time.
 
 ### Admin walkthrough
@@ -29,7 +29,7 @@ Skills Hub is a catalogue: categories hold skills, skills hold exams, and a stud
 2. `/dashboard` itself is a placeholder page; the work happens in the menu items below.
 3. **Categories** at `/dashboard/categories`: add a category in a modal (English and Arabic name), edit it, toggle it active or inactive (inactive categories disappear from the menu), delete it.
 4. **Skills** at `/dashboard/skills`: the same, plus an image. A skill belongs to a category.
-5. **Exams** at `/dashboard/exams`: list, create, edit, delete, toggle active. Creating an exam at `/dashboard/exams/create` asks for English and Arabic name and description, an image, the skill, the number of questions, difficulty (1-5), duration, attempts allowed and the passing mark (60 by default); it then sends you straight to `/dashboard/exams/create-questions/{id}` to add the questions one by one. A new exam is saved **inactive**. Public listings and detail pages require the exam, skill and category to be active. Editing an exam leaves its visibility alone: turning it on and off is the toggle on the list.
+5. **Exams** at `/dashboard/exams`: list, create, edit, delete, toggle active. Creating an exam at `/dashboard/exams/create` asks for English and Arabic name and description, an image, the skill, the number of questions, difficulty (1-5), duration, attempts allowed, the default-on block on retaking after a pass, and the passing mark (60 by default); it then sends you straight to `/dashboard/exams/create-questions/{id}` to add the questions one by one. A new exam is saved **inactive**. Public listings and detail pages require the exam, skill and category to be active. Editing an exam leaves its visibility alone: turning it on and off is the toggle on the list.
 6. **Students** at `/dashboard/students`: every user with the student role. "Show scores" at `/dashboard/students/show-scores/{id}` lists that student's exams with score, minutes and status, and has a button to close or re-open each one.
 7. **Messages** at `/dashboard/messages`: contact-form submissions. Open one and reply, which emails the address the visitor typed.
 8. **Admins** at `/dashboard/admins` (super admin only): create an admin or super admin, promote, demote, delete.
@@ -131,15 +131,18 @@ page cancels one.
 The exam form sets it (1 to 10), and it is enforced in `ExamAttempts::start()`:
 a student with no attempt left is sent back to the exam page instead of into a
 second one. The count lives in `exam_user.attempts_used` and goes up each time
-an attempt begins.
+an attempt begins. A per-exam setting blocks student-initiated retakes after a
+pass by default, including when a timeout earns a passing score. The shared
+demo seeds the sample exam with 10 attempts and the setting off.
 
 The admin stays the only one who ends or reopens an attempt:
 
 - **Close** sets `admin_closed` and the row goes to `closed`. That is a hold, not
   a spent attempt: a start is refused whatever the allowance is.
-- **Reopen** puts the row back to `opened` with no start time, clears the score
-  and the kept answers, and sets the count one below the allowance, so the
-  student gets exactly one more attempt and then needs the admin again.
+- **Reopen** is an explicit admin override, including after a pass. It puts the
+  row back to `opened` with no start time, clears the review and saved answers,
+  and sets the count one below the allowance. The previous score stays on the
+  row until the next attempt starts, which clears it and consumes the new slot.
 
 ### The passing mark
 

@@ -107,6 +107,15 @@
                                     </div>
                                 </div>
                                 <div class="form-group">
+                                    <input type="hidden" name="lock_after_pass" value="0">
+                                    <div class="form-check">
+                                        <input id="edit-lock-after-pass" type="checkbox" class="form-check-input" name="lock_after_pass"
+                                               value="1" aria-describedby="edit-lock-after-pass-hint" @checked(old('lock_after_pass', $exam->lock_after_pass))>
+                                        <label for="edit-lock-after-pass" class="form-check-label">@lang('admin.lockAfterPass')</label>
+                                    </div>
+                                    <small id="edit-lock-after-pass-hint" class="form-text text-muted">@lang('admin.lockAfterPassHint')</small>
+                                </div>
+                                <div class="form-group">
                                     <label for="edit-desc-en">@lang('admin.descriptionEn') <span class="text-danger" aria-hidden="true">*</span></label>
                                     <textarea id="edit-desc-en" rows="5" class="form-control" name="desc_en" required>{{ old('desc_en', $exam->desc('en')) }}</textarea>
                                 </div>

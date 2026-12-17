@@ -81,6 +81,7 @@ return [
     'examAttemptAbandoned' => 'The demo content was rebuilt while this attempt was open, so its questions are gone. The attempt is closed without a score, and you can start a new one.',
     'examStateOpen' => 'You have an attempt in progress. Continue where you stopped; the clock keeps running while you are away.',
     'examRetryAvailable' => 'You have another attempt available for this exam.',
+    'examPassRequiresAdmin' => 'You passed this exam. Only an administrator can reopen it.',
     'examAskAdminToReopen' => 'To try again, ask an administrator to reopen the exam.',
     'continueExamBtn' => 'Continue exam',
     'attemptsAllowed' => 'Attempts allowed',

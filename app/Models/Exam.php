@@ -14,6 +14,13 @@ class Exam extends Model
         'created_at',
         'updated_at',
     ];
+    protected $casts = ['lock_after_pass' => 'boolean'];
+
+    public function isPassingScore($score): bool
+    {
+        return $score !== null && (float) $score >= (int) $this->passing_score;
+    }
+
     public function skill(){
         return $this->belongsTo(Skill::class);
     }

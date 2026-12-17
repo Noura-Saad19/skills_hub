@@ -162,6 +162,8 @@ return [
     'attemptsAllowed' => 'Attempts allowed',
     'passingScore' => 'Passing mark (%)',
     'passingScoreHint' => 'The score a student has to reach to pass. Defaults to 60.',
+    'lockAfterPass' => 'Block self-service retakes after a pass',
+    'lockAfterPassHint' => 'A student who passes cannot start again on their own. An administrator can still reopen the exam.',
     'attemptsAllowedHint' => 'How many times a student may take this exam. 1 means a single attempt, and an administrator can always reopen one.',
     'descriptionEn' => 'Description (en)',
     'descriptionAr' => 'Description (ar)',

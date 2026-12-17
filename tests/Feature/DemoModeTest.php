@@ -244,13 +244,15 @@ class DemoModeTest extends TestCase
         $this->assertTrue(Hash::check('changed-by-the-visitor', $student->fresh()->password), 'the changed password was kept');
     }
 
-    public function test_the_demo_exam_allows_more_than_one_attempt(): void
+    public function test_the_shared_demo_exam_seeds_ten_attempts_with_the_pass_lock_off(): void
     {
         config(['demo.enabled' => true]);
 
         $this->artisan('skills-hub:demo-seed')->assertExitCode(0);
 
-        $this->assertGreaterThan(1, (int) Exam::firstOrFail()->attempts_allowed, 'a visitor does not use the exam up for the next one');
+        $exam = Exam::firstOrFail();
+        $this->assertSame(10, (int) $exam->attempts_allowed);
+        $this->assertFalse($exam->lock_after_pass);
     }
 
     public function test_the_banner_links_to_one_click_login_without_printing_credentials(): void
@@ -344,6 +346,8 @@ class DemoModeTest extends TestCase
             // what a week of strangers leaves behind
             $student = User::where('email', config('demo.accounts.student.email'))->firstOrFail();
             $student->forceFill(['password' => Hash::make('changed-by-the-visitor')])->save();
+            $student->exams()->attach(Exam::firstOrFail()->id, ['status' => 'closed', 'score' => 100, 'attempts_used' => 10]);
+            $this->assertDatabaseCount('exam_user', 1);
             User::forceCreate([
                 'name' => 'Visitor',
                 'email' => 'visitor@example.test',
@@ -369,6 +373,9 @@ class DemoModeTest extends TestCase
         $this->assertSame(1, Cat::count());
         $this->assertSame(1, Skill::count());
         $this->assertSame(1, Exam::count());
+        $exam = Exam::firstOrFail();
+        $this->assertSame(10, (int) $exam->attempts_allowed);
+        $this->assertFalse($exam->lock_after_pass);
         $this->assertDatabaseCount('questions', 3);
         $this->assertDatabaseCount('exam_answers', 0);
         $this->assertDatabaseCount('exam_user', 0);
