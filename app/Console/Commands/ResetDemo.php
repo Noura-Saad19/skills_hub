@@ -75,15 +75,25 @@ class ResetDemo extends Command
 
         Schema::disableForeignKeyConstraints();
 
-        foreach (self::TABLES as $table) {
-            DB::table($table)->truncate();
+        // Emptying and re-seeding are one transaction, so no visitor can see the
+        // content half-rebuilt: an exam with no questions is what a page load
+        // during a reset used to find, and an attempt graded against it came back
+        // as an error. DELETE rather than TRUNCATE, because TRUNCATE commits
+        // implicitly and would end the transaction it is meant to be part of.
+        try {
+            DB::transaction(function () {
+                foreach (self::TABLES as $table) {
+                    DB::table($table)->delete();
+                }
+
+                // the accounts come back from the same seeder, with the passwords
+                // and roles from config/demo.php, so a changed password cannot
+                // lock it
+                $this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
+            });
+        } finally {
+            Schema::enableForeignKeyConstraints();
         }
-
-        Schema::enableForeignKeyConstraints();
-
-        // the accounts come back from the same seeder, with the passwords and
-        // roles from config/demo.php, so a changed password cannot lock it
-        $this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
 
         $files = $this->clearUploads();
 
