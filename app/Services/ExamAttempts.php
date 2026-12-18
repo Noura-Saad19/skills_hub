@@ -6,6 +6,10 @@ use App\Models\Exam;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
+use App\Notifications\AttemptGradedAfterTime;
+use App\Notifications\ExamClosedOnTime;
+use App\Notifications\ExamSubmitted;
+use App\Support\NotificationAudience;
 
 /**
  * The attempt lifecycle for one student and one exam.
@@ -168,7 +172,7 @@ class ExamAttempts
 
     public function grade(User $student, Exam $exam, array $answers, bool $withWebReview = false): array
     {
-        return $this->locked($student, $exam, function ($attempt) use ($exam, $answers, $withWebReview) {
+        return $this->locked($student, $exam, function ($attempt) use ($student, $exam, $answers, $withWebReview) {
             $state = $this->state($exam, $attempt);
             if ($state['state'] !== 'open') {
                 return $state;
@@ -198,6 +202,16 @@ class ExamAttempts
             ]);
             // the answers were graded into the score, so the drafts are done
             $this->forgetAnswers($attempt->id);
+
+            // The bell: the admins are told a student handed an exam in, with the
+            // grade. Written inside the same transaction as the attempt, so a
+            // rolled-back attempt takes its notice with it; the push may leave
+            // before the commit, and the panel then reads the server, which is the
+            // only thing that knows what was really written.
+            NotificationAudience::send(
+                NotificationAudience::admins(),
+                new ExamSubmitted($student, $exam, $result['score'])
+            );
 
             return $withWebReview ? $result + ['review' => $document] : $result;
         });
@@ -297,6 +311,20 @@ class ExamAttempts
             'review' => json_encode($this->document($scored)),
         ]);
         $this->forgetAnswers($attempt->id);
+
+        // The bell, both sides of the same event: the student whose time ran out
+        // while they were away has seen no result page, and the admins want to know
+        // an attempt closed on its own. A student who hands the exam in is not told
+        // anything about the grade, because the result page already says it.
+        $student = \App\Models\User::find($attempt->user_id);
+
+        if ($student !== null) {
+            NotificationAudience::send($student, new AttemptGradedAfterTime($exam, $scored['score']));
+            NotificationAudience::send(
+                NotificationAudience::admins(),
+                new ExamClosedOnTime($student, $exam, $scored['score'])
+            );
+        }
 
         return [
             'state' => 'expired', 'score' => $scored['score'],

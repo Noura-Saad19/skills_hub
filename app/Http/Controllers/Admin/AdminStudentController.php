@@ -8,6 +8,8 @@ use App\Models\Role;
 use App\Services\ExamAttempts;
 use App\Models\User;
 use Illuminate\Http\Request;
+use App\Notifications\ExamReopened;
+use App\Support\NotificationAudience;
 
 class AdminStudentController extends Controller
 {
@@ -45,7 +47,14 @@ class AdminStudentController extends Controller
 
     public function openExam($studentId, $examId, ExamAttempts $attempts)
     {
-        $attempts->setAvailability($this->student($studentId), Exam::findOrFail($examId), true);
+        $student = $this->student($studentId);
+        $exam = Exam::findOrFail($examId);
+
+        $attempts->setAvailability($student, $exam, true);
+
+        // the bell: nothing else tells the student the door was opened again
+        NotificationAudience::send($student, new ExamReopened($exam));
+
         return back();
     }
 

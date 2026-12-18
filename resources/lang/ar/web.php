@@ -243,4 +243,10 @@ return[
     'writeReply' => 'اكتب ردًا…',
     'sendReply' => 'إرسال',
     'replyNotLiveYet' => 'الرد داخل المحادثة غير مُفعّل بعد: هذا هو الشكل الذي سيكون عليه، وإلى أن يُفعّل فإن رسالة جديدة من صفحة التواصل هي طريقة متابعة المحادثة.',
+
+    'notifications' => 'الإشعارات',
+    'markAllRead' => 'تعليم الكل كمقروء',
+    'noNotifications' => 'لا توجد إشعارات بعد.',
+    'showAllNotifications' => 'عرض كل الإشعارات',
+    'unreadNotifications' => ':count غير مقروء',
 ];

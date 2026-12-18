@@ -47,6 +47,18 @@ Route::middleware('lang')->group(function () {
     Route::post('/profile/update-password', [\App\Http\Controllers\Web\ProfileController::class, 'updatePassword'])
         ->middleware(['auth', 'verified', 'student']);
 
+    // the reader's own notices: the page, the panel's feed, marking them all read
+    // and opening one. Every query starts from the signed-in reader's relation,
+    // so nothing here can be pointed at somebody else.
+    Route::get('/notifications', [\App\Http\Controllers\Web\NotificationController::class, 'index'])
+        ->middleware(['auth', 'verified']);
+    Route::get('/notifications/feed', [\App\Http\Controllers\Web\NotificationController::class, 'feed'])
+        ->middleware(['auth', 'verified']);
+    Route::post('/notifications/read-all', [\App\Http\Controllers\Web\NotificationController::class, 'readAll'])
+        ->middleware(['auth', 'verified']);
+    Route::get('/notifications/open/{id}', [\App\Http\Controllers\Web\NotificationController::class, 'open'])
+        ->middleware(['auth', 'verified']);
+
     // every API token this account holds, cut off at once. No role in the
     // middleware: a student and an admin both reach it from their own profile.
     Route::post('/profile/tokens/revoke', [\App\Http\Controllers\Web\ApiTokenController::class, 'destroy'])
@@ -129,6 +141,11 @@ Route::prefix('dashboard')->middleware(['lang', 'auth', 'verified', 'can-enter-d
     // the site's own settings: its name, its two marks, its colour and the
     // contact details its footer and contact page print. An admin may change
     // them; a student never reaches the dashboard at all.
+    Route::get('/notifications', [\App\Http\Controllers\Admin\NotificationController::class, 'index']);
+    Route::get('/notifications/feed', [\App\Http\Controllers\Admin\NotificationController::class, 'feed']);
+    Route::post('/notifications/read-all', [\App\Http\Controllers\Admin\NotificationController::class, 'readAll']);
+    Route::get('/notifications/open/{id}', [\App\Http\Controllers\Admin\NotificationController::class, 'open']);
+
     Route::get('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'edit']);
     Route::post('/settings/update', [\App\Http\Controllers\Admin\SettingsController::class, 'update']);
 

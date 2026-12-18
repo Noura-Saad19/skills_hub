@@ -205,4 +205,7 @@ return [
     'visitor' => 'Visitor',
     'writeReply' => 'Write the answer the student will read on their own page and receive by email…',
     'replyGoesToInbox' => 'The answer is kept in the site and emailed to the address above.',
+
+    'notifications' => 'Notifications',
+    'allNotifications' => 'All notifications',
 ];

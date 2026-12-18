@@ -243,4 +243,10 @@ return [
     'writeReply' => 'Write a reply…',
     'sendReply' => 'Send',
     'replyNotLiveYet' => 'Replying inside the thread is not live yet: this is the shape it will take, and until then a new message from the contact page is how a conversation continues.',
+
+    'notifications' => 'Notifications',
+    'markAllRead' => 'Mark all as read',
+    'noNotifications' => 'No notifications yet.',
+    'showAllNotifications' => 'Show all notifications',
+    'unreadNotifications' => ':count unread',
 ];

@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Cat;
 use Illuminate\Http\Request;
+use App\Notifications\CategoryPublished;
+use App\Support\NotificationAudience;
 
 
 class AdminCatController extends Controller
@@ -24,7 +26,7 @@ class AdminCatController extends Controller
         ]);
 
         try {
-            Cat::create([
+            $cat = Cat::create([
                 'name' => json_encode([
                     'en' => $request->name_en,
                     'ar' => $request->name_ar,
@@ -37,6 +39,9 @@ class AdminCatController extends Controller
 
             return back()->withInput()->with('msg', __('admin.rowNotSaved'));
         }
+
+        // the bell: a new category is news to every student
+        NotificationAudience::send(NotificationAudience::students(), new CategoryPublished($cat));
 
         $request->session()->flash('msg', __('admin.rowAdded'));
 

@@ -30,6 +30,8 @@
     <link type="text/css" rel="stylesheet" href="{{asset('css/form-busy.css')}}"/>
     <!-- button states: fixes the danger button's unreadable pressed colour -->
     <link type="text/css" rel="stylesheet" href="{{asset('web/css/buttons.css')}}"/>
+    <!-- the bell and the panel it opens -->
+    <link type="text/css" rel="stylesheet" href="{{asset('css/notifications.css')}}"/>
     @if(config('demo.enabled'))
         <link type="text/css" rel="stylesheet" href="{{asset('css/demo-banner.css')}}"/>
         <script defer src="{{asset('js/demo-countdown.js')}}"></script>
@@ -78,6 +80,13 @@
                 <span></span>
             </button>
             <!-- /Mobile toggle -->
+
+            {{-- On a phone the menu collapses into that button, so the bell is
+                 placed beside it rather than inside the closed drawer: a notice
+                 you have to open a menu to find is a notice you miss. --}}
+            @auth
+                <div class="header-bell-mobile">@include('web.inc.notification-bell', ['variant' => 'web'])</div>
+            @endauth
 
         </div>
 
@@ -136,6 +145,9 @@
 <script src="{{asset('js/form-busy.js')}}"></script>
 
 <script  src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+{{-- the bell's panel: opens in place, refreshes itself, and closes on Escape or a
+     click outside it --}}
+<script src="{{asset('js/notification-menu.js')}}"></script>
 
 
 {{-- The public real-time notice is for signed-in students only: a guest gets no

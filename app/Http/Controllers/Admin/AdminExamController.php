@@ -10,6 +10,8 @@ use App\Models\Skill;
 use Dflydev\DotAccessData\Data;
 use Illuminate\Http\Request;
 use App\Services\RasterUpload;
+use App\Notifications\ExamPublished;
+use App\Support\NotificationAudience;
 
 class AdminExamController extends Controller
 {
@@ -152,6 +154,10 @@ class AdminExamController extends Controller
             'active' => 1,
         ]);
         event(new ExamAddedEvent($exam));
+
+        // the bell: every student who can sit it is told the exam exists, once the
+        // row and its questions are really there
+        NotificationAudience::send(NotificationAudience::students(), new ExamPublished($exam));
         return redirect(url("dashboard/exams"));
 
     }

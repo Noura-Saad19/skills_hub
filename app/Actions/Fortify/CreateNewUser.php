@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Laravel\Fortify\Contracts\CreatesNewUsers;
+use App\Notifications\StudentRegistered;
+use App\Support\NotificationAudience;
 
 class CreateNewUser implements CreatesNewUsers
 {
@@ -54,6 +56,9 @@ class CreateNewUser implements CreatesNewUsers
         ]);
         $student->role()->associate($studentRole);
         $student->save();
+
+        // the bell: the people who run the site are told an account was created
+        NotificationAudience::send(NotificationAudience::admins(), new StudentRegistered($student));
 
         return $student;
     }
