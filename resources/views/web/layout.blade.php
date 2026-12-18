@@ -30,6 +30,8 @@
     <link type="text/css" rel="stylesheet" href="{{asset('css/form-busy.css')}}"/>
     <!-- button states: fixes the danger button's unreadable pressed colour -->
     <link type="text/css" rel="stylesheet" href="{{asset('web/css/buttons.css')}}"/>
+    <!-- the phone drawer: a sheet that fits its content, with its own head and foot -->
+    <link type="text/css" rel="stylesheet" href="{{ \App\Support\Asset::url('css/nav-sheet.css') }}"/>
     <!-- the bell and the panel it opens. The version is the file's own timestamp,
          so a deploy that changes this file cannot leave a reader's browser pairing
          an old copy with new markup -->
@@ -77,8 +79,9 @@
             </div>
             <!-- /Logo -->
 
-            <!-- Mobile toggle -->
-            <button class="navbar-toggle">
+            <!-- Mobile toggle: it opens the sheet, and says so to a screen reader -->
+            <button class="navbar-toggle" type="button" aria-controls="nav" aria-expanded="false"
+                    aria-label="@lang('web.openMenu')">
                 <span></span>
             </button>
             <!-- /Mobile toggle -->
@@ -97,6 +100,12 @@
         <!-- Navigation -->
 
     </div>
+    {{-- The page behind the sheet is dimmed and cannot be tapped while it is open.
+         It sits inside the header, after the menu, because the header carries a
+         z-index and is therefore a stacking context of its own: a backdrop outside
+         it painted over the sheet instead of under it, which greyed the sheet and
+         swallowed every tap on it. --}}
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
 </header>
 <!-- /Header -->
 
@@ -141,6 +150,9 @@
 <script type="text/javascript" src="{{asset('web/js/jquery.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('web/js/bootstrap.min.js')}}"></script>
 <script type="text/javascript" src="{{asset('web/js/main.js')}}"></script>
+{{-- the drawer's own behaviour: the close control, the backdrop, Escape, and a
+     page behind it that does not scroll --}}
+<script src="{{ \App\Support\Asset::url('js/nav-sheet.js') }}"></script>
 <script type="text/javascript" src="{{asset('web/js/form-validation.js')}}"></script>
 <!-- one waiting state for every form: the buttons disable themselves and show a
      spinner while the request is on its way -->

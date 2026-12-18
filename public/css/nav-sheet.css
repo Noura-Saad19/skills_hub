@@ -1,0 +1,294 @@
+/* The phone drawer.
+ *
+ * Path: public/css/nav-sheet.css
+ *
+ * On a wide screen the navigation is the row of links beside the logo, and
+ * nothing here applies. On a phone the theme turns that row into a drawer, and
+ * this file is what the drawer is: a sheet that comes in from the reading edge,
+ * as wide as it needs and no wider, with a head that holds the mark and the
+ * control that closes it, the links as full-width rows with the current one
+ * marked, the language switch pinned to the foot, and the body scrolling if the
+ * list ever outgrows the screen. The page behind it does not move while it is
+ * open.
+ *
+ * Everything here is written with logical properties, so Arabic mirrors the sheet
+ * without a second set of rules. The breakpoint is the theme's own: 767px.
+ */
+
+/* the backdrop exists only while the sheet is open, and only on a phone */
+.nav-backdrop {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    /* the page behind the sheet stays where it is */
+    html.nav-open,
+    body.nav-open {
+        overflow: hidden;
+        height: 100%;
+    }
+
+    /* Both the backdrop and the sheet live inside the header's stacking context,
+       so these two numbers are the whole order: the dim layer at 90 covers the
+       header's own row (which has no z-index of its own) and the page behind it,
+       and the sheet at 100 sits above the dim layer, which is what makes it opaque
+       white and what lets a tap on it reach the link under the finger. */
+    .nav-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 90;
+        background: rgba(17, 24, 39, .45);
+        opacity: 0;
+        visibility: hidden;
+        -webkit-transition: opacity .28s ease, visibility .28s ease;
+        transition: opacity .28s ease, visibility .28s ease;
+    }
+
+    body.nav-open .nav-backdrop {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    /* ---- the sheet ---- */
+
+    #header #nav {
+        position: fixed;
+        inset-block: 0;
+        inset-inline-end: 0;
+        inset-inline-start: auto;
+        z-index: 100;
+        display: flex;
+        flex-direction: column;
+        width: min(86vw, 340px);
+        max-width: none;
+        height: 100vh;
+        height: 100dvh;
+        padding: 0;
+        margin: 0;
+        /* opaque, so the dim layer under it cannot tint it and the rows read as
+           rows: the sheet is the site's own surface, not a grey panel */
+        background: #FFF;
+        background-color: #FFFFFF;
+        box-shadow: -18px 0 40px rgba(17, 24, 39, .18);
+        visibility: hidden;
+        -webkit-transform: translateX(100%);
+            -ms-transform: translateX(100%);
+                transform: translateX(100%);
+        -webkit-transition: -webkit-transform .28s cubic-bezier(.77, 0, .18, 1), visibility .28s;
+        transition: transform .28s cubic-bezier(.77, 0, .18, 1), visibility .28s;
+    }
+
+    [dir="rtl"] #header #nav {
+        box-shadow: 18px 0 40px rgba(17, 24, 39, .18);
+        -webkit-transform: translateX(-100%);
+            -ms-transform: translateX(-100%);
+                transform: translateX(-100%);
+    }
+
+    #header.nav-collapse #nav {
+        width: min(86vw, 340px);
+        visibility: visible;
+        -webkit-transform: translateX(0);
+            -ms-transform: translateX(0);
+                transform: translateX(0);
+    }
+
+    /* the head: the site's mark and the control that closes the sheet, on one
+       line, so closing it is part of the sheet rather than a cross floating over
+       the page */
+    #header #nav .nav-sheet__head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        flex: 0 0 auto;
+        min-height: 64px;
+        padding: 12px 12px 12px 20px;
+        padding-inline-start: 20px;
+        padding-inline-end: 12px;
+        border-block-end: 1px solid #EEF1F5;
+    }
+
+    #header #nav .nav-sheet__mark {
+        display: inline-flex;
+        align-items: center;
+        min-width: 0;
+        text-decoration: none;
+    }
+
+    #header #nav .nav-sheet__mark img {
+        max-height: 34px;
+        width: auto;
+    }
+
+    #header #nav .nav-sheet__close {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        border: 0;
+        border-radius: 50%;
+        background: transparent;
+        color: #374050;
+        font-size: 18px;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    #header #nav .nav-sheet__close:hover,
+    #header #nav .nav-sheet__close:focus-visible {
+        background: #F1F3F6;
+        outline: none;
+    }
+
+    /* ---- the list ---- */
+
+    #header #nav .main-menu {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        float: none;
+        width: 100%;
+        margin: 0;
+        padding: 4px 0 0;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    #header #nav .main-menu > li {
+        display: block;
+        float: none;
+        margin: 0;
+        border-block-end: 1px solid #F1F3F6;
+    }
+
+    #header #nav .main-menu > li:last-child {
+        border-block-end: 0;
+    }
+
+    /* one rhythm for every row, whatever the row is: a link, the sign-out form or
+       the language switch */
+    #header #nav .main-menu > li > a,
+    #header #nav .main-menu > li > form > .nav-signout {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 54px;
+        margin: 0;
+        padding: 12px 20px;
+        border: 0;
+        border-inline-start: 3px solid transparent;
+        background: none;
+        color: #374050 !important;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: .06em;
+        line-height: 1.3;
+        text-align: start;
+        text-decoration: none;
+        text-transform: uppercase;
+        cursor: pointer;
+    }
+
+    #header #nav .main-menu > li > a:hover,
+    #header #nav .main-menu > li > a:focus,
+    #header #nav .main-menu > li > form > .nav-signout:hover,
+    #header #nav .main-menu > li > form > .nav-signout:focus {
+        background: #F7F8FA;
+        outline: none;
+    }
+
+    /* the theme underlines a nav link on hover and on focus; a row in a sheet is
+       not a link in a row of words, so the row's own background is the answer */
+    #header #nav .main-menu > li > a:after {
+        display: none;
+    }
+
+    /* the page the reader is on */
+    #header #nav .main-menu > li.is-active > a {
+        color: var(--brand, #FF6700) !important;
+        border-inline-start-color: var(--brand, #FF6700);
+        background: #FFF7F1;
+    }
+
+    /* the caret sits at the far end of its row rather than after the word */
+    #header #nav .main-menu > li.dropdown > a {
+        justify-content: space-between;
+    }
+
+    /* the categories open inside the sheet: an indented list that pushes the rows
+       below it down, instead of a floating box over a panel that is only as wide
+       as the phone */
+    #header #nav .main-menu .dropdown-menu {
+        position: static;
+        float: none;
+        width: auto;
+        min-width: 0;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: #FAFBFC;
+        box-shadow: none;
+    }
+
+    #header #nav .main-menu .dropdown-menu > li {
+        border-block-start: 1px solid #F1F3F6;
+    }
+
+    #header #nav .main-menu .dropdown-menu > li > a {
+        display: block;
+        padding: 12px 20px;
+        padding-inline-start: 36px;
+        color: #55606E !important;
+        font-size: 13px;
+        letter-spacing: 0;
+        text-transform: none;
+        white-space: normal;
+    }
+
+    #header #nav .main-menu .dropdown-menu > li > a:hover,
+    #header #nav .main-menu .dropdown-menu > li > a:focus {
+        background: #F1F3F6;
+        color: #374050 !important;
+    }
+
+    /* ---- the foot ---- */
+
+    /* the language switch belongs at the foot of the sheet, on its own, not
+       trailing the links with empty white space under it */
+    #header #nav .main-menu > li.nav-lang {
+        margin-block-start: auto;
+        border-block-start: 1px solid #EEF1F5;
+        border-block-end: 0;
+    }
+
+    #header #nav .main-menu > li.nav-lang > a {
+        min-height: 56px;
+        padding-block-end: max(12px, env(safe-area-inset-bottom));
+        color: #6C7887 !important;
+        font-weight: 500;
+        letter-spacing: .02em;
+        text-transform: none;
+    }
+
+    /* The bell is not in the sheet: the same bell is rendered beside the menu
+       button, in the header, and it stays there. Two copies of one control, one
+       of them behind a drawer, is the same notice offered twice. This selector
+       carries the sheet's own specificity so the row rules above cannot bring it
+       back. */
+    #header #nav .main-menu > li.notification-nav-item {
+        display: none;
+    }
+
+    /* the cross that the theme draws from the menu button is not needed once the
+       sheet carries its own close control, and it would sit over the sheet */
+    #header.nav-collapse .navbar-toggle {
+        visibility: hidden;
+    }
+}
