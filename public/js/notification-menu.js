@@ -27,6 +27,32 @@
         };
     }
 
+    /**
+     * The badge, added when there is a number to show and removed when there is
+     * not.
+     *
+     * The page renders the badge only when the reader has something unread, so a
+     * stylesheet that gives the span a box cannot paint an empty one. That means
+     * the script owns the element while the page is open: a notice that arrives
+     * brings the badge with it, and reading the last one takes it away.
+     */
+    function badge(menu) {
+        var ui = parts(menu);
+
+        if (!ui.toggle) {
+            return null;
+        }
+
+        if (!ui.count) {
+            ui.count = document.createElement('span');
+            ui.count.className = 'notification-bell__count';
+            ui.count.setAttribute('data-notification-count', '');
+            ui.toggle.appendChild(ui.count);
+        }
+
+        return ui.count;
+    }
+
     function paint(menu, state) {
         var ui = parts(menu);
 
@@ -34,10 +60,17 @@
             ui.body.innerHTML = state.html;
         }
 
-        if (ui.count) {
-            var unread = Number(state.unread) || 0;
-            ui.count.textContent = unread > 9 ? '9+' : String(unread);
-            ui.count.hidden = unread === 0;
+        var unread = Number(state.unread) || 0;
+
+        if (unread > 0) {
+            var count = badge(menu);
+
+            if (count) {
+                count.textContent = unread > 9 ? '9+' : String(unread);
+                count.hidden = false;
+            }
+        } else if (ui.count) {
+            ui.count.remove();
         }
 
         var readAll = ui.readAll ? ui.readAll.querySelector('button') : null;

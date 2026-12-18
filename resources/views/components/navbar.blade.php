@@ -39,15 +39,19 @@
                 </form>
             </li>
         @endauth
-        @auth
-            <li class="notification-nav-item">@include('web.inc.notification-bell', ['variant' => 'web'])</li>
-        @endauth
         <li>
             <a href="{{url('lang/set/' . (app()->getLocale() == 'ar' ? 'en' : 'ar'))}}"
                title="{{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}">
                 <i class="fa fa-globe"></i> {{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}
             </a>
         </li>
+        @auth
+            {{-- the bell is its own control, not another word in the menu: it
+                 stands at the end of the row, behind a rule, with room on both
+                 sides. Placed between the sign-out link and the language switch
+                 it leaned on both and read as part of the text. --}}
+            <li class="notification-nav-item">@include('web.inc.notification-bell', ['variant' => 'web'])</li>
+        @endauth
 
     </ul>
 </nav>

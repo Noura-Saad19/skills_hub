@@ -24,7 +24,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <link rel="stylesheet" href="{{asset('css/form-busy.css')}}">
     <link rel="stylesheet" href="{{asset('css/image-input.css')}}">
     <link rel="stylesheet" href="{{asset('css/searchable-select.css')}}">
-    <link rel="stylesheet" href="{{asset('css/notifications.css')}}">
+    <link rel="stylesheet" href="{{ \App\Support\Asset::url('css/notifications.css') }}">
     @if(config('demo.enabled'))
         <link rel="stylesheet" href="{{asset('css/demo-banner.css')}}">
         <script defer src="{{asset('js/demo-countdown.js')}}"></script>
@@ -473,7 +473,7 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="{{asset('js/admin-search.js')}}"></script>
 {{-- the bell's panel: opens in place, refreshes itself, and closes on Escape or a
      click outside it --}}
-<script src="{{asset('js/notification-menu.js')}}"></script>
+<script src="{{ \App\Support\Asset::url('js/notification-menu.js') }}"></script>
 
 <script>
     /* Any admin table that renders with no rows gets one centred empty cell.

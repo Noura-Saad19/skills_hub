@@ -199,6 +199,115 @@ class NotificationsTest extends TestCase
         $this->actingAs($student)->get('/')->assertSee('data-notification-menu', false);
     }
 
+    /**
+     * The badge exists only when it has a number.
+     *
+     * A hidden span is still drawn by any rule that gives it a box, and that is
+     * what left an empty orange stub beside the bell: the reader's browser held
+     * an older stylesheet and the markup relied on the new one to hide it. An
+     * element that is not rendered cannot be drawn, so the page renders it only
+     * when the reader has something unread, and the script adds and removes it
+     * from there.
+     */
+    public function test_the_badge_is_drawn_only_when_there_is_a_number(): void
+    {
+        $this->makeSettings();
+        $exam = $this->exam();
+        $student = $this->makeUser('student');
+
+        $this->actingAs($student)->get('/')
+            ->assertOk()
+            ->assertDontSee('data-notification-count', false);
+
+        NotificationAudience::send($student, new ExamPublished($exam));
+
+        $page = $this->actingAs($student)->get('/')->assertOk();
+        $page->assertSee('data-notification-count', false);
+        $page->assertSee('notification-bell__count', false);
+
+        // the number itself, inside the badge, and not only its aria label
+        $this->assertMatchesRegularExpression(
+            '/notification-bell__count" data-notification-count>\s*1\s*</',
+            $page->getContent()
+        );
+    }
+
+    public function test_a_badge_never_promises_more_than_nine(): void
+    {
+        $this->makeSettings();
+        $exam = $this->exam();
+        $student = $this->makeUser('student');
+
+        for ($i = 0; $i < 11; $i++) {
+            NotificationAudience::send($student, new ExamPublished($exam));
+        }
+
+        $this->actingAs($student)->get('/')->assertOk()->assertSee('9+', false);
+    }
+
+    public function test_the_bell_carries_no_navigation_underline(): void
+    {
+        // the theme draws a 2px brand bar under every nav link on hover and focus,
+        // which turned the pressed bell into a stray dash
+        $css = file_get_contents(public_path('css/notifications.css'));
+
+        // the selector has to outrank the theme's own `.main-menu li a:after`, or
+        // the bar is still drawn and the rule is decoration
+        $this->assertMatchesRegularExpression(
+            '/#header #nav \.notification-bell:before,[^{]*\{[^}]*display:\s*none;/',
+            $css
+        );
+    }
+
+    public function test_the_bell_stands_apart_from_the_menu_words(): void
+    {
+        $css = file_get_contents(public_path('css/notifications.css'));
+
+        $this->assertStringContainsString('#header #nav .notification-nav-item', $css);
+        $this->assertStringContainsString('border-inline-start', $css, 'the rule sits on the correct side when the header flips');
+    }
+
+    public function test_the_public_header_keeps_the_bell_beside_the_menu_button_on_a_phone(): void
+    {
+        $this->makeSettings();
+        $student = $this->makeUser('student');
+
+        $page = $this->actingAs($student)->get('/')->assertOk();
+
+        // two copies: one in the menu, one beside the button that opens it
+        $this->assertSame(2, substr_count($page->getContent(), 'data-notification-menu'));
+        $page->assertSee('header-bell-mobile', false);
+    }
+
+    public function test_the_bell_s_own_files_carry_a_version_so_a_deploy_reaches_the_browser(): void
+    {
+        $this->makeSettings();
+        $student = $this->makeUser('student');
+
+        $html = $this->actingAs($student)->get('/')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/css\/notifications\.css\?v=\d+/', $html);
+        $this->assertMatchesRegularExpression('/js\/notification-menu\.js\?v=\d+/', $html);
+
+        // the dashboard header too
+        $admin = $this->makeUser('admin');
+        $dashboard = $this->actingAs($admin)->get('/dashboard')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/css\/notifications\.css\?v=\d+/', $dashboard);
+        $this->assertMatchesRegularExpression('/js\/notification-menu\.js\?v=\d+/', $dashboard);
+    }
+
+    public function test_the_version_changes_when_the_file_changes(): void
+    {
+        $file = public_path('css/notifications.css');
+        $before = \App\Support\Asset::url('css/notifications.css');
+
+        $this->assertStringContainsString('?v='.(string) filemtime($file), $before);
+
+        // a file that is not there is left unversioned rather than given a made-up one
+        $this->assertStringNotContainsString('?v=', \App\Support\Asset::url('css/not-a-real-file.css'));
+    }
+
     public function test_the_dashboard_has_its_own_bell_and_page(): void
     {
         $this->makeSettings();
