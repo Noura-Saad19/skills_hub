@@ -45,8 +45,8 @@
 .main-button:active,
 .main-button.active {
     background-color: #FFF;
-    border-color: #FF6700;
-    color: #FF6700;
+    border-color: var(--brand, #FF6700);
+    color: var(--brand, #FF6700);
 }
 
 /*

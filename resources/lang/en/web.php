@@ -182,7 +182,7 @@ return [
     'notFoundHome' => 'Back to home',
 
     //footer
-    'footerCopyright' => '© :year SkillsHub. All Rights Reserved. | Made with :heart by :brand',
+    'footerCopyright' => '© :year :site. All Rights Reserved. | Made with :heart by :brand',
     'noExamsYet' => 'No exams are published yet.',
 
     // app access: the API tokens an account has handed out
@@ -234,4 +234,13 @@ return [
     'examSubmitUnanswered' => ':count question(s) have no answer. They count as wrong, and the attempt is used up. Submit anyway?',
     'examSubmitYes' => 'Submit',
     'examSubmitNo' => 'Keep working',
+
+
+    'awaitingReply' => 'Awaiting reply',
+    'answered' => 'Answered',
+    'you' => 'You',
+    'supportTeam' => 'Support team',
+    'writeReply' => 'Write a reply…',
+    'sendReply' => 'Send',
+    'replyNotLiveYet' => 'Replying inside the thread is not live yet: this is the shape it will take, and until then a new message from the contact page is how a conversation continues.',
 ];

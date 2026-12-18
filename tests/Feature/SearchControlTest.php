@@ -97,6 +97,10 @@ class SearchControlTest extends TestCase
             return count(\DB::getQueryLog());
         };
 
+        // one request first, so the site's own settings row is already cached and
+        // the comparison is about the categories, not about a one-time read
+        $this->get('/categories/show/1');
+
         $few = $count();
 
         for ($i = 0; $i < 8; $i++) {

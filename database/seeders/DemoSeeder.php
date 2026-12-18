@@ -56,6 +56,8 @@ class DemoSeeder extends Seeder
                 // so the contact page shows something that leads somewhere instead of
                 // contact@example.test and a 000-000-0000 phone number
                 Setting::create([
+                    'name' => \App\Support\Site::DEFAULT_NAME,
+                    'primary_color' => \App\Support\Site::DEFAULT_COLOR,
                     'email' => config('demo.accounts.admin.email'),
                     'phone' => '',
                 ]);

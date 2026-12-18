@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
 use App\Services\DemoClock;
+use App\Support\Site;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
@@ -45,6 +46,10 @@ class ResetDemo extends Command
         'exams',
         'skills',
         'cats',
+        // the answers belong to the messages, and they are deleted first: the
+        // foreign key would cascade, but the checks are off while this runs, so
+        // a reset that named only the messages left every answer behind
+        'message_replies',
         'messages',
         'settings',
         'personal_access_tokens',
@@ -92,10 +97,23 @@ class ResetDemo extends Command
                 // and roles from config/demo.php, so a changed password cannot
                 // lock it
                 $this->call('db:seed', ['--class' => DemoSeeder::class, '--force' => true]);
+
+                // An answer whose message is gone is not a conversation, and it
+                // is how a visitor ended up reading somebody else's answers on
+                // their own message: the row survived the reset and the message
+                // id it named came round again. Nothing legitimately creates one,
+                // so this sweep is a repair rather than a rule.
+                DB::table('message_replies')
+                    ->whereNotIn('message_id', DB::table('messages')->select('id'))
+                    ->delete();
             });
         } finally {
             Schema::enableForeignKeyConstraints();
         }
+
+        // the identity the settings row carries was just replaced, and every page
+        // reads it through this cache
+        Site::flush();
 
         $files = $this->clearUploads();
 
@@ -157,13 +175,24 @@ class ResetDemo extends Command
 
         $removed = 0;
 
-        foreach (File::files($root) as $file) {
-            if (! preg_match(self::UPLOADED_NAME, $file->getFilename())) {
+        // the top of the folder, and the one subfolder the settings page writes
+        // to: a logo an admin uploaded is a visitor's upload too, and the row
+        // that names it comes back from the seeder
+        $folders = [$root, $root.'/settings'];
+
+        foreach ($folders as $folder) {
+            if (! File::isDirectory($folder)) {
                 continue;
             }
 
-            File::delete($file->getPathname());
-            $removed++;
+            foreach (File::files($folder) as $file) {
+                if (! preg_match(self::UPLOADED_NAME, $file->getFilename())) {
+                    continue;
+                }
+
+                File::delete($file->getPathname());
+                $removed++;
+            }
         }
 
         return $removed;

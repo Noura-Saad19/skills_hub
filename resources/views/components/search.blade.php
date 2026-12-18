@@ -4,10 +4,15 @@
     sidebar filter and the two page searches all render this, so their height,
     radius and submit affordance cannot drift apart again.
 
+    Every control carries a clear button at the end of the field, shown only once
+    there is something to clear. It does the same thing the search does with an
+    empty box: a control that sends a request sends one that asks for everything
+    again, and a control that filters in the browser simply empties itself. A
+    search that found nothing is therefore one click from showing all of it.
+
     With no action the control filters in the browser instead of sending a
     request, so it carries no submit button: a button on something that filters
-    as you type only suggests it has to be pressed. What it carries instead is a
-    clear button, shown only once there is something to clear.
+    as you type only suggests it has to be pressed.
 --}}
 @props([
     'action' => null,
@@ -32,12 +37,10 @@
         <input class="input search-control__input" type="text" name="{{ $name }}" id="{{ $inputId }}"
                value="{{ $value }}" autocomplete="off"
                aria-label="{{ $label ?? $placeholder }}" placeholder="{{ $placeholder }}">
-        @unless($submit)
-            <button type="button" class="search-control__clear" hidden
-                    aria-label="{{ __('web.clearSearch') }}" title="{{ __('web.clearSearch') }}">
-                <i class="fa fa-times" aria-hidden="true"></i>
-            </button>
-        @endunless
+        <button type="button" class="search-control__clear"@if((string) $value === '') hidden @endif
+                aria-label="{{ __('web.clearSearch') }}" title="{{ __('web.clearSearch') }}">
+            <i class="fa fa-times" aria-hidden="true"></i>
+        </button>
     </div>
     @if($submit)
         <button type="submit" class="main-button search-control__button" id="{{ $buttonId }}">
@@ -51,8 +54,8 @@
 
 @once
 <script>
-    /* The clear button of a control that filters as you type. One listener on
-       the page, so a control added later needs nothing else. */
+    /* The clear button of a search control. One listener on the page, so a
+       control added later needs nothing else. */
     (function () {
         'use strict';
 
@@ -90,10 +93,24 @@
                 return;
             }
 
+            var form = input.form;
+
             input.value = '';
             button.hidden = true;
             input.dispatchEvent(new Event('input', {bubbles: true}));
             input.focus();
+
+            // A control that sends its search sends it again with an empty box,
+            // which is the request that asks for everything. A control that
+            // filters as you type has no action and needs no request: the input
+            // event above is what makes it filter again.
+            if (form && form.getAttribute('action')) {
+                if (form.requestSubmit) {
+                    form.requestSubmit();
+                } else {
+                    form.submit();
+                }
+            }
         });
     })();
 </script>
