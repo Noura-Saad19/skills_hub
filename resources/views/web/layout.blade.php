@@ -30,8 +30,10 @@
     <link type="text/css" rel="stylesheet" href="{{asset('css/form-busy.css')}}"/>
     <!-- button states: fixes the danger button's unreadable pressed colour -->
     <link type="text/css" rel="stylesheet" href="{{asset('web/css/buttons.css')}}"/>
-    <!-- the bell and the panel it opens -->
-    <link type="text/css" rel="stylesheet" href="{{asset('css/notifications.css')}}"/>
+    <!-- the bell and the panel it opens. The version is the file's own timestamp,
+         so a deploy that changes this file cannot leave a reader's browser pairing
+         an old copy with new markup -->
+    <link type="text/css" rel="stylesheet" href="{{ \App\Support\Asset::url('css/notifications.css') }}"/>
     @if(config('demo.enabled'))
         <link type="text/css" rel="stylesheet" href="{{asset('css/demo-banner.css')}}"/>
         <script defer src="{{asset('js/demo-countdown.js')}}"></script>
@@ -147,7 +149,7 @@
 <script  src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
 {{-- the bell's panel: opens in place, refreshes itself, and closes on Escape or a
      click outside it --}}
-<script src="{{asset('js/notification-menu.js')}}"></script>
+<script src="{{ \App\Support\Asset::url('js/notification-menu.js') }}"></script>
 
 
 {{-- The public real-time notice is for signed-in students only: a guest gets no

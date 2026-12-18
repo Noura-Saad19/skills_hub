@@ -38,6 +38,12 @@ names and the picture each skill carries.*
 
 A bell sits in the public header and in the dashboard's top bar, with the number of notices the reader has not opened. Clicking it opens the newest six in place, each with an icon, a line and a relative time; an unopened one is marked at its edge. **Mark all as read** clears the count, and **Show all notifications** goes to the full list.
 
+In the public header the bell ends the row behind a thin rule, with room on both sides, so it reads as its own control rather than as one more word in the menu; the rule and the room follow the reading direction, so the header mirrors correctly in Arabic. The public theme underlines every link in its navigation on hover and on focus, and the bell is a link in that menu, so it is exempted from that underline: the bell's own highlight is the round background it takes when it is pressed. On a phone the menu collapses into the button, and the bell stands beside that button with a gap of its own rather than inside the drawer, so a notice is never behind a menu.
+
+The number is drawn only when there is one. A hidden badge is still painted by any rule that gives it a box, which is how an empty orange stub once appeared beside the bell; the page now renders the badge only for a reader with something unread, and the script adds it when a notice arrives and removes it when the last one is read.
+
+Both files the bell needs, `css/notifications.css` and `js/notification-menu.js`, are linked with their own modification time in the URL. A deploy that changes one of them therefore reaches the browser on the next page load instead of being paired with a copy the reader already had.
+
 What is written, and to whom:
 
 | Reader | Notice | Written when |

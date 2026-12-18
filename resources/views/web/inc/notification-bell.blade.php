@@ -39,9 +39,15 @@
            data-notification-toggle aria-expanded="false" aria-controls="{{ $panelId }}"
            title="{{ $label }}" aria-label="{{ $label }}">
             <i class="fa fa-bell" aria-hidden="true"></i>
-            <span class="notification-bell__count" data-notification-count @if ($unread === 0) hidden @endif>
-                {{ $unread > 9 ? '9+' : $unread }}
-            </span>
+            {{-- The count exists only when there is one. A hidden span is drawn
+                 by any rule that gives it a box, and a reader whose browser still
+                 held an older stylesheet saw an empty orange stub beside the bell;
+                 an element that is not there cannot be drawn, by this stylesheet
+                 or any other. The script adds it back when a notice arrives and
+                 removes it when the last one is read. --}}
+            @if ($unread > 0)
+                <span class="notification-bell__count" data-notification-count>{{ $unread > 9 ? '9+' : $unread }}</span>
+            @endif
         </a>
 
         <div class="notification-panel" id="{{ $panelId }}" data-notification-panel hidden

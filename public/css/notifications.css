@@ -255,6 +255,22 @@
     color: #4B5563;
 }
 
+/* The public theme draws a 2px brand bar under every link in its navigation, on
+   hover and on focus. The bell is a link in that menu, so pointing at it drew
+   that bar under the icon: a stray dash beside the bell that stayed for as long
+   as the pointer or the focus did. The bell is an icon control with a highlight
+   of its own, so it carries no underline.
+ *
+ * The selector is written with the menu and the header in front of it because the
+ * theme's own rule (`.main-menu li a:after`) is more specific than a bare
+ * `.notification-bell:after`, and a rule that loses the cascade fixes nothing. */
+#header #nav .notification-bell:before,
+#header #nav .notification-bell:after,
+#header .header-bell-mobile .notification-bell:before,
+#header .header-bell-mobile .notification-bell:after {
+    display: none;
+}
+
 .navbar .notification-panel {
     inset-block-start: calc(100% + 6px);
 }
@@ -282,6 +298,20 @@
     display: none;
 }
 
+/* The bell is its own control, not another word in the menu: it ends the row
+   behind a rule, with room on both sides, and it is centred in the row rather
+   than sitting on its top edge. Logical properties put the rule and the room on
+   the correct side when the header flips for Arabic. */
+#header #nav .notification-nav-item {
+    display: flex;
+    align-items: center;
+    height: 52px;
+    margin-inline-start: 12px;
+    padding-inline-start: 16px;
+    padding-inline-end: 4px;
+    border-inline-start: 1px solid rgba(17, 24, 39, .14);
+}
+
 @media (max-width: 991px) {
     .notification-nav-item {
         display: none;
@@ -291,10 +321,12 @@
         position: relative;
     }
 
+    /* On a phone the menu is behind the button, so the bell stands beside that
+       button with a gap of its own rather than inside the drawer. */
     .header-bell-mobile {
         display: block;
         position: absolute;
-        inset-inline-end: 62px;
+        inset-inline-end: 66px;
         /* centred without a transform: a transformed box would become the
            containing block for the panel, and the panel would be pinned to the
            38px bell instead of the screen */
