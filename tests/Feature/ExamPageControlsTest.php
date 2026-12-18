@@ -77,10 +77,15 @@ class ExamPageControlsTest extends TestCase
         $student = $this->makeUser('student');
         $this->actingAs($student)->post('/exams/start/'.$exam->id);
 
-        $this->actingAs($student)->get('/exams/questions/'.$exam->id)
-            ->assertOk()
-            ->assertSee('type="submit" form="exam-submit-form"', false)
-            ->assertDontSee('type="button"', false);
+        $page = $this->actingAs($student)->get('/exams/questions/'.$exam->id)->assertOk();
+
+        $page->assertSee('type="submit" form="exam-submit-form"', false);
+
+        // the control that sends the exam is a submit button and not a scripted
+        // button. The page as a whole now carries a type="button" of its own, the
+        // menu toggle in the header, so this is asked of the exam's control rather
+        // than of every button on the page.
+        $this->assertStringNotContainsString('type="button" form="exam-submit-form"', $page->getContent());
     }
 
     public function test_both_confirmations_on_the_page_are_dialogs(): void

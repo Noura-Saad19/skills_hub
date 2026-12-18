@@ -275,16 +275,26 @@
     inset-block-start: calc(100% + 6px);
 }
 
-/* On a phone the panel is placed by the script, under the bell, because the bell
-   is not in the same corner of the screen in both areas. Without the script it
-   stays where the stylesheet put it. */
-@media (max-width: 575px) {
+/* On a phone the panel is a sheet across the screen rather than a card hanging
+   off a bell: the screen's own margin on both sides, the width that is left, and
+   the script placing it under the header. Without the script it still lands in
+   the viewport, just not measured against the header. The breakpoint is the
+   theme's phone width, so the panel and the drawer change shape together. */
+@media (max-width: 767px) {
     .notification-panel {
         position: fixed;
         inset-inline: 12px;
         inset-block-start: 72px;
         inline-size: auto;
+        /* the wide screen's cap would leave the two margins uneven on a phone */
+        max-inline-size: none;
         max-block-size: 70vh;
+        box-shadow: 0 18px 44px rgba(24, 34, 48, .22);
+    }
+
+    /* the page behind the sheet stays where it is while it is open */
+    body.notification-open {
+        overflow: hidden;
     }
 }
 
@@ -301,15 +311,23 @@
 /* The bell is its own control, not another word in the menu: it ends the row
    behind a rule, with room on both sides, and it is centred in the row rather
    than sitting on its top edge. Logical properties put the rule and the room on
-   the correct side when the header flips for Arabic. */
-#header #nav .notification-nav-item {
-    display: flex;
-    align-items: center;
-    height: 52px;
-    margin-inline-start: 12px;
-    padding-inline-start: 16px;
-    padding-inline-end: 4px;
-    border-inline-start: 1px solid rgba(17, 24, 39, .14);
+   the correct side when the header flips for Arabic.
+
+   This is the wide screen's arrangement, and it is written as one: the same bell
+   is rendered twice, once in this row and once beside the menu button, and the
+   row is the one that is hidden below 992px. Without the bound this rule's own
+   `display: flex` outranked the hide and the bell appeared in the phone's drawer
+   as well as in its header. */
+@media (min-width: 992px) {
+    #header #nav .notification-nav-item {
+        display: flex;
+        align-items: center;
+        height: 52px;
+        margin-inline-start: 12px;
+        padding-inline-start: 16px;
+        padding-inline-end: 4px;
+        border-inline-start: 1px solid rgba(17, 24, 39, .14);
+    }
 }
 
 @media (max-width: 991px) {

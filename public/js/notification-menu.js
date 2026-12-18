@@ -17,13 +17,29 @@
 
     var READ_EVENT = 'Illuminate\\Notifications\\Events\\BroadcastNotificationCreated';
 
+    // the same breakpoint the stylesheet uses for a phone: below it the panel is a
+    // sheet across the screen, above it a card anchored under the bell
+    var PHONE_WIDTH = 767;
+
+    /**
+     * The menu's parts.
+     *
+     * The panel is looked up by the id its button points at, not by asking the
+     * menu for a child: the panel is moved into the body the first time it opens
+     * (see place), and a lookup inside the menu found nothing after that, so the
+     * panel could be opened once and never closed again.
+     */
     function parts(menu) {
+        var toggle = menu.querySelector('[data-notification-toggle]');
+        var id = toggle ? toggle.getAttribute('aria-controls') : null;
+        var panel = id ? document.getElementById(id) : null;
+
         return {
-            panel: menu.querySelector('[data-notification-panel]'),
-            toggle: menu.querySelector('[data-notification-toggle]'),
-            body: menu.querySelector('[data-notification-body]'),
+            panel: panel || menu.querySelector('[data-notification-panel]'),
+            toggle: toggle,
+            body: (panel || menu).querySelector('[data-notification-body]'),
             count: menu.querySelector('[data-notification-count]'),
-            readAll: menu.querySelector('[data-notification-read-all-form]')
+            readAll: (panel || menu).querySelector('[data-notification-read-all-form]')
         };
     }
 
@@ -120,6 +136,10 @@
             window.clearInterval(Number(menu.dataset.notificationTimer));
             delete menu.dataset.notificationTimer;
         }
+
+        // the page was held still while the panel was open on a phone; closing the
+        // last panel gives it back
+        document.body.classList.remove('notification-open');
     }
 
     function closeAll(except) {
@@ -151,6 +171,25 @@
         }
 
         var bell = ui.toggle.getBoundingClientRect();
+
+        ui.panel.style.position = 'fixed';
+        ui.panel.style.left = '';
+        ui.panel.style.right = '';
+        ui.panel.style.top = Math.round(bell.bottom + 8) + 'px';
+        ui.panel.style.maxHeight = 'min(70vh, 26rem)';
+
+        // On a phone the panel is a sheet across the screen, with the site's own
+        // margin on both sides. Anchoring it to the bell the way a wide screen does
+        // left it a shrink-to-fit box pinned to one edge, narrower than the screen
+        // and hanging over the content. Both insets are set, so the width is the
+        // screen's, and both are logical, so Arabic mirrors it.
+        if (window.innerWidth <= PHONE_WIDTH) {
+            ui.panel.style.insetInlineStart = '12px';
+            ui.panel.style.insetInlineEnd = '12px';
+
+            return;
+        }
+
         var width = ui.panel.offsetWidth || 366;
         var rtl = document.documentElement.getAttribute('dir') === 'rtl';
 
@@ -162,13 +201,8 @@
 
         // logical properties only, and last: the stylesheet anchors the panel with
         // inset-inline-end, and a physical left set beside it would be overridden
-        ui.panel.style.left = '';
-        ui.panel.style.right = '';
-        ui.panel.style.position = 'fixed';
-        ui.panel.style.top = Math.round(bell.bottom + 8) + 'px';
         ui.panel.style.insetInlineEnd = 'auto';
         ui.panel.style.insetInlineStart = Math.round(start) + 'px';
-        ui.panel.style.maxHeight = 'min(70vh, 26rem)';
     }
 
     function open(menu) {
@@ -182,6 +216,11 @@
         place(menu);
         ui.panel.hidden = false;
         ui.toggle.setAttribute('aria-expanded', 'true');
+
+        if (window.innerWidth <= PHONE_WIDTH) {
+            document.body.classList.add('notification-open');
+        }
+
         refresh(menu);
 
         // a slow poll while the panel is open: a site without Pusher still sees a
