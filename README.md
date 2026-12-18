@@ -24,13 +24,28 @@ names and the picture each skill carries.*
 ## Features
 
 - Registration with email verification, login, and password reset.
-- Catalogue of categories and skills, with search and a category filter.
+- Catalogue of categories and skills, with search and a category filter. Every search box carries a clear button inside the field once there is something to clear: on a public search it clears the box and asks again with no term, so everything comes back; on a dashboard list it reloads the whole list.
 - Timed exams with saved answers and [exam attempt rules](#exam-attempts-and-retakes) that admins can set per exam.
 - Result page with score, pass mark, time taken and a per-question review.
 - Admin dashboard for categories, skills, exams and questions, with image uploads and a breadcrumb back to the dashboard on every page.
-- Contact messages with an email reply and an unread count in the sidebar.
+- Contact messages with an email reply and an unread count in the sidebar, read as a conversation: the subject, whether it has been answered, and both sides as bubbles.
+- Site settings in the dashboard: the site's name, its logo, its tab icon and its primary colour.
 - A JSON API with Sanctum tokens the user can list and revoke.
 - Arabic and English throughout, switchable per visitor.
+
+## Site settings
+
+**Dashboard → Site settings** holds what the site calls itself and how it looks. Every page reads that one row, so a change appears everywhere at once.
+
+| Setting | Where it shows |
+| --- | --- |
+| Site name | The browser tab, the header, the footer and the emails the site sends. |
+| Primary colour | Buttons, links and highlights. It is written as one `--brand` CSS variable, so the public stylesheet reads it instead of naming the orange. |
+| Logo | The public header, and the dashboard's own brand block. PNG, JPG, WEBP or SVG up to 1 MB; a wide picture works best. |
+| Tab icon | The browser tab and the home-screen icon. A square PNG or ICO up to 512 KB. |
+| Email, phone, social links | The footer and the contact page. With the phone empty, the contact page prints the email alone rather than a placeholder number. |
+
+A blank or unreadable value falls back to what the site shipped with, so a half-saved or restored database still draws a site. Both dashboard roles can open the page; a student cannot, and gets the same 404 as every other dashboard page.
 
 ## Exam attempts and retakes
 
@@ -44,11 +59,11 @@ The public demo uses one shared student account. Its sample exam allows 10 attem
 
 ## Stack
 
-PHP 8.3, Laravel 12 (Fortify for auth, Sanctum for API tokens), MySQL 8, Blade, Bootstrap 4, Laravel Mix.
+PHP 8.3 or newer, Laravel 13 (Fortify for auth, Sanctum for API tokens), MySQL 8, Blade, Bootstrap 4, Laravel Mix.
 
 ## Running it locally
 
-You need PHP 8.3 with `pdo_mysql` and `pdo_sqlite`, Composer, and MySQL 8. Node and npm are only for changing the CSS or JS; the compiled assets are committed in `public/`.
+You need PHP 8.3 or newer with `pdo_mysql` and `pdo_sqlite`, Composer, and MySQL 8. Node and npm are only for changing the CSS or JS; the compiled assets are committed in `public/`.
 
 1. Clone, install the PHP dependencies and create the environment file:
 
@@ -105,13 +120,13 @@ Every value below lives in `.env`. After changing one, run `php artisan config:c
 | `DEMO_RESET_MINUTES` | The reset interval shown in the demo, in minutes. This setting does not schedule the command. Set the host to run `php artisan skills-hub:demo-reset` at the same interval. Default 10. |
 | `APP_DEBUG` | `true` shows stack traces in the browser. On locally, off on any host others can reach. |
 
-A demo is reset with `php artisan skills-hub:demo-reset`: it empties the content, attempts, messages and users, seeds the sample content again, and deletes uploaded pictures. It refuses to run unless `DEMO_MODE` is on, and it stands aside for one run while a visitor is still sitting an exam, so nobody loses an attempt to the clock. The exam page says how often the reset runs.
+A demo is reset with `php artisan skills-hub:demo-reset`: it empties the content, the attempts, the messages and their answers, and the accounts, seeds the sample content again, and deletes uploaded pictures. The answers go with the messages they belong to, and any answer whose message is already gone is removed too, so an answer can never turn up on a message written later. It refuses to run unless `DEMO_MODE` is on, and it stands aside for one run while a visitor is still sitting an exam, so nobody loses an attempt to the clock. The exam page says how often the reset runs.
 
-The app is on Laravel 12 and `composer audit` reports no advisories. It is still a demo built for a portfolio and code review: before it holds real accounts or real exam results, change the demo accounts' passwords, turn `DEMO_MODE` off and give it a real mail transport.
+The app is on Laravel 13 and `composer audit` reports no advisories. It is still a demo built for a portfolio and code review: before it holds real accounts or real exam results, change the demo accounts' passwords, turn `DEMO_MODE` off and give it a real mail transport.
 
 How the exam flow, the pages, the uploads and the API tokens actually work is in [docs/implementation-notes.md](docs/implementation-notes.md).
 
-A deploy goes back the same way it came: the live install is a git checkout plus a `composer install`, so [docs/rolling-back.md](docs/rolling-back.md) is the whole procedure, and no release tarball is kept.
+A deploy goes back the same way it came: the live install is a git checkout plus a `composer install`, and each deploy leaves one tarball of the tree it replaced, so [docs/rolling-back.md](docs/rolling-back.md) is the whole procedure.
 
 ## Demo accounts (DEMO_MODE)
 
