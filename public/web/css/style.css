@@ -1,3 +1,9 @@
+/* The site's primary colour, in one place. The dashboard can change it, so
+   every rule that used to name the orange reads it from here instead. */
+:root {
+	--brand: #FF6700;
+}
+
 /*
 Template Name: HTML Education Template
 Author: yaminncco
@@ -100,7 +106,7 @@ blockquote:before{
 	position:absolute;
 	left:0;
 	top:0;
-	color: #FF6700;
+	color: var(--brand, #FF6700);
 	width:40px;
 	height:40px;
 	line-height:40px;
@@ -159,7 +165,7 @@ blockquote:before{
 	position:relative;
 	display:inline-block;
 	padding:10px 30px;
-	background-color: #FF6700;
+	background-color: var(--brand, #FF6700);
 	border: 2px solid transparent;
 	border-radius: 40px;
 	color: #FFF;
@@ -185,8 +191,8 @@ blockquote:before{
 
 .main-button:hover , .main-button:focus {
 	background-color:#fff;
-	border: 2px solid #FF6700;
-	color:#FF6700;
+	border: 2px solid var(--brand, #FF6700);
+	color:var(--brand, #FF6700);
 }
 
 .main-button.icon-button:hover , .main-button.icon-button:focus {
@@ -227,7 +233,7 @@ textarea {
 }
 
 input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focus, input[type="number"]:focus, input[type="date"]:focus, input[type="url"]:focus, input[type="tel"]:focus, textarea:focus {
-	border-color:#FF6700;
+	border-color:var(--brand, #FF6700);
 }
 
 /*------------------------------------*\
@@ -290,7 +296,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	content:"";
 	display:block;
 	height:2px;
-	background-color:#FF6700;
+	background-color:var(--brand, #FF6700);
 	width:100%;
 	-webkit-transform: translateY(5px);
 	    -ms-transform: translateY(5px);
@@ -477,7 +483,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	border-radius: 50%;
 	font-size:30px;
 	border:1px solid #EBEBEB;
-	color:#FF6700;
+	color:var(--brand, #FF6700);
 }
 
 .feature-content {
@@ -527,7 +533,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 }
 
 .about-video:hover .play-icon {
-	color:#FF6700;
+	color:var(--brand, #FF6700);
 }
 
 @-webkit-keyframes play-animation {
@@ -559,7 +565,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	right:0;
 	bottom:0;
 	top:0;
-	background-color:#FF6700;
+	background-color:var(--brand, #FF6700);
 	opacity:0.7;
 }
 
@@ -590,7 +596,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	right:0;
 	bottom:0;
 	top:0;
-	background-color:#FF6700;
+	background-color:var(--brand, #FF6700);
 	opacity:0;
 	-webkit-transition:0.2s opacity;
 	transition:0.2s opacity;
@@ -647,7 +653,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 }
 
 .course .course-details .course-price.course-premium {
-	color: #FF6700;
+	color: var(--brand, #FF6700);
 }
 
 #courses .center-btn {
@@ -694,14 +700,14 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 }
 
 .footer-nav li a:hover , .footer-nav li a:focus {
-	color:#FF6700;
+	color:var(--brand, #FF6700);
 }
 
 .footer-nav li a:after {
 	content:"";
 	display:block;
 	height:2px;
-	background-color:#FF6700;
+	background-color:var(--brand, #FF6700);
 	width:100%;
 	-webkit-transform: translateY(5px);
 	    -ms-transform: translateY(5px);
@@ -794,7 +800,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 }
 
 .contact-details li i {
-	color: #FF6700;
+	color: var(--brand, #FF6700);
 	margin-right: 15px;
 	border: 1px solid #EBEBEB;
 	border-radius: 50%;
@@ -836,7 +842,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	top:0;
 	bottom:0;
 	right:0;
-	background-color:#FF6700;
+	background-color:var(--brand, #FF6700);
 	opacity:0;
 	-webkit-transition:0.2s opacity;
 	transition:0.2s opacity;
@@ -853,7 +859,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 }
 
 .single-blog .blog-meta .blog-meta-author > a {
-	color: #FF6700;
+	color: var(--brand, #FF6700);
 }
 
 .single-blog .blog-meta .blog-meta-comments {
@@ -900,7 +906,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 }
 
 .post-pagination .pages li:hover  , .post-pagination .pages li.active {
-	background-color: #FF6700;
+	background-color: var(--brand, #FF6700);
 	color:#FFF;
 }
 
@@ -922,7 +928,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 
 .pagination-next:hover  , .pagination-back:hover  {
 	color:#FFF;
-	background-color:#FF6700;
+	background-color:var(--brand, #FF6700);
 }
 
 .pagination-next:after {
@@ -964,7 +970,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 }
 
 .widget.search-widget .input:focus + button {
-	color:#FF6700;
+	color:var(--brand, #FF6700);
 }
 
 /*-- Category --*/
@@ -985,7 +991,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	width: 4px;
 	height: 4px;
 	border-radius: 50%;
-	background-color: #FF6700;
+	background-color: var(--brand, #FF6700);
 	margin-right:10px;
 }
 
@@ -1028,7 +1034,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	top:0;
 	bottom:0;
 	right:0;
-	background-color:#FF6700;
+	background-color:var(--brand, #FF6700);
 	opacity:0;
 	-webkit-transition:0.2s opacity;
 	transition:0.2s opacity;
@@ -1054,8 +1060,8 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 }
 
 .tags-widget .tag:hover {
-	background-color:#FF6700;
-	border-color:#FF6700;
+	background-color:var(--brand, #FF6700);
+	border-color:var(--brand, #FF6700);
 	color:#FFF;
 }
 
@@ -1080,7 +1086,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 }
 
 .blog-post-meta .blog-meta-author > a {
-	color: #FF6700;
+	color: var(--brand, #FF6700);
 }
 
 /* --- Blog Share --- */
@@ -1327,7 +1333,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	width:40px;
 	height:40px;
 	border: 1px solid #EBEBEB;
-    border-top: 1px solid #FF6700;
+    border-top: 1px solid var(--brand, #FF6700);
     border-radius: 50%;
 	-webkit-animation: 1s preloader linear infinite;
 	        animation: 1s preloader linear infinite;
@@ -1444,7 +1450,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 	right: auto;
 	width: auto;
 	height: 44px;
-	background-color: #FF6700;
+	background-color: var(--brand, #FF6700);
 	border: 0;
 }
 
@@ -1453,12 +1459,12 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 /* the clear button sits at the end of the field: written out per direction,
    because a button does not always resolve the logical side the way the field
    around it does */
-[dir="ltr"] .search-control--live .search-control__input {
-	padding-right: 40px;
-}
-
-[dir="rtl"] .search-control--live .search-control__input {
-	padding-left: 40px;
+/* the clear button sits inside the field at the end the text runs to, so the
+   text stops before it. Written for the sidebar widget as well, because its own
+   padding rule is more specific than a single class. */
+.search-control .search-control__field .search-control__input,
+.widget.search-widget .search-control .search-control__field .search-control__input {
+	padding-inline-end: 42px;
 }
 
 .search-control__clear {
@@ -1481,7 +1487,7 @@ input[type="text"]:focus, input[type="email"]:focus, input[type="password"]:focu
 
 .search-control__clear:hover,
 .search-control__clear:focus-visible {
-	color: #FF6700;
+	color: var(--brand, #FF6700);
 	background: #F2F4F7;
 }
 

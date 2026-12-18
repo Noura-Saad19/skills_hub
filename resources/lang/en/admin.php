@@ -176,4 +176,33 @@ return [
     'apiTokensConfirm' => 'Revoke every token? Every app signed in with one will have to sign in again.',
     'busy' => 'Working, please wait...',
 
+
+    // site settings
+    'siteSettings' => 'Site settings',
+    'siteIdentity' => 'The site',
+    'siteIdentityHint' => 'What the site calls itself, the marks it shows and the colour its buttons and links use. Every page reads these, so a change appears everywhere at once.',
+    'siteName' => 'Site name',
+    'siteNameHint' => 'Written in the browser tab, in the header, in the footer and in the emails the site sends.',
+    'primaryColor' => 'Primary colour',
+    'primaryColorHint' => 'The colour of the site\'s buttons, links and highlights. Pick it or type a hex value such as #FF6700.',
+    'colorFormat' => 'The colour has to be a hex value such as #FF6700.',
+    'colorPreview' => 'Button preview',
+    'siteLogo' => 'Logo',
+    'siteLogoHint' => 'Shown in the site header. A PNG, JPG, WEBP or SVG up to 1 MB; a wide picture works best.',
+    'siteFavicon' => 'Tab icon',
+    'siteFaviconHint' => 'The small icon in the browser tab. A square PNG or ICO up to 512 KB; 32×32 or 180×180 works best.',
+    'removeLogo' => 'Remove the logo',
+    'removeFavicon' => 'Remove the tab icon',
+    'contactDetails' => 'Contact details',
+    'contactDetailsHint' => 'What the footer and the contact page print, and the inbox a visitor is told to write to.',
+    'phone' => 'Phone',
+    'phoneLabel' => 'Phone',
+    'phoneHint' => 'Left empty, the contact page prints the email alone rather than a placeholder number.',
+    'save' => 'Save',
+    'settingsSaved' => 'The site settings were saved.',
+
+    'awaitingReply' => 'Awaiting reply',
+    'visitor' => 'Visitor',
+    'writeReply' => 'Write the answer the student will read on their own page and receive by email…',
+    'replyGoesToInbox' => 'The answer is kept in the site and emailed to the address above.',
 ];

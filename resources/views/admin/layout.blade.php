@@ -10,7 +10,12 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="x-ua-compatible" content="ie=edge">
 
-    <title>AdminLTE 3</title>
+    <title>{{ \App\Support\Site::name() }} - @lang('admin.dashboard')</title>
+
+    {{-- the tab icon the settings page controls; without one the browser draws
+         its own grey globe --}}
+    <link rel="icon" href="{{ \App\Support\Site::faviconUrl() }}">
+    <link rel="apple-touch-icon" href="{{ \App\Support\Site::faviconUrl() }}">
 
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="{{asset(url('admin/css/fontawesome.all.css'))}} ">
@@ -27,6 +32,8 @@ scratch. This page gets rid of all links and provides the needed markup only.
         <!-- RTL overrides, Arabic only -->
         <link rel="stylesheet" href="{{asset(url('admin/css/rtl.css'))}}">
     @endif
+    {{-- the primary colour the settings page controls --}}
+    <style>{!! \App\Support\Site::brandStyle() !!}</style>
     <!-- Google Font: Source Sans Pro -->
     <link href="https://fonts.googleapis.com/css?family=Source+Sans+Pro:300,400,400i,700" rel="stylesheet">
     <style>
@@ -131,11 +138,13 @@ scratch. This page gets rid of all links and provides the needed markup only.
     <!-- Main Sidebar Container -->
     <aside class="main-sidebar sidebar-dark-primary elevation-4">
         <!-- Brand Logo -->
-        <a href="#" class="brand-link">
-            <img src="{{asset(url('admin/img/logo.png'))}}" alt="AdminLTE Logo"
-                 class="brand-image img-circle elevation-3"
-                 style="opacity: .8">
-            <span class="brand-text font-weight-light">AdminLTE 3</span>
+        <a href="{{url('dashboard')}}" class="brand-link">
+            @if(trim((string) optional(\App\Support\Site::settings())->logo) !== '')
+                <img src="{{ \App\Support\Site::logoUrl() }}" alt="{{ \App\Support\Site::name() }}"
+                     class="brand-mark">
+            @else
+                <span class="brand-text font-weight-light">{{ \App\Support\Site::name() }}</span>
+            @endif
         </a>
 
         <!-- Sidebar -->
@@ -226,6 +235,18 @@ scratch. This page gets rid of all links and provides the needed markup only.
                             </p>
                         </a>
                     </li>
+
+                    {{-- the site's own settings: what it is called, its marks and
+                         its colour. Both dashboard roles may open it, because it
+                         describes the site rather than any one account. --}}
+                    <li class="nav-item">
+                        <a href="{{url('/dashboard/settings')}}" class="nav-link {{request()->is('dashboard/settings', 'dashboard/settings/*') ? 'active' : ''}}">
+                            <i class="nav-icon fas fa-cog"></i>
+                            <p>
+                                @lang('admin.siteSettings')
+                            </p>
+                        </a>
+                    </li>
                 </ul>
             </nav>
             <!-- /.sidebar-menu -->
@@ -280,10 +301,104 @@ scratch. This page gets rid of all links and provides the needed markup only.
         gap: .5rem;
     }
 
-    .admin-search .form-control {
-        width: 14rem;
-        max-width: 55vw;
+    /* the field and the two buttons in this header are one height: the default
+       size, the same as Add New beside them */
+    .admin-search__field {
+        position: relative;
+        display: flex;
+        align-items: center;
     }
+
+    .admin-search__field .form-control {
+        width: 15rem;
+        max-width: 52vw;
+        padding-inline-start: 2.2rem;
+        padding-inline-end: 2.2rem;
+    }
+
+    .admin-search__icon {
+        position: absolute;
+        inset-inline-start: .7rem;
+        color: #9AA4B2;
+        font-size: .8rem;
+        pointer-events: none;
+    }
+
+    /* the clear button: inside the field, at the end the text runs to, and back
+       to the list's own address, which is every row again */
+    .admin-search__clear {
+        position: absolute;
+        inset-inline-end: .35rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 1.6rem;
+        height: 1.6rem;
+        border-radius: 50%;
+        color: #6C757D;
+        font-size: .8rem;
+    }
+
+    .admin-search__clear:hover,
+    .admin-search__clear:focus-visible {
+        color: #374050;
+        background: #EEF1F5;
+        text-decoration: none;
+    }
+
+    .admin-search__clear[hidden] {
+        display: none;
+    }
+
+    /* on a phone the field takes the line it is on and the two buttons share the
+       next one, so nothing is squeezed into an unreadable width */
+    @media (max-width: 575px) {
+        .admin-search {
+            width: 100%;
+            margin-bottom: .5rem;
+        }
+
+        .admin-search__field {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
+
+        .admin-search__field .form-control {
+            width: 100%;
+            max-width: none;
+        }
+    }
+
+    /* the primary colour the settings page controls, on the dashboard's own
+       primary actions and the sidebar's current page */
+    .brand-link .brand-mark {
+        display: block;
+        max-width: 9rem;
+        max-height: 1.9rem;
+        width: auto;
+        height: auto;
+        margin: .1rem 0;
+    }
+
+    .brand-link {
+        display: flex;
+        align-items: center;
+        min-height: 3.6rem;
+    }
+
+    .btn-primary {
+        background-color: var(--brand);
+        border-color: var(--brand);
+    }
+
+    .btn-primary:hover,
+    .btn-primary:focus,
+    .btn-primary:not(:disabled):not(.disabled):active {
+        background-color: var(--brand);
+        border-color: var(--brand);
+        filter: brightness(.92);
+    }
+
 
     /* the sign-out item is a form button, so it needs the navbar link's look:
        AdminLTE styles .nav-link on an anchor, and a bare button keeps the
@@ -348,6 +463,8 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <script src="{{asset('js/image-input.js')}}"></script>
 {{-- A long select becomes a dropdown with a search box in it. --}}
 <script src="{{asset('js/searchable-select.js')}}"></script>
+{{-- the clear button of a dashboard search shows once there is something to clear --}}
+<script src="{{asset('js/admin-search.js')}}"></script>
 
 <script>
     /* Any admin table that renders with no rows gets one centred empty cell.

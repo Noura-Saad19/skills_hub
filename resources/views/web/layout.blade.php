@@ -8,7 +8,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
 
-    <title>SkillsHub - @yield('title')</title>
+    <title>{{ \App\Support\Site::name() }} - @yield('title')</title>
+
+    {{-- the tab icon the dashboard's settings page controls --}}
+    <link rel="icon" href="{{ \App\Support\Site::faviconUrl() }}">
+    <link rel="apple-touch-icon" href="{{ \App\Support\Site::faviconUrl() }}">
 
     <!-- Google font -->
     <link href="https://fonts.googleapis.com/css?family=Lato:700%7CMontserrat:400,600" rel="stylesheet">
@@ -34,6 +38,8 @@
         <!-- RTL shim, Arabic only -->
         <link type="text/css" rel="stylesheet" href="{{asset('web/css/rtl.css')}}"/>
     @endif
+    {{-- the primary colour the dashboard's settings page controls --}}
+    <style>{!! \App\Support\Site::brandStyle() !!}</style>
 
 
 @yield('styles')
@@ -62,7 +68,7 @@
             <!-- Logo -->
             <div class="navbar-brand">
                 <a class="logo" href="{{url('/')}}">
-                    <img src="{{asset('web/img/logo.png')}}" alt="logo">
+                    <img src="{{ \App\Support\Site::logoUrl() }}" alt="{{ \App\Support\Site::name() }}">
                 </a>
             </div>
             <!-- /Logo -->
@@ -72,6 +78,7 @@
                 <span></span>
             </button>
             <!-- /Mobile toggle -->
+
         </div>
 
         <!-- Navigation -->
@@ -98,7 +105,7 @@
             <!-- copyright -->
             <div class="col-md-8 col-md-pull-4">
                 <div class="footer-copyright">
-                    <span>@lang('web.footerCopyright', ['year' => date('Y'), 'heart' => '<i class="fa fa-heart-o" aria-hidden="true"></i>', 'brand' => '<a href="' . url('/') . '">SkillsHub</a>'])</span>
+                    <span>@lang('web.footerCopyright', ['year' => date('Y'), 'site' => e(\App\Support\Site::name()), 'heart' => '<i class="fa fa-heart-o" aria-hidden="true"></i>', 'brand' => '<a href="' . url('/') . '">' . e(\App\Support\Site::name()) . '</a>'])</span>
                 </div>
             </div>
             <!-- /copyright -->

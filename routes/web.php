@@ -126,6 +126,12 @@ Route::prefix('dashboard')->middleware(['lang', 'auth', 'verified', 'can-enter-d
     Route::get('/messages/show/{message}', [\App\Http\Controllers\Admin\MessageController::class, 'show']);
     Route::post('/messages/response/{message}', [\App\Http\Controllers\Admin\MessageController::class, 'response']);
 
+    // the site's own settings: its name, its two marks, its colour and the
+    // contact details its footer and contact page print. An admin may change
+    // them; a student never reaches the dashboard at all.
+    Route::get('/settings', [\App\Http\Controllers\Admin\SettingsController::class, 'edit']);
+    Route::post('/settings/update', [\App\Http\Controllers\Admin\SettingsController::class, 'update']);
+
 
 
 
