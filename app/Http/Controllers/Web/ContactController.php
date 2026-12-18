@@ -7,6 +7,8 @@ use App\Models\Message;
 use App\Models\Setting;
 use \Illuminate\Support\Facades\Validator;
 use Illuminate\Http\Request;
+use App\Notifications\MessageReceived;
+use App\Support\NotificationAudience;
 
 class ContactController extends Controller
 {
@@ -28,7 +30,7 @@ class ContactController extends Controller
             $errors = $validator->errors();
             return redirect(url('contact'))->withErrors($errors)->withInput();
         }
-        Message::create([
+        $message = Message::create([
             // a signed-in sender keeps the message in their own thread; a
             // visitor stays anonymous and is answered by email only
             'user_id' => $request->user() ? $request->user()->id : null,
@@ -37,6 +39,9 @@ class ContactController extends Controller
             'subject' => $request->subject,
             'body' => $request->body,
         ]);
+        // the bell: the people who answer the site's messages are told one arrived
+        NotificationAudience::send(NotificationAudience::admins(), new MessageReceived($message));
+
         $request->session()->flash('success', __('web.msgSent'));
         return back();
     }

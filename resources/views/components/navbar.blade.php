@@ -39,6 +39,9 @@
                 </form>
             </li>
         @endauth
+        @auth
+            <li class="notification-nav-item">@include('web.inc.notification-bell', ['variant' => 'web'])</li>
+        @endauth
         <li>
             <a href="{{url('lang/set/' . (app()->getLocale() == 'ar' ? 'en' : 'ar'))}}"
                title="{{app()->getLocale() == 'ar' ? 'English' : 'عربي'}}">

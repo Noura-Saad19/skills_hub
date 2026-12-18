@@ -9,6 +9,8 @@ use App\Models\MessageReply;
 use Illuminate\Http\Request;
 use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Mail;
+use App\Notifications\MessageAnswered;
+use App\Support\NotificationAudience;
 
 class MessageController extends Controller
 {
@@ -66,6 +68,13 @@ class MessageController extends Controller
         // "somebody answered this", not "the last thing that happened"
         if (! $message->isAnswered()) {
             $message->update(['answered_at' => now()]);
+        }
+
+        // the bell: the answer is on the site, so the student who wrote the message
+        // is told it is there. A visitor who wrote without signing in has no account
+        // to tell, and is answered by email alone.
+        if ($message->user_id) {
+            NotificationAudience::send(\App\Models\User::find($message->user_id), new MessageAnswered($message));
         }
 
         Mail::to($receiverMail)->send(new ContactResponseMail

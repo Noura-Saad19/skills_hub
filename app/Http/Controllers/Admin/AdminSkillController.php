@@ -8,6 +8,8 @@ use App\Models\Skill;
 use Illuminate\Http\Request;
 use App\Services\RasterUpload;
 use Illuminate\Support\Facades\Storage;
+use App\Notifications\SkillPublished;
+use App\Support\NotificationAudience;
 
 class AdminSkillController extends Controller
 {
@@ -53,7 +55,7 @@ class AdminSkillController extends Controller
         }
 
         try {
-            Skill::create([
+            $skill = Skill::create([
                 'name' => json_encode([
                     'en' => $request->name_en,
                     'ar' => $request->name_ar,
@@ -68,6 +70,9 @@ class AdminSkillController extends Controller
 
             return back()->withInput()->with('msg', __('admin.rowNotSaved'));
         }
+
+        // the bell: a new skill is news to every student
+        NotificationAudience::send(NotificationAudience::students(), new SkillPublished($skill));
 
         $request->session()->flash('msg', __('admin.rowAdded'));
 

@@ -30,8 +30,37 @@ names and the picture each skill carries.*
 - Admin dashboard for categories, skills, exams and questions, with image uploads and a breadcrumb back to the dashboard on every page.
 - Contact messages with an email reply and an unread count in the sidebar, read as a conversation: the subject, whether it has been answered, and both sides as bubbles.
 - Site settings in the dashboard: the site's name, its logo, its tab icon and its primary colour.
+- A notification bell for students and admins, with a count, a panel that opens in place and real-time delivery through Pusher.
 - A JSON API with Sanctum tokens the user can list and revoke.
 - Arabic and English throughout, switchable per visitor.
+
+## Notifications
+
+A bell sits in the public header and in the dashboard's top bar, with the number of notices the reader has not opened. Clicking it opens the newest six in place, each with an icon, a line and a relative time; an unopened one is marked at its edge. **Mark all as read** clears the count, and **Show all notifications** goes to the full list.
+
+What is written, and to whom:
+
+| Reader | Notice | Written when |
+| --- | --- | --- |
+| Student | New exam, new skill, new category | The admin's form created the row |
+| Student | The support team answered your message | An admin replied to a message sent while signed in |
+| Student | An exam was reopened for you | An admin opened that exam again for them |
+| Student | Your attempt was graded after the time ran out | The attempt's clock expired and it was graded from the saved answers |
+| Admin | New message from a visitor | The contact form stored the message |
+| Admin | A message is still unanswered | `php artisan skills-hub:notify-unanswered` found one a day old and untouched |
+| Admin | A student submitted an exam | A student handed it in, with the student, the exam and the grade |
+| Admin | An exam closed on time | An attempt was closed by its own clock, with the grade |
+| Admin | A new student registered | The sign-up form created the account |
+
+A student is not told about a grade when they hand the exam in: the result page says it the moment they submit, so a notice would be noise. Only the attempt that closed while they were away is worth one.
+
+Every notice is a row in `notifications` that belongs to one reader, and every page, panel and endpoint reads the signed-in reader's own relation, so one student cannot open another's notice even by guessing its id. Nothing is written before the thing it describes has happened.
+
+**Real time.** With `BROADCAST_DRIVER=pusher` and the four `PUSHER_*` values set, the panel updates the moment a notice is written. Without them the panel still refreshes while it is open and when it is reopened, and nothing else changes. The reminder for an unanswered message runs on a clock, not on an event, so it needs a cron entry beside the demo reset:
+
+```
+0 * * * * cd ~/skills_hub && php artisan skills-hub:notify-unanswered
+```
 
 ## Site settings
 
@@ -99,6 +128,8 @@ You need PHP 8.3 or newer with `pdo_mysql` and `pdo_sqlite`, Composer, and MySQL
    ```
 
 Mail is `log` in `.env.example`, so verification and reset links are written to `storage/logs/laravel.log` rather than sent. Read the newest one with `grep -o 'http://127.0.0.1:8000/email/verify[^ "<]*' storage/logs/laravel.log | tail -1`.
+
+Notifications are written to the database and, when Pusher is configured, pushed to the reader's open pages. Nothing else is needed to run them locally: without Pusher the bell still shows them.
 
 Run the tests with `vendor/bin/phpunit`. The suite uses in-memory SQLite and never touches your MySQL database.
 
