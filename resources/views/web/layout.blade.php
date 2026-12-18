@@ -100,11 +100,14 @@
         <!-- Navigation -->
 
     </div>
+    {{-- The page behind the sheet is dimmed and cannot be tapped while it is open.
+         It sits inside the header, after the menu, because the header carries a
+         z-index and is therefore a stacking context of its own: a backdrop outside
+         it painted over the sheet instead of under it, which greyed the sheet and
+         swallowed every tap on it. --}}
+    <div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
 </header>
 <!-- /Header -->
-
-{{-- the page behind the sheet is dimmed and cannot be tapped while it is open --}}
-<div class="nav-backdrop" data-nav-backdrop aria-hidden="true"></div>
 
 @yield('main')
 

@@ -28,11 +28,16 @@
         height: 100%;
     }
 
+    /* Both the backdrop and the sheet live inside the header's stacking context,
+       so these two numbers are the whole order: the dim layer at 90 covers the
+       header's own row (which has no z-index of its own) and the page behind it,
+       and the sheet at 100 sits above the dim layer, which is what makes it opaque
+       white and what lets a tap on it reach the link under the finger. */
     .nav-backdrop {
         display: block;
         position: fixed;
         inset: 0;
-        z-index: 199;
+        z-index: 90;
         background: rgba(17, 24, 39, .45);
         opacity: 0;
         visibility: hidden;
@@ -52,7 +57,7 @@
         inset-block: 0;
         inset-inline-end: 0;
         inset-inline-start: auto;
-        z-index: 200;
+        z-index: 100;
         display: flex;
         flex-direction: column;
         width: min(86vw, 340px);
@@ -61,7 +66,10 @@
         height: 100dvh;
         padding: 0;
         margin: 0;
+        /* opaque, so the dim layer under it cannot tint it and the rows read as
+           rows: the sheet is the site's own surface, not a grey panel */
         background: #FFF;
+        background-color: #FFFFFF;
         box-shadow: -18px 0 40px rgba(17, 24, 39, .18);
         visibility: hidden;
         -webkit-transform: translateX(100%);

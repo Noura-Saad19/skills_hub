@@ -99,6 +99,37 @@ class PhoneDrawerTest extends TestCase
         );
     }
 
+    /**
+     * The header carries a z-index, so it is a stacking context: a dim layer
+     * outside it painted over the sheet, which greyed the sheet and swallowed
+     * every tap on it. The layer lives inside the header, below the sheet.
+     */
+    public function test_the_dim_layer_sits_under_the_sheet_and_inside_the_header(): void
+    {
+        $this->makeSettings();
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $header = strpos($html, '<header id="header"');
+        $backdrop = strpos($html, 'data-nav-backdrop');
+        $close = strpos($html, '</header>');
+
+        $this->assertNotFalse($header);
+        $this->assertNotFalse($backdrop);
+        $this->assertTrue($backdrop > $header && $backdrop < $close, 'the dim layer lives inside the header, beside the sheet');
+
+        $css = file_get_contents(public_path('css/nav-sheet.css'));
+
+        preg_match('/\.nav-backdrop \{[^}]*z-index:\s*(\d+)/s', $css, $back);
+        preg_match('/#header #nav \{[^}]*z-index:\s*(\d+)/s', $css, $sheet);
+
+        $this->assertArrayHasKey(1, $back);
+        $this->assertArrayHasKey(1, $sheet);
+        $this->assertLessThan((int) $sheet[1], (int) $back[1], 'the dim layer is under the sheet, not over it');
+
+        // and the sheet is opaque, so nothing tints it
+        $this->assertMatchesRegularExpression('/#header #nav \{[^}]*background-color:\s*#FFFFFF/i', $css);
+    }
+
     public function test_the_page_behind_the_drawer_cannot_scroll(): void
     {
         $sheet = file_get_contents(public_path('css/nav-sheet.css'));
