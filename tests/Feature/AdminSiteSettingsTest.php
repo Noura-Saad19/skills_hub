@@ -85,8 +85,21 @@ class AdminSiteSettingsTest extends TestCase
             'body' => 'An answer to that question.',
         ]);
 
+        // a notice about that message: it must go with it, or the bell opens a
+        // page that no longer exists
+        DB::table('notifications')->insert([
+            'id' => (string) \Illuminate\Support\Str::uuid(),
+            'type' => 'App\\Notifications\\MessageReceived',
+            'notifiable_type' => 'App\\Models\\User',
+            'notifiable_id' => 1,
+            'data' => json_encode(['title' => ['en' => 'x', 'ar' => 'x']]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
         Artisan::call('skills-hub:demo-reset');
 
+        $this->assertSame(0, DB::table('notifications')->count(), 'a notice goes with the content it points at');
         $this->assertSame(0, DB::table('messages')->count());
         $this->assertSame(0, DB::table('message_replies')->count(), 'an answer does not outlive its message');
     }
