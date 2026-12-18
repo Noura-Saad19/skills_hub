@@ -51,6 +51,10 @@ class ResetDemo extends Command
         // a reset that named only the messages left every answer behind
         'message_replies',
         'messages',
+        // a notice points at a message or an exam this reset is about to delete,
+        // so it goes with them: a bell that opens a page which no longer exists is
+        // worse than a bell with nothing in it
+        'notifications',
         'settings',
         'personal_access_tokens',
         'password_resets',

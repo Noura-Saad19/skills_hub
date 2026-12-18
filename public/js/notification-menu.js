@@ -119,16 +119,22 @@
 
         var bell = ui.toggle.getBoundingClientRect();
         var width = ui.panel.offsetWidth || 366;
-        var left = bell.right - width;
+        var rtl = document.documentElement.getAttribute('dir') === 'rtl';
 
-        left = Math.max(12, Math.min(window.innerWidth - width - 12, left));
+        // the offset from the edge the panel is anchored to, measured the way the
+        // stylesheet anchors it: the start edge, which is the right in Arabic
+        var start = rtl ? (window.innerWidth - bell.right) : (bell.right - width);
 
+        start = Math.max(12, Math.min(window.innerWidth - width - 12, start));
+
+        // logical properties only, and last: the stylesheet anchors the panel with
+        // inset-inline-end, and a physical left set beside it would be overridden
+        ui.panel.style.left = '';
+        ui.panel.style.right = '';
         ui.panel.style.position = 'fixed';
         ui.panel.style.top = Math.round(bell.bottom + 8) + 'px';
-        ui.panel.style.left = Math.round(left) + 'px';
-        ui.panel.style.right = 'auto';
-        ui.panel.style.insetInlineStart = 'auto';
         ui.panel.style.insetInlineEnd = 'auto';
+        ui.panel.style.insetInlineStart = Math.round(start) + 'px';
         ui.panel.style.maxHeight = 'min(70vh, 26rem)';
     }
 

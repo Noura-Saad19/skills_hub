@@ -55,6 +55,13 @@
     text-align: center;
 }
 
+/* A count of zero is not a zero, and it is not an empty pill either: the span is
+   drawn absolutely so the class rule would beat the browser's own [hidden] rule,
+   which is what left a thin orange stub beside the bell. */
+.notification-bell__count[hidden] {
+    display: none;
+}
+
 /* ---- the panel ---- */
 
 .notification-panel {
