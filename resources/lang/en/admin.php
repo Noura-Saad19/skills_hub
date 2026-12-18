@@ -199,7 +199,12 @@ return [
     'phoneLabel' => 'Phone',
     'phoneHint' => 'Left empty, the contact page prints the email alone rather than a placeholder number.',
     'save' => 'Save',
+    'saving' => 'Saving…',
     'settingsSaved' => 'The site settings were saved.',
+    'settingsSavedIdentity' => 'The site details were saved.',
+    'settingsSavedContact' => 'The contact details were saved.',
+    'settingsSectionError' => 'This section was not saved. Check the fields marked below.',
+    'settingsSectionsHint' => 'Each section saves on its own. Saving the site details leaves the contact details as they are, and the other way round.',
 
     'awaitingReply' => 'Awaiting reply',
     'visitor' => 'Visitor',

@@ -23,23 +23,33 @@
             <div class="container-fluid">
                 <div class="row">
                     <div class="col-md-10 offset-md-1 pb-3">
-                        @include('admin.inc.messages')
+                        <p class="text-muted small">@lang('admin.settingsSectionsHint')</p>
 
+                        {{-- one form per section: each button saves its own half and
+                             sends only its own fields, so the other half is neither
+                             validated nor written, and a file chosen in one section is
+                             never carried by the other one's save --}}
                         <form method="post" action="{{ url('dashboard/settings/update') }}"
-                              enctype="multipart/form-data" data-settings-form>
+                              enctype="multipart/form-data" data-settings-form="identity">
                             @csrf
+                            <input type="hidden" name="section" value="identity">
 
                             <div class="card">
                                 <div class="card-header">
                                     <h3 class="card-title">@lang('admin.siteIdentity')</h3>
                                 </div>
                                 <div class="card-body">
+                                    @include('admin.settings.partials.feedback', ['section' => 'identity'])
+
                                     <p class="text-muted small mb-4">@lang('admin.siteIdentityHint')</p>
 
                                     <div class="form-group">
                                         <label for="site-name">@lang('admin.siteName') <span class="text-danger" aria-hidden="true">*</span></label>
-                                        <input type="text" class="form-control" id="site-name" name="name" required
+                                        <input type="text" class="form-control @error('name') is-invalid @enderror" id="site-name" name="name" required
                                                maxlength="100" value="{{ old('name', $siteName) }}">
+                                        @error('name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
                                         <small class="form-text text-muted">@lang('admin.siteNameHint')</small>
                                     </div>
 
@@ -48,13 +58,16 @@
                                         <div class="settings-color">
                                             <input type="color" id="site-color" name="primary_color"
                                                    value="{{ old('primary_color', $siteColor) }}" required>
-                                            <input type="text" class="form-control settings-color__text" id="site-color-text"
+                                            <input type="text" class="form-control settings-color__text @error('primary_color') is-invalid @enderror" id="site-color-text"
                                                    value="{{ old('primary_color', $siteColor) }}" maxlength="7" spellcheck="false"
                                                    aria-label="@lang('admin.primaryColor')" data-color-text>
                                             <span class="settings-color__preview" data-color-preview>
                                                 @lang('admin.colorPreview')
                                             </span>
                                         </div>
+                                        @error('primary_color')
+                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                        @enderror
                                         <small class="form-text text-muted">@lang('admin.primaryColorHint')</small>
                                     </div>
 
@@ -68,10 +81,13 @@
                                                     </span>
                                                     <div class="settings-mark__fields">
                                                         <div class="custom-file">
-                                                            <input type="file" class="custom-file-input" id="site-logo"
+                                                            <input type="file" class="custom-file-input @error('logo') is-invalid @enderror" id="site-logo"
                                                                    name="logo" accept=".png,.jpg,.jpeg,.webp,.svg">
                                                             <label class="custom-file-label" for="site-logo">@lang('admin.chooseFile')</label>
                                                         </div>
+                                                        @error('logo')
+                                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                        @enderror
                                                         <small class="form-text text-muted">@lang('admin.siteLogoHint')</small>
                                                         @if($settings->logo)
                                                             <div class="form-check mt-2">
@@ -94,10 +110,13 @@
                                                     </span>
                                                     <div class="settings-mark__fields">
                                                         <div class="custom-file">
-                                                            <input type="file" class="custom-file-input" id="site-favicon"
+                                                            <input type="file" class="custom-file-input @error('favicon') is-invalid @enderror" id="site-favicon"
                                                                    name="favicon" accept=".png,.jpg,.jpeg,.ico,.svg">
                                                             <label class="custom-file-label" for="site-favicon">@lang('admin.chooseFile')</label>
                                                         </div>
+                                                        @error('favicon')
+                                                            <div class="invalid-feedback d-block">{{ $message }}</div>
+                                                        @enderror
                                                         <small class="form-text text-muted">@lang('admin.siteFaviconHint')</small>
                                                         @if($settings->favicon)
                                                             <div class="form-check mt-2">
@@ -112,28 +131,50 @@
                                         </div>
                                     </div>
                                 </div>
+                                <div class="card-footer">
+                                    <button type="submit" class="btn btn-primary" data-settings-submit
+                                            data-saving-label="@lang('admin.saving')">
+                                        <span class="spinner-border spinner-border-sm mr-1 d-none" role="presentation"
+                                              aria-hidden="true" data-settings-spinner></span>
+                                        <span data-settings-submit-label>@lang('admin.save')</span>
+                                    </button>
+                                </div>
                             </div>
+                        </form>
+
+                        <form method="post" action="{{ url('dashboard/settings/update') }}"
+                              data-settings-form="contact">
+                            @csrf
+                            <input type="hidden" name="section" value="contact">
 
                             <div class="card">
                                 <div class="card-header">
                                     <h3 class="card-title">@lang('admin.contactDetails')</h3>
                                 </div>
                                 <div class="card-body">
+                                    @include('admin.settings.partials.feedback', ['section' => 'contact'])
+
                                     <p class="text-muted small mb-4">@lang('admin.contactDetailsHint')</p>
 
                                     <div class="row">
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="site-email">@lang('admin.email')</label>
-                                                <input type="email" class="form-control" id="site-email" name="email"
+                                                <input type="email" class="form-control @error('email') is-invalid @enderror" id="site-email" name="email"
                                                        value="{{ old('email', $settings->email) }}" maxlength="255">
+                                                @error('email')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
                                             </div>
                                         </div>
                                         <div class="col-md-6">
                                             <div class="form-group">
                                                 <label for="site-phone">@lang('admin.phoneLabel')</label>
-                                                <input type="text" class="form-control" id="site-phone" name="phone"
+                                                <input type="text" class="form-control @error('phone') is-invalid @enderror" id="site-phone" name="phone"
                                                        value="{{ old('phone', $settings->phone) }}" maxlength="30">
+                                                @error('phone')
+                                                    <div class="invalid-feedback">{{ $message }}</div>
+                                                @enderror
                                                 <small class="form-text text-muted">@lang('admin.phoneHint')</small>
                                             </div>
                                         </div>
@@ -144,16 +185,24 @@
                                             <div class="col-md-6">
                                                 <div class="form-group">
                                                     <label for="site-{{ $field }}">{{ $label }}</label>
-                                                    <input type="url" class="form-control" id="site-{{ $field }}" name="{{ $field }}"
+                                                    <input type="url" class="form-control @error($field) is-invalid @enderror" id="site-{{ $field }}" name="{{ $field }}"
                                                            value="{{ old($field, $settings->{$field}) }}" maxlength="255"
                                                            placeholder="https://">
+                                                    @error($field)
+                                                        <div class="invalid-feedback">{{ $message }}</div>
+                                                    @enderror
                                                 </div>
                                             </div>
                                         @endforeach
                                     </div>
                                 </div>
                                 <div class="card-footer">
-                                    <button type="submit" class="btn btn-primary">@lang('admin.save')</button>
+                                    <button type="submit" class="btn btn-primary" data-settings-submit
+                                            data-saving-label="@lang('admin.saving')">
+                                        <span class="spinner-border spinner-border-sm mr-1 d-none" role="presentation"
+                                              aria-hidden="true" data-settings-spinner></span>
+                                        <span data-settings-submit-label>@lang('admin.save')</span>
+                                    </button>
                                 </div>
                             </div>
                         </form>
@@ -235,6 +284,20 @@
             flex: 1 1 auto;
             min-width: 0;
         }
+
+        /* a save reports in its own section, above the fields it saved */
+        .settings-feedback {
+            font-size: .9375rem;
+        }
+
+        .settings-feedback ul {
+            font-size: .875rem;
+        }
+
+        /* while the browser is sending this section, its own button says so */
+        .btn[data-settings-submit][disabled] {
+            opacity: .75;
+        }
     </style>
 @endsection
 
@@ -300,6 +363,47 @@
                     showFile(favicon, document.querySelector('[data-favicon-preview]'));
                 });
             }
+        })();
+
+        /* Each section sends itself. On the way out, that section's own button says
+           it is saving and cannot be pressed twice; the other section's button is
+           left alone, because it is not sending anything. Without JavaScript the
+           form still submits, the page still comes back with the section's
+           message, and nothing here is needed for a save to work. */
+        (function () {
+            'use strict';
+
+            var forms = document.querySelectorAll('[data-settings-form]');
+
+            Array.prototype.forEach.call(forms, function (form) {
+                form.addEventListener('submit', function () {
+                    if (form.getAttribute('data-submitting') === 'true') {
+                        return;
+                    }
+
+                    form.setAttribute('data-submitting', 'true');
+                    form.setAttribute('aria-busy', 'true');
+
+                    var button = form.querySelector('[data-settings-submit]');
+
+                    if (!button) {
+                        return;
+                    }
+
+                    button.disabled = true;
+
+                    var spinner = button.querySelector('[data-settings-spinner]');
+                    var label = button.querySelector('[data-settings-submit-label]');
+
+                    if (spinner) {
+                        spinner.classList.remove('d-none');
+                    }
+
+                    if (label && button.getAttribute('data-saving-label')) {
+                        label.textContent = button.getAttribute('data-saving-label');
+                    }
+                });
+            });
         })();
     </script>
 @endsection

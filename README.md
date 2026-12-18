@@ -74,6 +74,8 @@ Every notice is a row in `notifications` that belongs to one reader, and every p
 | Tab icon | The browser tab and the home-screen icon. A square PNG or ICO up to 512 KB. |
 | Email, phone, social links | The footer and the contact page. With the phone empty, the contact page prints the email alone rather than a placeholder number. |
 
+The page is two forms, one for the site's own details and one for the contact details, and each has its own **Save**. A save carries only its own section: the other section's fields are neither validated nor written, so a wrong address in the contact details never stands in the way of the site's name, and the logo and tab icon are only ever sent by the form that owns them. The answer comes back in the section that was saved, and the section's own button shows it is saving. Both forms work without JavaScript: each is an ordinary submit that returns to the page with its own message.
+
 A blank or unreadable value falls back to what the site shipped with, so a half-saved or restored database still draws a site. Both dashboard roles can open the page; a student cannot, and gets the same 404 as every other dashboard page.
 
 ## Exam attempts and retakes
