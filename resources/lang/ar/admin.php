@@ -71,6 +71,8 @@ return [
     'searchSkills' => 'ابحث في المهارات بالاسم',
     'searchExams' => 'ابحث في الاختبارات بالاسم',
     'searchMessages' => 'ابحث بالاسم أو البريد أو الموضوع',
+    'searchCategories' => 'ابحث في التصنيفات بالاسم',
+    'searchAdmins' => 'ابحث في المشرفين بالاسم أو البريد',
     'allAdmins' => 'كل المشرفين',
     'allCategories' => 'كل التصنيفات',
     'allSkills' => 'كل المهارات',
@@ -88,6 +90,8 @@ return [
     'noExams' => 'لا توجد اختبارات بعد',
     'noExamsMatch' => 'لا يوجد اختبار يطابق :term.',
     'noSkillsMatch' => 'لا توجد مهارة تطابق :term.',
+    'noCategoriesMatch' => 'لا يوجد تصنيف يطابق :term.',
+    'noAdminsMatch' => 'لا يوجد مشرف يطابق :term.',
     'noData' => 'لا توجد بيانات',
     'questionsNo' => 'عدد الأسئلة',
 

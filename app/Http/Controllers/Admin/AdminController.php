@@ -12,16 +12,28 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
 class AdminController extends Controller{
-    public function index()
+    public function index(Request $request)
     {
-
         // a database that has the super admin role but never the admin one used to
         // take this page down on a null role
         $superAdminRole = Role::firstOrCreate(['name' => 'superadmin']);
         $adminRole = Role::firstOrCreate(['name' => 'admin']);
 
-        $data['admins'] = User::whereIn('role_id', [$superAdminRole->id, $adminRole->id])
-            ->orderBy('id', 'DESC')->paginate(15);
+        $search = trim((string) $request->get('q', ''));
+
+        $admins = User::whereIn('role_id', [$superAdminRole->id, $adminRole->id]);
+
+        if ($search !== '') {
+            // a person is found by either thing they are known by here
+            $like = '%'.$search.'%';
+
+            $admins->where(function ($query) use ($like) {
+                $query->where('name', 'like', $like)->orWhere('email', 'like', $like);
+            });
+        }
+
+        $data['admins'] = $admins->orderBy('id', 'DESC')->paginate(15)->withQueryString();
+        $data['search'] = $search;
         return view('admin.admins.index')->with($data);
     }
 
