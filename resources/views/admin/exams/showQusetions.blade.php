@@ -71,8 +71,8 @@
                                 </table>
                             </div>
                         </div>
-                        <a href="{{url()->previous()}}" class="btn btn-sm btn-primary">@lang('admin.back')</a>
-                        <a href="{{url("dashboard/exams")}}" class="btn btn-sm btn-primary">@lang('admin.backToAllExams')</a>
+                        <a href="{{url()->previous()}}" class="btn btn-sm btn-default">@lang('admin.back')</a>
+                        <a href="{{url("dashboard/exams")}}" class="btn btn-sm btn-default">@lang('admin.backToAllExams')</a>
                     </div>
                 </div>
                 <!-- /.row -->

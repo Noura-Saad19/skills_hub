@@ -132,7 +132,7 @@
                                     </div>
                                 </div>
                                 <div class="card-footer">
-                                    <button type="submit" class="btn btn-primary" data-settings-submit
+                                    <button type="submit" class="btn btn-success" data-settings-submit
                                             data-saving-label="@lang('admin.saving')">
                                         <span class="spinner-border spinner-border-sm mr-1 d-none" role="presentation"
                                               aria-hidden="true" data-settings-spinner></span>
@@ -197,7 +197,7 @@
                                     </div>
                                 </div>
                                 <div class="card-footer">
-                                    <button type="submit" class="btn btn-primary" data-settings-submit
+                                    <button type="submit" class="btn btn-success" data-settings-submit
                                             data-saving-label="@lang('admin.saving')">
                                         <span class="spinner-border spinner-border-sm mr-1 d-none" role="presentation"
                                               aria-hidden="true" data-settings-spinner></span>

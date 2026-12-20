@@ -72,7 +72,7 @@
                                             <td>
 
                                                 <a href="{{url("/dashboard/messages/show/{$message->id}")}}"
-                                                   class="btn btn-sm btn-primary">
+                                                   class="btn btn-sm btn-default">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
                                             </td>

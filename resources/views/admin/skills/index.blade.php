@@ -200,7 +200,7 @@
                 </div>
                 <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">@lang('admin.close')</button>
-                    <button type="submit" form="add-form" class="btn btn-primary">@lang('admin.submit')</button>
+                    <button type="submit" form="add-form" class="btn btn-success">@lang('admin.submit')</button>
                 </div>
             </div>
 
@@ -269,7 +269,7 @@
                 </div>
                 <div class="modal-footer justify-content-between">
                     <button type="button" class="btn btn-default" data-dismiss="modal">@lang('admin.close')</button>
-                    <button type="submit" form="edit-form" class="btn btn-primary">@lang('admin.submit')</button>
+                    <button type="submit" form="edit-form" class="btn btn-success">@lang('admin.submit')</button>
                 </div>
             </div>
 

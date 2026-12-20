@@ -299,6 +299,29 @@ scratch. This page gets rid of all links and provides the needed markup only.
 <!-- one waiting state for every form: the buttons disable themselves and show a
      spinner while the request is on its way -->
 <style>
+    /* The header's tools are one row. They used to be inline boxes sitting on the
+       text baseline, and a flex container's baseline is not a button's: Add New
+       landed 2px below the search box and its button, so the three looked like
+       three heights in one header. As flex items they line up by their boxes
+       instead, flush top and bottom, with one gap between them. */
+    .card-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: .5rem;
+    }
+
+    /* the notifications panel is shared with the public site, where its two
+       links carry the brand colour. In the dashboard they are ordinary links
+       in a header of grey ones, so the admin variant takes the panel's own
+       text colour instead: the brand stays on the mark and the unread accent,
+       not on a control the reader is meant to treat as routine. */
+    .notification-menu--admin .notification-panel__all,
+    .notification-menu--admin .notification-panel__read-all {
+        color: #374050;
+    }
+
     /* the search box on a dashboard list: one line, and it does not push the
        add button out of the card header */
     .admin-search {

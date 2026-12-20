@@ -31,7 +31,7 @@
                                 <h3 class="card-title">@lang('admin.allAdmins')</h3>
                                 <div class="card-tools">
 
-                                    <a href="{{url('dashboard/admins/create')}}" class="btn btn-primary">
+                                    <a href="{{url('dashboard/admins/create')}}" class="btn btn-default">
                                         @lang('admin.addNew')
                                     </a>
                                 </div>

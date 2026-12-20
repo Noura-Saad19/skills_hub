@@ -102,7 +102,7 @@
 
                         </div>
                         <a href="{{url("dashboard/exams/show-questions/$exams->id")}}" class="btn btn-sm btn-success">@lang('admin.showQuestions')</a>
-                        <a href="{{url()->previous()}}" class="btn btn-sm btn-primary">@lang('admin.back')</a>
+                        <a href="{{url()->previous()}}" class="btn btn-sm btn-default">@lang('admin.back')</a>
                     </div>
 
                 </div>
