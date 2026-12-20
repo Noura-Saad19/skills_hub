@@ -15,6 +15,18 @@
  * without a second set of rules. The breakpoint is the theme's own: 767px.
  */
 
+/* Above the phone breakpoint the sheet's head has nothing to do. The header row
+ * already carries the mark, and the head brings its own mark and a close button
+ * with nothing to close, so at 768px and up the header read as
+ * "SkillsHub SkillsHub [x]". The head belongs to the drawer, so it is removed
+ * here and only the phone block below puts it back.
+ */
+@media (min-width: 768px) {
+    #header #nav .nav-sheet__head {
+        display: none;
+    }
+}
+
 /* the backdrop exists only while the sheet is open, and only on a phone */
 .nav-backdrop {
     display: none;
