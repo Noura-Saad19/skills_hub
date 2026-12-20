@@ -63,11 +63,19 @@ A student is not told about a grade when they hand the exam in: the result page 
 
 Every notice is a row in `notifications` that belongs to one reader, and every page, panel and endpoint reads the signed-in reader's own relation, so one student cannot open another's notice even by guessing its id. Nothing is written before the thing it describes has happened.
 
-**Real time.** With `BROADCAST_DRIVER=pusher` and the four `PUSHER_*` values set, the panel updates the moment a notice is written. Without them the panel still refreshes while it is open and when it is reopened, and nothing else changes. The reminder for an unanswered message runs on a clock, not on an event, so it needs a cron entry beside the demo reset:
+**Real time.** With `BROADCAST_DRIVER=pusher` and the four `PUSHER_*` values set, the panel updates the moment a notice is written. Without them the panel still refreshes while it is open and when it is reopened, and nothing else changes.
+
+**The unanswered reminder.** A contact message that nobody answers becomes worth chasing by growing old, and nothing happens at that moment to react to, so the site looks on a clock: `php artisan skills-hub:notify-unanswered` finds the messages that have waited longer than the threshold with no reply, tells every admin once, and marks each message as reminded. A second run says nothing new, and a message answered before the run is left alone.
+
+The threshold is 24 hours by default, set by `REMINDER_UNANSWERED_HOURS`. A day, because a contact message is not urgent the way a chat is, and a reminder that arrives an hour after a message trains an admin to ignore the next one. A single run can be tried by hand with `--hours=2`.
+
+The command is on the scheduler every ten minutes, which is the cadence the demo host already keeps. On a host that runs `php artisan schedule:run` every minute, nothing else is needed. On a host that calls commands directly, the existing line runs both:
 
 ```
-0 * * * * cd ~/skills_hub && php artisan skills-hub:notify-unanswered
+*/10 * * * * cd ~/skills_hub && php artisan skills-hub:demo-reset && php artisan skills-hub:notify-unanswered
 ```
+
+The demo replaces its content every ten minutes, so a message there never grows old enough to be reminded about: the reminder is exercised by a test or by seeding an old message locally, not by waiting on the demo.
 
 ## On a phone
 

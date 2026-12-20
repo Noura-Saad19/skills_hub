@@ -20,13 +20,17 @@ use Illuminate\Console\Command;
  */
 class NotifyUnansweredMessages extends Command
 {
-    protected $signature = 'skills-hub:notify-unanswered {--hours=24 : How old a message has to be before it is worth a reminder}';
+    protected $signature = 'skills-hub:notify-unanswered
+                            {--hours= : How old a message has to be before it is worth a reminder, in hours}';
 
     protected $description = 'Tell the admins about a message that has gone unanswered';
 
     public function handle(): int
     {
-        $hours = max(1, (int) $this->option('hours'));
+        // the option wins when it is given, so a single run can be tried by hand;
+        // otherwise the site's own setting decides, and that is what the schedule
+        // uses
+        $hours = max(1, (int) ($this->option('hours') ?: config('reminders.unanswered_hours', 24)));
 
         $waiting = Message::query()
             ->whereNull('answered_at')
