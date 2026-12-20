@@ -39,7 +39,7 @@
                                         :value="$search"
                                         :label="__('admin.searchExams')" />
 
-                                    <a href="{{url('dashboard/exams/create')}}" class="btn btn-primary" >
+                                    <a href="{{url('dashboard/exams/create')}}" class="btn btn-default">
                                         @lang('admin.addNew')
                                     </a>
                                 </div>
@@ -83,7 +83,7 @@
 
                                             <td>
                                                 <a href="{{url("dashboard/exams/show/$exam->id")}}"
-                                                   class="btn btn-sm btn-primary ">
+                                                   class="btn btn-sm btn-default ">
                                                     <i class="fas fa-eye"></i>
                                                 </a>
                                                 <a href="{{url("dashboard/exams/show-questions/$exam->id")}}"

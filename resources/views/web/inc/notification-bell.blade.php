@@ -34,7 +34,7 @@
             && config('broadcasting.connections.pusher.key');
     @endphp
 
-    <div class="notification-menu" data-notification-menu>
+    <div class="notification-menu notification-menu--{{ $variant }}" data-notification-menu>
         <a class="notification-bell" href="{{ url($base) }}"
            data-notification-toggle aria-expanded="false" aria-controls="{{ $panelId }}"
            title="{{ $label }}" aria-label="{{ $label }}">

@@ -112,7 +112,7 @@
                                 </div>
                                 <div class="card-footer d-flex justify-content-between">
                                     <a href="{{url('dashboard/messages')}}" class="btn btn-default" data-busy-block>@lang('admin.back')</a>
-                                    <button type="submit" class="btn btn-primary">
+                                    <button type="submit" class="btn btn-success">
                                         <i class="fas fa-paper-plane mr-1" aria-hidden="true"></i> @lang('admin.sendResponse')
                                     </button>
                                 </div>
