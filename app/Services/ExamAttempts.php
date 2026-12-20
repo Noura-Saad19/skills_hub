@@ -22,6 +22,32 @@ use App\Support\NotificationAudience;
  */
 class ExamAttempts
 {
+    /**
+     * The attempts that are still running, each against its own exam's clock.
+     *
+     * The demo commands ask this before they touch anything: emptying the content
+     * or deleting a visitor's rows under a sitting exam loses that visitor's
+     * attempt, and the exam page promises that neither a reset nor a cleanup
+     * interrupts one.
+     *
+     * An attempt whose time has run out is not running: the app settles it the
+     * next time its owner opens the exam page, so an abandoned one cannot hold the
+     * demo back for good.
+     */
+    public static function runningCount(): int
+    {
+        return DB::table('exam_user')
+            ->join('exams', 'exams.id', '=', 'exam_user.exam_id')
+            ->where('exam_user.status', 'opened')
+            ->whereNotNull('exam_user.started_at')
+            ->select('exam_user.started_at', 'exams.duration_mins')
+            ->get()
+            ->filter(fn ($row) => Carbon::parse($row->started_at)
+                ->addMinutes((int) $row->duration_mins)
+                ->isFuture())
+            ->count();
+    }
+
     public function start(User $student, Exam $exam): array
     {
         abort_unless((int) $exam->duration_mins > 0 && $exam->questions()->exists(), 422, 'This exam is not ready to start.');

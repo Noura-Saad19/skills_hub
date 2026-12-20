@@ -5,14 +5,15 @@ namespace App\Console\Commands;
 use App\Models\Cat;
 use App\Models\Exam;
 use App\Models\Skill;
-use Carbon\Carbon;
+use App\Services\DemoClock;
+use App\Services\ExamAttempts;
+use App\Support\DemoBaseline;
+use App\Support\DemoUploads;
+use App\Support\Site;
 use Database\Seeders\DemoSeeder;
 use Illuminate\Console\Command;
-use App\Services\DemoClock;
-use App\Support\Site;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
 
 /**
@@ -24,42 +25,20 @@ use Illuminate\Support\Facades\Schema;
  * sample content again, and deletes the pictures a visitor uploaded. Code, .env
  * and migrations are not touched, so it is safe to run from cron.
  *
- * Only files the application itself wrote are deleted. The uploader names every
- * file Str::uuid() plus its extension (app/Services/RasterUpload.php), so a name
- * that matches that pattern is a visitor's upload and nothing else. The pictures
- * this repository ships in public/uploads are named by hand, and they stay.
+ * Only files the application itself wrote are deleted; DemoUploads holds that
+ * rule, and both this command and the cleanup use it, so the two cannot drift.
+ *
+ * This is the manual recovery path now: the scheduled job is the cleanup
+ * (`skills-hub:demo-clean`), which takes back what visitors added without
+ * changing an id. This one stays for a demo that has drifted badly, and its last
+ * step records a fresh copy of what it seeded, so the cleanup that follows it has
+ * something true to compare against.
  */
 class ResetDemo extends Command
 {
     protected $signature = 'skills-hub:demo-reset';
 
     protected $description = 'Put the demo back: sample content, the two accounts, and no uploaded files';
-
-    /**
-     * Content, attempts and messages. Order does not matter because the foreign
-     * key checks are off while they are emptied.
-     */
-    private const TABLES = [
-        'exam_answers',
-        'exam_user',
-        'questions',
-        'exams',
-        'skills',
-        'cats',
-        // the answers belong to the messages, and they are deleted first: the
-        // foreign key would cascade, but the checks are off while this runs, so
-        // a reset that named only the messages left every answer behind
-        'message_replies',
-        'messages',
-        // a notice points at a message or an exam this reset is about to delete,
-        // so it goes with them: a bell that opens a page which no longer exists is
-        // worse than a bell with nothing in it
-        'notifications',
-        'settings',
-        'personal_access_tokens',
-        'password_resets',
-        'users',
-    ];
 
     public function handle(): int
     {
@@ -71,9 +50,10 @@ class ResetDemo extends Command
 
         // A visitor in the middle of an exam loses the attempt and the result
         // when the content under them is emptied. One run waits for the next
-        // instead: the exam page says the demo resets, and an attempt that is
-        // still running is the one thing a reset must not interrupt.
-        $running = $this->runningAttempts();
+        // instead: the exam page says the demo is put right on a clock, and an
+        // attempt that is still running is the one thing neither command may
+        // interrupt.
+        $running = ExamAttempts::runningCount();
 
         if ($running > 0) {
             $this->info(sprintf(
@@ -93,7 +73,9 @@ class ResetDemo extends Command
         // implicitly and would end the transaction it is meant to be part of.
         try {
             DB::transaction(function () {
-                foreach (self::TABLES as $table) {
+                // the same list the cleanup compares against, in one place, so
+                // the two commands can never empty different sets of tables
+                foreach (DemoBaseline::TABLES as $table) {
                     DB::table($table)->delete();
                 }
 
@@ -110,6 +92,14 @@ class ResetDemo extends Command
                 DB::table('message_replies')
                     ->whereNotIn('message_id', DB::table('messages')->select('id'))
                     ->delete();
+
+                // The demo has just been written from nothing, so what is here
+                // now is what the demo is: record it, or the cleanup that runs
+                // between resets would treat every seeded row as a visitor's and
+                // delete it. Inside the same transaction, so a cleanup landing
+                // between the commit and the recording cannot see the old copy
+                // beside the new rows.
+                DemoBaseline::capture();
             });
         } finally {
             Schema::enableForeignKeyConstraints();
@@ -119,7 +109,7 @@ class ResetDemo extends Command
         // reads it through this cache
         Site::flush();
 
-        $files = $this->clearUploads();
+        $files = DemoUploads::clear();
 
         // the banner counts down to the next reset, and it counts from a real
         // one: the time this command finished, not a guess at the cron phase
@@ -134,71 +124,5 @@ class ResetDemo extends Command
         ));
 
         return 0;
-    }
-
-    /**
-     * The attempts that are still running, each against its own exam's clock.
-     *
-     * An attempt whose time has run out is not running: the app settles it the
-     * next time its owner opens the exam page, so an abandoned one cannot hold
-     * the demo back for good.
-     */
-    private function runningAttempts(): int
-    {
-        return DB::table('exam_user')
-            ->join('exams', 'exams.id', '=', 'exam_user.exam_id')
-            ->where('exam_user.status', 'opened')
-            ->whereNotNull('exam_user.started_at')
-            ->select('exam_user.started_at', 'exams.duration_mins')
-            ->get()
-            ->filter(fn ($row) => Carbon::parse($row->started_at)
-                ->addMinutes((int) $row->duration_mins)
-                ->isFuture())
-            ->count();
-    }
-
-    /**
-     * The name the uploader gives every file it saves: a UUID and an extension.
-     */
-    private const UPLOADED_NAME = '/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.[a-z0-9]+$/i';
-
-    /**
-     * Delete the files a visitor uploaded, and nothing else.
-     *
-     * The check is on the name, not on the folder: public/uploads also holds the
-     * pictures this repository ships, in the root and in exams/, skills/ and
-     * demo/, and those must survive every run.
-     */
-    private function clearUploads(): int
-    {
-        $root = public_path('uploads');
-
-        if (! File::isDirectory($root)) {
-            return 0;
-        }
-
-        $removed = 0;
-
-        // the top of the folder, and the one subfolder the settings page writes
-        // to: a logo an admin uploaded is a visitor's upload too, and the row
-        // that names it comes back from the seeder
-        $folders = [$root, $root.'/settings'];
-
-        foreach ($folders as $folder) {
-            if (! File::isDirectory($folder)) {
-                continue;
-            }
-
-            foreach (File::files($folder) as $file) {
-                if (! preg_match(self::UPLOADED_NAME, $file->getFilename())) {
-                    continue;
-                }
-
-                File::delete($file->getPathname());
-                $removed++;
-            }
-        }
-
-        return $removed;
     }
 }

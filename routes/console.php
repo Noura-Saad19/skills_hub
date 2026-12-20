@@ -32,3 +32,23 @@ Artisan::command('inspire', function () {
 | cannot say it twice.
 */
 Schedule::command('skills-hub:notify-unanswered')->everyTenMinutes()->withoutOverlapping();
+
+/*
+| The demo cleanup.
+|
+| A demo is open to strangers, so what they add has to go again, and the demo
+| itself has to stay: this removes the rows that are not in the recorded copy and
+| writes the copy back over the rows a visitor changed, so nobody is signed out
+| and no id changes under an open page.
+|
+| Hourly, because a demo is meant to look the same all week and a visitor's own
+| additions are theirs for the length of a visit. Registered only when DEMO_MODE
+| is on, so a real installation never cleans itself.
+|
+| The hard reset (skills-hub:demo-reset) is still there for a demo that has
+| drifted badly, but it is not on a clock: it rewrites every id and ends every
+| session, which is not something a schedule should do to people using the site.
+*/
+if (config('demo.enabled')) {
+    Schedule::command('skills-hub:demo-clean')->hourly()->withoutOverlapping();
+}

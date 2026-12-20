@@ -243,7 +243,7 @@ An admin answering a message from `/dashboard/messages` types a title and a body
 
 A contact message is unread until an admin opens it. The Messages entry in the sidebar carries a count of them, with no badge at all when there are none, and the list marks each unread row with a "New" label. Opening a message sets `messages.read_at`, which is what both the badge and the label read.
 
-In demo mode `skills-hub:demo-reset` empties `messages`, so the badge counts what visitors sent since the last reset and starts empty again after one.
+In demo mode the cleanup removes every message a visitor sent, so the badge counts only what has arrived since the last run and starts empty again after one.
 
 ## Result pages, search and waiting states
 
