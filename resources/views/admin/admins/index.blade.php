@@ -31,6 +31,12 @@
                                 <h3 class="card-title">@lang('admin.allAdmins')</h3>
                                 <div class="card-tools">
 
+                                    <x-admin.search
+                                        action="{{ url('dashboard/admins') }}"
+                                        id="admin-search"
+                                        :value="$search"
+                                        :label="__('admin.searchAdmins')" />
+
                                     <a href="{{url('dashboard/admins/create')}}" class="btn btn-default">
                                         @lang('admin.addNew')
                                     </a>
@@ -91,7 +97,15 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="6" class="text-center">@lang('admin.noAdmins')</td>
+                                            <td colspan="6" class="text-center">
+                                                {{-- an empty list is two different things: no admins
+                                                     at all, or a search that matched nothing --}}
+                                                @if(!empty($search))
+                                                    @lang('admin.noAdminsMatch', ['term' => $search])
+                                                @else
+                                                    @lang('admin.noAdmins')
+                                                @endif
+                                            </td>
                                         </tr>
                                     @endforelse
                                     </tbody>

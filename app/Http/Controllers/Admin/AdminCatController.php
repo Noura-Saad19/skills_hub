@@ -11,10 +11,28 @@ use App\Support\NotificationAudience;
 
 class AdminCatController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
+        $search = trim((string) $request->get('q', ''));
 
-        $data['cats'] = Cat::orderBy('id', 'DESC')->paginate(10);
+        $cats = Cat::query();
+
+        if ($search !== '') {
+            // The name column holds both languages, so one LIKE finds a category
+            // by either of its names. The Arabic one is stored JSON-escaped
+            // (\u062c...), which a plain LIKE on Arabic text never matches, so the
+            // escaped form of the term is searched as well - the same two-form
+            // search the skills list uses.
+            $plain = '%'.$search.'%';
+            $escaped = '%'.trim(json_encode($search), '"').'%';
+
+            $cats->where(function ($query) use ($plain, $escaped) {
+                $query->where('name', 'like', $plain)->orWhere('name', 'like', $escaped);
+            });
+        }
+
+        $data['cats'] = $cats->orderBy('id', 'DESC')->paginate(10)->withQueryString();
+        $data['search'] = $search;
         return view('admin.cats.index')->with($data);
     }
 

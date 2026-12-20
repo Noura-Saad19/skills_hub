@@ -71,6 +71,8 @@ return [
     'searchSkills' => 'Search skills by name',
     'searchExams' => 'Search exams by name',
     'searchMessages' => 'Search by name, email or subject',
+    'searchCategories' => 'Search categories',
+    'searchAdmins' => 'Search admins',
     'allAdmins' => 'All Admins',
     'allCategories' => 'All Categories',
     'allSkills' => 'All Skills',
@@ -88,6 +90,8 @@ return [
     'noExams' => 'No exams yet',
     'noExamsMatch' => 'No exam matches :term.',
     'noSkillsMatch' => 'No skill matches :term.',
+    'noCategoriesMatch' => 'No category matches :term.',
+    'noAdminsMatch' => 'No admin matches :term.',
     'questionsNo' => 'Questions No.',
 
     // dashboard home

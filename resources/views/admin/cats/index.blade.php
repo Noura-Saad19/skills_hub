@@ -32,6 +32,12 @@
                                 <h3 class="card-title">@lang('admin.allCategories')</h3>
                                 <div class="card-tools">
 
+                                    <x-admin.search
+                                        action="{{ url('dashboard/categories') }}"
+                                        id="cat-search"
+                                        :value="$search"
+                                        :label="__('admin.searchCategories')" />
+
                                     <button type="button" class="btn btn-default" data-toggle="modal"
                                             data-target="#modal-lg">
                                         @lang('admin.addNew')
@@ -92,7 +98,15 @@
                                         </tr>
                                     @empty
                                         <tr>
-                                            <td colspan="5" class="text-center">@lang('admin.noCategories')</td>
+                                            <td colspan="5" class="text-center">
+                                                {{-- an empty list is two different things: no categories
+                                                     at all, or a search that matched nothing --}}
+                                                @if(!empty($search))
+                                                    @lang('admin.noCategoriesMatch', ['term' => $search])
+                                                @else
+                                                    @lang('admin.noCategories')
+                                                @endif
+                                            </td>
                                         </tr>
                                     @endforelse
                                     </tbody>
