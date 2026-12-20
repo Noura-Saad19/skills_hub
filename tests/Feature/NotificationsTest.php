@@ -120,6 +120,85 @@ class NotificationsTest extends TestCase
         $this->assertNotNull($message->fresh()->reminded_at);
     }
 
+    /**
+     * The reminder is a clock, so something has to look at the clock. Without a
+     * schedule the command exists and never runs, which is the quiet way a feature
+     * is never there.
+     */
+    public function test_the_reminder_is_scheduled_every_ten_minutes(): void
+    {
+        $events = collect(app(\Illuminate\Console\Scheduling\Schedule::class)->events());
+
+        $reminder = $events->first(function ($event) {
+            return str_contains((string) $event->command, 'skills-hub:notify-unanswered');
+        });
+
+        $this->assertNotNull($reminder, 'the reminder is on the schedule');
+        $this->assertSame('*/10 * * * *', $reminder->expression, 'it runs at the cadence the host already keeps');
+    }
+
+    public function test_a_message_younger_than_the_threshold_is_left_alone(): void
+    {
+        Notification::fake();
+        $this->makeSettings();
+
+        $admin = $this->makeUser('admin');
+
+        $message = Message::create([
+            'name' => 'Visitor',
+            'email' => 'visitor@example.test',
+            'subject' => 'Fresh',
+            'body' => 'A question.',
+        ]);
+        $message->forceFill(['created_at' => now()->subHours(23)])->save();
+
+        Artisan::call('skills-hub:notify-unanswered');
+
+        Notification::assertNotSentTo($admin, MessageStillUnanswered::class);
+        $this->assertNull($message->fresh()->reminded_at);
+
+        // the same message, an hour later, is worth one
+        $message->forceFill(['created_at' => now()->subHours(25)])->save();
+
+        Artisan::call('skills-hub:notify-unanswered');
+
+        Notification::assertSentTo($admin, MessageStillUnanswered::class);
+        $this->assertNotNull($message->fresh()->reminded_at);
+    }
+
+    public function test_the_threshold_is_the_site_s_setting(): void
+    {
+        Notification::fake();
+        $this->makeSettings();
+        config(['reminders.unanswered_hours' => 2]);
+
+        $admin = $this->makeUser('admin');
+
+        $message = Message::create([
+            'name' => 'Visitor',
+            'email' => 'visitor@example.test',
+            'body' => 'A question.',
+        ]);
+        $message->forceFill(['created_at' => now()->subHours(3)])->save();
+
+        Artisan::call('skills-hub:notify-unanswered');
+
+        Notification::assertSentTo($admin, MessageStillUnanswered::class);
+
+        // and the option still overrides it for a single run
+        Notification::fake();
+        $other = Message::create([
+            'name' => 'Visitor',
+            'email' => 'second@example.test',
+            'body' => 'Another question.',
+        ]);
+        $other->forceFill(['created_at' => now()->subHours(5)])->save();
+
+        Artisan::call('skills-hub:notify-unanswered', ['--hours' => 6]);
+
+        Notification::assertNotSentTo($admin, MessageStillUnanswered::class);
+    }
+
     public function test_an_answered_message_is_never_reminded(): void
     {
         Notification::fake();
