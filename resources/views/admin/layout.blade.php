@@ -317,8 +317,8 @@ scratch. This page gets rid of all links and provides the needed markup only.
        in a header of grey ones, so the admin variant takes the panel's own
        text colour instead: the brand stays on the mark and the unread accent,
        not on a control the reader is meant to treat as routine. */
-    .notification-menu--admin .notification-panel__all,
-    .notification-menu--admin .notification-panel__read-all {
+    .notification-panel--admin .notification-panel__all,
+    .notification-panel--admin .notification-panel__read-all {
         color: #374050;
     }
 
