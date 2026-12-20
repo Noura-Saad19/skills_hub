@@ -34,7 +34,7 @@
             && config('broadcasting.connections.pusher.key');
     @endphp
 
-    <div class="notification-menu notification-menu--{{ $variant }}" data-notification-menu>
+    <div class="notification-menu" data-notification-menu>
         <a class="notification-bell" href="{{ url($base) }}"
            data-notification-toggle aria-expanded="false" aria-controls="{{ $panelId }}"
            title="{{ $label }}" aria-label="{{ $label }}">
@@ -50,7 +50,10 @@
             @endif
         </a>
 
-        <div class="notification-panel" id="{{ $panelId }}" data-notification-panel hidden
+        {{-- the variant rides on the panel itself, not on the menu: the panel
+             is moved into the body the first time it opens, so a class on an
+             ancestor would stop reaching these links --}}
+        <div class="notification-panel notification-panel--{{ $variant }}" id="{{ $panelId }}" data-notification-panel hidden
              data-notification-feed="{{ url($base.'/feed') }}"
              data-notification-read-all="{{ url($base.'/read-all') }}"
              data-notification-interval="60000"
