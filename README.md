@@ -14,7 +14,7 @@ Sign-up and password recovery are closed on the demo, and the banner on every pa
 ![The homepage](docs/screenshots/home.png)
 
 *The homepage of the live demo. The banner across the top says the samples are
-samples and counts down to the next reset.*
+samples and counts down to the next cleanup.*
 
 ![The skills list in the dashboard](docs/screenshots/skills-admin.png)
 
@@ -69,13 +69,14 @@ Every notice is a row in `notifications` that belongs to one reader, and every p
 
 The threshold is 24 hours by default, set by `REMINDER_UNANSWERED_HOURS`. A day, because a contact message is not urgent the way a chat is, and a reminder that arrives an hour after a message trains an admin to ignore the next one. A single run can be tried by hand with `--hours=2`.
 
-The command is on the scheduler every ten minutes, which is the cadence the demo host already keeps. On a host that runs `php artisan schedule:run` every minute, nothing else is needed. On a host that calls commands directly, the existing line runs both:
+The command is on the scheduler every ten minutes, which is the cadence the demo host keeps. On a host that runs `php artisan schedule:run` every minute, nothing else is needed. On a host that calls commands directly, one line per cadence:
 
 ```
-*/10 * * * * cd ~/skills_hub && php artisan skills-hub:demo-reset && php artisan skills-hub:notify-unanswered
+*/10 * * * * cd ~/skills_hub && php artisan skills-hub:notify-unanswered
+0    * * * * cd ~/skills_hub && php artisan skills-hub:demo-clean
 ```
 
-The demo replaces its content every ten minutes, so a message there never grows old enough to be reminded about: the reminder is exercised by a test or by seeding an old message locally, not by waiting on the demo.
+The demo seeds no contact messages, and a message a visitor writes is removed by the cleanup within the hour, so nothing there grows old enough to be reminded about: the reminder is exercised by a test or by seeding an old message locally, not by waiting on the demo.
 
 ## On a phone
 
@@ -107,7 +108,7 @@ Each exam allows one attempt by default. An admin can set **Attempts allowed** t
 
 If something went wrong, an admin can grant one more try, even after a pass. Go to **Dashboard → Students**, open that student's scores, and use the unlock button next to the exam.
 
-The public demo uses one shared student account. Its sample exam allows 10 attempts and leaves the after-pass restriction off so the next visitor can still try it. The scheduled command is `php artisan skills-hub:demo-reset`. The default interval is 10 minutes; set `DEMO_RESET_MINUTES` to match the host’s schedule. A successful reset clears all used attempts and rebuilds the sample exam with the same settings. If someone is still taking an exam, the reset waits for the next scheduled run.
+The public demo uses one shared student account. Its sample exam allows 10 attempts and leaves the after-pass restriction off so the next visitor can still try it. The scheduled command is `php artisan skills-hub:demo-clean`, once an hour; set `DEMO_RESET_MINUTES` to match the host's schedule, and see [The demo](#the-demo) for what a cleanup does and does not touch. A visitor's own attempt is a row the cleanup removes, so while somebody is sitting an exam the cleanup waits for the next run rather than deleting the attempt under them.
 
 ## Stack
 
@@ -171,10 +172,22 @@ Every value below lives in `.env`. After changing one, run `php artisan config:c
 | `SANCTUM_EXPIRATION` | Minutes an API token stays valid. Default 43200, thirty days; `null` turns expiry off. |
 | `DEMO_MODE` | `true` closes sign-up and password recovery, creates two demo accounts and offers them as one-click sign-in on the login page. Off by default. |
 | `DEMO_STUDENT_EMAIL`, `DEMO_STUDENT_PASSWORD`, `DEMO_ADMIN_EMAIL`, `DEMO_ADMIN_PASSWORD` | The accounts the demo login offers and the seeder creates. |
-| `DEMO_RESET_MINUTES` | The reset interval shown in the demo, in minutes. This setting does not schedule the command. Set the host to run `php artisan skills-hub:demo-reset` at the same interval. Default 10. |
+| `DEMO_RESET_MINUTES` | The cleanup interval shown in the demo, in minutes. This setting does not schedule the command. Set the host to run `php artisan skills-hub:demo-clean` at the same interval. Default 60. |
 | `APP_DEBUG` | `true` shows stack traces in the browser. On locally, off on any host others can reach. |
 
-A demo is reset with `php artisan skills-hub:demo-reset`: it empties the content, the attempts, the messages and their answers, and the accounts, seeds the sample content again, and deletes uploaded pictures. The answers go with the messages they belong to, and any answer whose message is already gone is removed too, so an answer can never turn up on a message written later. It refuses to run unless `DEMO_MODE` is on, and it stands aside for one run while a visitor is still sitting an exam, so nobody loses an attempt to the clock. The exam page says how often the reset runs.
+### The demo
+
+A demo installation is put right by two commands, and they are not the same tool.
+
+`php artisan skills-hub:demo-clean` is the one the host runs, once an hour. It removes the rows that are not in a recorded copy of the demo, writes the copy back over the rows a visitor changed, and deletes the pictures a visitor uploaded. Nobody is signed out and no id changes, so a page a visitor has open still works and "3 days ago" stays "3 days ago". It refuses to run unless `DEMO_MODE` is on and unless a copy has been recorded, and it stands aside for one run while a visitor is still sitting an exam, so nobody loses an attempt to the clock.
+
+`php artisan skills-hub:demo-baseline` records that copy: one row per row, with its contents, for every table a visitor can write to. Run it once on a demo that looks the way it should. `--fresh` replaces a copy that is already there, which is what to do after deliberately changing the demo's content.
+
+`php artisan skills-hub:demo-reset` is the manual recovery path for a demo that has drifted badly. It empties the content, the attempts, the messages and their answers, and the accounts, seeds the sample content again, deletes uploaded pictures, and records a fresh copy as its last step, so the cleanup that follows it has something true to compare against. The answers go with the messages they belong to, and any answer whose message is already gone is removed too, so an answer can never turn up on a message written later.
+
+Both refuse to run unless `DEMO_MODE` is on. The exam page and the banner say how often the cleanup runs.
+
+> **Content added to the live demo by hand is removed by the next cleanup.** That includes a category, a skill or an exam an admin created through the dashboard: to the cleanup it is a visitor's row. If the demo is meant to keep something new, add it to the seeder and deploy, or add it and then run `php artisan skills-hub:demo-baseline --fresh` on the server.
 
 The app is on Laravel 13 and `composer audit` reports no advisories. It is still a demo built for a portfolio and code review: before it holds real accounts or real exam results, change the demo accounts' passwords, turn `DEMO_MODE` off and give it a real mail transport.
 
@@ -188,6 +201,6 @@ With `DEMO_MODE=true` the login page carries a **Demo accounts** box that signs 
 
 The demo banner links to sign-in without showing account credentials. The demo login only ever accepts the seeded demo accounts. They are listed in `config/demo.php` and created by `skills-hub:demo-seed`; the role comes from the button you press, and the account comes from that config, so no form input can choose an email and anything else answers 404.
 
-The password and app-access controls are hidden on a demo account and refused by the server, because one visitor changing the password would lock everyone else out of the shared student login. `skills-hub:demo-reset` puts the demo passwords back either way.
+The password and app-access controls are hidden on a demo account and refused by the server, because one visitor changing the password would lock everyone else out of the shared student login. The cleanup puts the demo passwords back either way: the account rows are part of the recorded copy, so a change to one is written back over on the next run.
 
 Before the site is used for real, change the demo accounts' passwords and set `DEMO_MODE=false`. With the flag off the demo route answers 404, the box and the banner disappear, and sign-up and password recovery stop being closed.

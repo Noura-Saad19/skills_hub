@@ -21,7 +21,8 @@ Two things to know before running it:
   `php artisan migrate:status` and decide separately.
 - **Uploaded pictures live outside git.** They are under `public/uploads`, so a
   checkout leaves them alone. A rollback of the code does not touch the demo's
-  content either; `php artisan skills-hub:demo-reset` is what puts that back.
+  content either; `php artisan skills-hub:demo-reset` is what puts that back, and
+  it records a fresh copy of the demo for the cleanup that follows.
 
 The site is served at `https://project-demo.alwaysdata.net/skills-hub/`, and
 `APP_URL` must keep that path or every generated asset URL points at the account

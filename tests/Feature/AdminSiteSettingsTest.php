@@ -318,13 +318,13 @@ class AdminSiteSettingsTest extends TestCase
      * checks off while it runs, so a list that named only the messages left every
      * answer in place. A message id that came round again then inherited them,
      * which is how a visitor read somebody else's answers on their own message.
+     *
+     * The list lives in App\Support\DemoBaseline now, because the cleanup has to
+     * compare against exactly the tables the reset empties.
      */
     public function test_the_reset_names_the_answers_among_the_tables_it_empties(): void
     {
-        $tables = (new \ReflectionClassConstant(
-            \App\Console\Commands\ResetDemo::class,
-            'TABLES'
-        ))->getValue();
+        $tables = \App\Support\DemoBaseline::TABLES;
 
         $this->assertContains('message_replies', $tables);
         $this->assertLessThan(

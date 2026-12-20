@@ -30,16 +30,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | How often the demo is reset
+    | How often the demo is cleaned
     |--------------------------------------------------------------------------
     |
-    | The host runs skills-hub:demo-reset from cron. This number is only what the
-    | exam page prints, so a visitor knows the samples are replaced on a clock.
-    | Change it when the cron entry changes, and the sentence stays true.
+    | The host runs skills-hub:demo-clean from cron, and the app schedules it too.
+    | This number is only what the exam page prints and what the banner counts
+    | down to, so a visitor knows when the samples are put back. Change it when the
+    | host's schedule changes, and the sentence stays true.
+    |
+    | The key and the environment variable keep the name they had while the demo
+    | ran a hard reset on the same clock: renaming them would silently fall back to
+    | the default on an installation whose .env still sets the old one.
     |
     */
 
-    'reset_minutes' => (int) env('DEMO_RESET_MINUTES', 10),
+    'reset_minutes' => (int) env('DEMO_RESET_MINUTES', 60),
 
     'accounts' => [
         'student' => [
