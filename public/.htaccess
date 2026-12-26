@@ -34,3 +34,14 @@ Options -Indexes
     RewriteCond %{REQUEST_FILENAME} !-f
     RewriteRule ^ index.php [L]
 </IfModule>
+
+# HSTS. A browser that reaches this site over https keeps using https for a year,
+# which closes the window where a first http request can be intercepted. It is
+# set here rather than in the app because this file also answers for the static
+# files and for the error pages Apache generates, which never pass through PHP.
+# The other headers (X-Frame-Options, X-Content-Type-Options, Referrer-Policy)
+# are already sent by app/Http/Middleware/SecurityHeaders.php and are not
+# repeated here, so no response carries the same header twice.
+<IfModule mod_headers.c>
+    Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+</IfModule>
